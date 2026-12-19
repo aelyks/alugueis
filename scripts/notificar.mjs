@@ -35,7 +35,14 @@ export const montarAvisos = (dados, { y, m, d }) => {
     const im = (dados.imoveis || []).find(i => i.id === c.imovel_id);
     if (!im) continue;
     const dv = Math.min(c.dia_vencimento, diasMes);
-    if (!pagos.has(c.id)) {
+    // só cobra dentro das parcelas: da 1ª (mês do início) até a última (~30 dias antes do fim)
+    let naParcela = true;
+    if (c.inicio) {
+      const [iy, im2, id] = c.inicio.split('-').map(Number), [fy2, fm2, fd2] = c.fim.split('-').map(Number);
+      const k = (y - iy) * 12 + m - (im2 - 1) + 1, n = Math.max(1, Math.round((dt(fy2, fm2 - 1, fd2) - dt(iy, im2 - 1, id)) / 864e5 / 30.44));
+      naParcela = k >= 1 && k <= n;
+    }
+    if (naParcela && !pagos.has(c.id)) {
       if (dv < d) avisos.push(`Aluguel atrasado · ${im.nome}`);
       else if (dv - d <= 5) avisos.push(dv === d ? `Vence hoje · ${im.nome}` : `Vence em ${dv - d} dia${dv - d > 1 ? 's' : ''} · ${im.nome}`);
     }

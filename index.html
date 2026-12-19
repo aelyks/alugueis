@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4a">
+<link rel="stylesheet" href="style.css?v=4b">
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
 </head>
 <body>
@@ -38,7 +38,7 @@
 <section class="pg" id="cal"><div class="ch"><h2 class="gt" id="calt">Calendário</h2><div class="cn"><button type="button" id="cprev" aria-label="Mês anterior">‹</button><button type="button" id="choje">Hoje</button><button type="button" id="cnext" aria-label="Próximo mês">›</button></div></div><div class="cw" id="cgrid"></div><div id="cday"></div></section>
 </div>
 <div class="view" id="recebimentos" role="tabpanel"><section class="pg">
-  <div class="bar"><h1>Recebimentos</h1></div>
+  <div class="bar"><h1>Recebimentos</h1><button type="button" id="nPag">+ Pagamento</button></div>
   <h2 class="gt ga">Atrasados <span class="cnt" id="nRA"></span></h2><div class="lst" id="lRecA"></div>
   <h2 class="gt">A pagar <span class="cnt" id="nRP"></span></h2><div class="lst" id="lRecP"></div>
   <h2 class="gt">Em pagamento <span class="cnt" id="nRE"></span></h2><div class="lst" id="lRecE"></div>
@@ -67,8 +67,8 @@
 <div id="modal" hidden><form id="mform" novalidate></form></div>
 <div id="doc" hidden><div class="dbar"><span class="mut sm" id="dinfo">Você pode clicar no texto para ajustar antes de imprimir.</span><button type="button" id="dprint" class="pri">Imprimir / salvar PDF</button><button type="button" id="dclose">Fechar</button></div><div id="dpage"></div></div>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?v=4a"></script>
+<script src="config.js?v=4b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="app.js?v=4a"></script>
+<script src="app.js?v=4b"></script>
 </body>
 </html>

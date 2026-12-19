@@ -457,3 +457,4 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 @media(max-width:600px){#recebimentos .it>div>b{order:0}#recebimentos .ch{order:4}#recebimentos .ch[title="Inquilino"]{order:1}#recebimentos .ch.jr,#recebimentos .ch.rf{order:2}#recebimentos .br{order:3}#recebimentos .it .acts{order:5}}
 #hist .hl{display:flex;justify-content:space-between;gap:8px}#hist .hl span{font-size:12.5px;color:var(--mut)}
 [hidden]{display:none!important}
+.fora{background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut)}
