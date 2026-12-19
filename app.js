@@ -113,8 +113,13 @@ $('cgrid').addEventListener('click',e=>{if(!mob.matches)return;const c=e.target.
 
 // ---------- cadastros ----------
 const renderCad=()=>{
- $('lInq').innerHTML=inquilinos.length?inquilinos.map(q=>{const c=contratos.find(x=>x.inquilino_id===q.id);const m=c&&imoveis.find(x=>x.id===c.imovel_id);
-  return `<div class="it"><div><b>${esc(q.nome)}</b><div class="mut sm">${[m?m.nome:'Sem contrato ativo',q.telefone].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts"><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`}).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino.</p>';
+ // ativo = vinculado a um contrato ativo (automático)
+ const li=q=>{const c=contratos.find(x=>x.inquilino_id===q.id);const m=c&&imoveis.find(x=>x.id===c.imovel_id);
+  return `<div class="it"><div><b>${esc(q.nome)}</b><div class="mut sm">${[m?m.nome:'Sem contrato ativo',q.telefone].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts"><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`};
+ const at=inquilinos.filter(q=>contratos.some(x=>x.inquilino_id===q.id)),de=inquilinos.filter(q=>!at.includes(q));
+ $('nAt').textContent=at.length;$('nDe').textContent=de.length;
+ $('lInq').innerHTML=at.length?at.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino com contrato ativo.</p>';
+ $('lInqD').innerHTML=de.length?de.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum.</p>';
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
  ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});

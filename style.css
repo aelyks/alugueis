@@ -220,6 +220,7 @@ label span.fx{animation:fx .3s ease-out}
 @media(prefers-reduced-motion:reduce){.seg .sk,.cl{transition:none}label span.fx{animation:none}}
 label.ob>span:first-child::after{content:" *";color:var(--red)}
 label.erro input,label.erro select{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 15%,transparent)}
+.gt .cnt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--card);color:var(--mut);font-size:11.5px;letter-spacing:0;border:1px solid var(--line)}
 @media print{
  @page{size:A4;margin:12mm}
  body>*:not(#doc){display:none!important}

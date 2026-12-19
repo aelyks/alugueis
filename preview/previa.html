@@ -231,6 +231,7 @@ label span.fx{animation:fx .3s ease-out}
 @media(prefers-reduced-motion:reduce){.seg .sk,.cl{transition:none}label span.fx{animation:none}}
 label.ob>span:first-child::after{content:" *";color:var(--red)}
 label.erro input,label.erro select{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 15%,transparent)}
+.gt .cnt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--card);color:var(--mut);font-size:11.5px;letter-spacing:0;border:1px solid var(--line)}
 @media print{
  @page{size:A4;margin:12mm}
  body>*:not(#doc){display:none!important}
@@ -403,8 +404,9 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 <section class="pg" id="cal"><div class="ch"><h2 class="gt" id="calt">Calendário</h2><div class="cn"><button type="button" id="cprev" aria-label="Mês anterior">‹</button><button type="button" id="choje">Hoje</button><button type="button" id="cnext" aria-label="Próximo mês">›</button></div></div><div class="cw" id="cgrid"></div><div id="cday"></div></section>
 </div>
 <div class="view" id="inquilinos" role="tabpanel"><section class="pg">
-  <div class="bar sb"><h2 class="gt">Inquilinos</h2><span class="acts2"><button type="button" id="nFicha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3 3 3-3"/></svg>Ficha de cadastro</button><button type="button" id="nInq" class="pri">+ Inquilino</button></span></div>
-  <div class="lst" id="lInq"></div>
+  <div class="bar sb"><h1>Inquilinos</h1><span class="acts2"><button type="button" id="nFicha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3 3 3-3"/></svg>Ficha de cadastro</button><button type="button" id="nInq" class="pri">+ Inquilino</button></span></div>
+  <h2 class="gt">Ativos <span class="cnt" id="nAt"></span></h2><div class="lst" id="lInq"></div>
+  <h2 class="gt">Desativados <span class="cnt" id="nDe"></span></h2><div class="lst" id="lInqD"></div>
 </section></div>
 <div class="view" id="recebimentos" role="tabpanel"><section class="pg">
   <div class="bar"><h1>Recebimentos</h1><div class="cn"><button type="button" id="rprev" aria-label="Mês anterior">‹</button><button type="button" id="rmes" style="min-width:150px;justify-content:center">Mês</button><button type="button" id="rnext" aria-label="Próximo mês">›</button></div></div>
@@ -438,7 +440,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
  const db={
   imoveis:[['a','Apto A','apartamento',1],['b','Apto B','apartamento',2],['c','Apto C','apartamento',3],['l1','Loja 1','loja',1],['l2','Loja 2','loja',2],['l3','Loja 3','loja',3],['l4','Loja 4','loja',4]]
    .map(([i,nome,tipo,ordem])=>({id:i,nome,tipo,ordem,endereco:`Travessa Exemplo, 100, ${nome}`,cep:'00000-000',...L})),
-  inquilinos:['Mariana Souza','Carlos Mendes','Juliana Lima','Padaria Bom Grão','Ótica Visão','Farmácia Central']
+  inquilinos:['Mariana Souza','Carlos Mendes','Juliana Lima','Padaria Bom Grão','Ótica Visão','Farmácia Central','Pedro Antigo']
    .map((nome,i)=>({id:'q'+i,nome,tipo_pessoa:i<3?'PF':'PJ',cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,rg:i<3?'000000'+i:null,representante_nome:i<3?null:'Representante Exemplo',representante_cpf:i<3?null:'000.000.000-1'+i,telefone:'(91) 90000-000'+i,email:'contato'+i+'@exemplo.com',nacionalidade:'brasileiro',logradouro:'Rua Exemplo',numero:String(i+1),bairro:'Centro',cidade:'Ananindeua',uf:'PA',cep:'00000-000'})),
   contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
    .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true})),
@@ -582,8 +584,13 @@ $('cgrid').addEventListener('click',e=>{if(!mob.matches)return;const c=e.target.
 
 // ---------- cadastros ----------
 const renderCad=()=>{
- $('lInq').innerHTML=inquilinos.length?inquilinos.map(q=>{const c=contratos.find(x=>x.inquilino_id===q.id);const m=c&&imoveis.find(x=>x.id===c.imovel_id);
-  return `<div class="it"><div><b>${esc(q.nome)}</b><div class="mut sm">${[m?m.nome:'Sem contrato ativo',q.telefone].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts"><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`}).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino.</p>';
+ // ativo = vinculado a um contrato ativo (automático)
+ const li=q=>{const c=contratos.find(x=>x.inquilino_id===q.id);const m=c&&imoveis.find(x=>x.id===c.imovel_id);
+  return `<div class="it"><div><b>${esc(q.nome)}</b><div class="mut sm">${[m?m.nome:'Sem contrato ativo',q.telefone].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts"><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`};
+ const at=inquilinos.filter(q=>contratos.some(x=>x.inquilino_id===q.id)),de=inquilinos.filter(q=>!at.includes(q));
+ $('nAt').textContent=at.length;$('nDe').textContent=de.length;
+ $('lInq').innerHTML=at.length?at.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino com contrato ativo.</p>';
+ $('lInqD').innerHTML=de.length?de.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum.</p>';
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
  ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
