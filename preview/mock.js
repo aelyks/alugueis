@@ -1,0 +1,36 @@
+// Banco falso em memória, só para a prévia (dados de exemplo, nada é salvo de verdade).
+window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
+(()=>{
+ const h=new Date(),Y=h.getFullYear(),M=h.getMonth();
+ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const dm=(a,m,d)=>iso(new Date(Y+a,M+m,d));
+ let n=100;const id=()=>'x'+(n++);
+ const L={locador_nome:'Locador Exemplo da Silva',locador_cpf:'000.000.000-00',locador_nacionalidade:'brasileiro',locador_endereco:'Rua dos Exemplos, 10, Centro, Ananindeua-PA',locador_cep:'00000-000',cidade:'Ananindeua',uf:'PA'};
+ const db={
+  imoveis:[['a','Apto A','apartamento',1],['b','Apto B','apartamento',2],['c','Apto C','apartamento',3],['l1','Loja 1','loja',1],['l2','Loja 2','loja',2],['l3','Loja 3','loja',3],['l4','Loja 4','loja',4]]
+   .map(([i,nome,tipo,ordem])=>({id:i,nome,tipo,ordem,endereco:`Travessa Exemplo, 100, ${nome}`,cep:'00000-000',...L})),
+  inquilinos:['Mariana Souza','Carlos Mendes','Juliana Lima','Padaria Bom Grão','Ótica Visão','Farmácia Central']
+   .map((nome,i)=>({id:'q'+i,nome,cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,telefone:'(91) 90000-000'+i,nacionalidade:'brasileiro',endereco:'Rua Exemplo, '+(i+1)+', Ananindeua-PA',cep:'00000-000'})),
+  contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
+   .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true})),
+  pagamentos:[],lancamentos:[],usuarios_permitidos:[]
+ };
+ [['c0',4],['c1',10],['c4',6]].forEach(([c,d])=>{const v=db.contratos.find(x=>x.id===c).valor;db.pagamentos.push({id:id(),contrato_id:c,referencia:dm(0,0,1),pago_em:dm(0,0,d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX'})});
+ const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[];
+  const o={select(){return o},order(k,a){ord.push([k,a?.ascending!==false]);return o},eq(k,v){f.push(r=>String(r[k])===String(v));return o},
+   single(){one='one';return o},maybeSingle(){one='maybe';return o},
+   insert(d){op='insert';payload=d;return o},update(d){op='update';payload=d;return o},delete(){op='delete';return o},
+   then(res,rej){try{const T=db[t];let out;
+    if(op==='insert'){const r={id:id(),...payload};T.push(r);out=[r]}
+    else if(op==='update'){out=T.filter(r=>f.every(g=>g(r)));out.forEach(r=>Object.assign(r,payload))}
+    else if(op==='delete'){const del=T.filter(r=>f.every(g=>g(r)));if(t==='imoveis'||t==='inquilinos'){const k=t==='imoveis'?'imovel_id':'inquilino_id';if(del.some(r=>db.contratos.some(c=>c[k]===r.id)))return res({data:null,error:{message:'violates foreign key constraint'}})}
+     db[t]=T.filter(r=>!del.includes(r));out=del}
+    else{out=T.filter(r=>f.every(g=>g(r)));ord.slice().reverse().forEach(([k,a])=>out.sort((x,y)=>(x[k]>y[k]?1:x[k]<y[k]?-1:0)*(a?1:-1)))}
+    out=JSON.parse(JSON.stringify(out));
+    res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
+ let cb;
+ window.supabase={createClient:()=>({from:q,auth:{
+  onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'prévia (dados de exemplo)'}}),0)},
+  signInWithPassword:async()=>{cb('SIGNED_IN',{user:{email:'prévia (dados de exemplo)'}});return{}},
+  signOut:async()=>cb('SIGNED_OUT',null)}})};
+})();

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia da plataforma</title>
+<meta name="claude:search" content="Prévia da plataforma de gestão de aluguéis com dados de exemplo: painel de apartamentos e lojas, calendário de vencimentos, avisos, cadastros de inquilinos e contratos, registro de recebimentos, recibos e montador de contratos.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mut:light-dark(#5b6170,#9aa1ae);--line:light-dark(#e3e5ea,#262b34);--card:light-dark(#f6f7f9,#161a21);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb0ee);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#a86a00,#f0b44c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:22px;margin-bottom:12px}
+p{margin:0}
+.mut{color:var(--mut)}.sm{font-size:14px}
+header .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.unit{background:var(--card);border:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.unit .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.unit .n{font:600 20px/1.1 Literata,Georgia,serif}
+.unit .c{color:var(--red);font-weight:600}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pago{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pend{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.atr{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.vago{background:color-mix(in srgb,var(--mut) 18%,transparent);color:var(--mut)}
+.al{border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{font-size:15px;background:var(--card);padding:10px 12px;border-left:3px solid var(--ok);white-space:pre-line}
+.to{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.tabs{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto;position:relative;scrollbar-width:none}
+.tabs a{flex:none;padding:0 16px;min-height:48px;display:flex;align-items:center;color:var(--mut);text-decoration:none;font-weight:500;transition:color .25s}
+.tabs a[aria-selected=true]{color:var(--ink)}
+.tabs a:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+#ind{position:absolute;bottom:0;left:0;height:3px;background:var(--red);transition:transform .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1)}
+main{overflow:hidden;overflow:clip;margin:-10px}
+.pg{padding:10px}
+#track{display:flex;align-items:flex-start}
+#track.anim{transition:transform .28s cubic-bezier(.4,0,.2,1),height .28s cubic-bezier(.4,0,.2,1)}
+.view{flex:0 0 100%;width:100%}
+@media(prefers-reduced-motion:reduce){#track.anim,#ind,.tabs a{transition:none}}
+.empty{border:1px dashed var(--line);padding:32px 20px;text-align:center;color:var(--mut);margin-top:16px}
+.layout{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.pg h1{margin-bottom:4px}
+aside{position:sticky;top:72px;border:1px solid var(--line);background:var(--card);padding:18px}
+aside h2{font-size:20px;margin-bottom:10px}
+#alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#alerts li{padding:10px 0 10px 14px;border-top:1px solid var(--line);position:relative;font-size:15px;line-height:1.4}
+#alerts li::before{content:"";position:absolute;left:0;top:16px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+#alerts li b{display:block}
+#alerts li span{color:var(--mut);font-size:14px}
+aside .note{margin-top:12px}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+.tabs{max-width:1240px}
+.det{display:flex;flex-direction:column;gap:4px}
+@media(min-width:601px){.unit{cursor:default}}
+@media(max-width:600px){
+.units{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.unit{padding:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.unit .h{flex-direction:column;align-items:flex-start;gap:6px}
+.unit .n{font-size:17px}
+.unit .tag{font-size:12px;padding:2px 8px}
+.unit .det{display:none}
+.unit.open{grid-column:1/-1;background:var(--bg);border-color:var(--ink)}
+.unit.open .h{flex-direction:row;align-items:center;justify-content:space-between}
+.unit.open .det{display:flex;margin-top:6px;animation:op .2s ease-out}
+@keyframes op{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.unit:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+}
+@media(prefers-reduced-motion:reduce){.unit.open .det{animation:none}}
+.unit,#alerts li[data-a]{transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+@media(hover:hover){.unit:hover{background:var(--bg);border-color:var(--blue);box-shadow:0 4px 14px color-mix(in srgb,var(--ink) 10%,transparent);transform:translateY(-2px);cursor:pointer}
+#alerts li[data-a]:hover{background:color-mix(in srgb,var(--blue) 8%,transparent);cursor:pointer}}
+#alerts li[data-a]{margin:0 -8px;padding-left:22px;padding-right:8px}
+#alerts li[data-a]::before{left:8px}
+.unit.sel{border-color:var(--blue);background:var(--bg)}
+#alerts li.sel{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.unit.flash{box-shadow:0 0 0 3px var(--red)}
+#alerts li:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+#menu{position:fixed;z-index:20;min-width:210px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px color-mix(in srgb,#000 22%,transparent);padding:6px;display:flex;flex-direction:column;animation:mn .12s ease-out}
+#menu[hidden]{display:none}
+#menu .mt{font-size:13px;color:var(--mut);padding:6px 10px 4px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu button{border:0;background:none;text-align:left;min-height:40px;padding:0 10px;font-size:15px;justify-content:flex-start}
+#menu button:hover,#menu button:focus-visible{background:color-mix(in srgb,var(--blue) 12%,transparent);outline:none}
+#menu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+@keyframes mn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#menu,.unit,#alerts li{animation:none;transition:none}}
+.gt{font-size:18px;margin:0 0 10px;color:var(--mut)}
+.units+.gt{margin-top:24px}
+#cal{margin-top:8px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ch .gt{margin:0}
+.cn{display:flex;gap:4px}
+.cn button{min-width:44px;justify-content:center;font-size:18px}
+.cn #choje{font-size:14px}
+.cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cw .wd{font-size:13px;color:var(--mut);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+.cw .d{min-height:84px;padding:4px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.cw .d.out{background:var(--card)}
+.cw .d.out .num{opacity:.45}
+.cw .num{font-size:13px;color:var(--mut);width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.cw .d.today .num{background:var(--red);color:#fff;font-weight:600}
+.ev{font-size:12px;line-height:1.2;padding:3px 6px;border-radius:4px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .15s}
+@media(hover:hover){.ev:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}}
+.ev.sel{outline:2px solid var(--c)}
+.ev:focus-visible{outline:3px solid var(--blue)}
+.ev .x{display:none}
+#cday{display:none}
+@media(max-width:600px){
+.cw .d{min-height:52px;padding:3px;align-items:center;cursor:pointer}
+.cw .d .ev{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--c);font-size:0;pointer-events:none}
+.cw .d .evs{display:flex;flex-direction:row;gap:3px;flex-wrap:wrap;justify-content:center}
+.cw .d.pick{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+#cday{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#cday .ev{font-size:14px;padding:10px 12px;white-space:normal}
+#cday .ev .x{display:inline}
+}
+.evs{display:flex;flex-direction:column;gap:3px}
+.tabs a{gap:8px}
+.ti{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ls{display:none}
+@media(max-width:600px){
+nav{padding-left:0;padding-right:0}
+.tabs{overflow:visible}
+.tabs a{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;min-height:56px;font-size:12px}
+.lf{display:none}.ls{display:inline}
+.ti{width:20px;height:20px}
+}
+
+/* app */
+.btn.pri,button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.dng{color:var(--red)}
+button:disabled{opacity:.6;cursor:wait}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+#login form{width:min(380px,100%);display:flex;flex-direction:column;gap:14px}
+#login h1{margin-bottom:6px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:0}
+.err{color:var(--red);font-size:14px;min-height:1.2em}
+#app[hidden],#login[hidden]{display:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 16px}
+.bar h1{flex:1 1 auto;margin:0}
+.lst{border-top:1px solid var(--line);margin-bottom:24px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it b{font-weight:600}
+.it .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.it .acts button{min-height:40px;font-size:14px}
+#modal{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+#modal form{background:var(--bg);border:1px solid var(--line);width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+#modal .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#modal .ft{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+#modal .ft .dng{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;z-index:40;font-size:15px}
+#toast[hidden]{display:none}
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.who button{min-height:36px;font-size:14px}
+.load{color:var(--mut);padding:24px 0}
+/* documentos (recibo e contrato) */
+.it .val{font-weight:600}
+#doc{position:fixed;inset:0;z-index:35;background:#e9eaec;overflow:auto;color:#111}
+#doc[hidden]{display:none}
+.dbar{position:sticky;top:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);color:var(--ink)}
+.dbar .mut{margin-right:auto}
+#dpage{background:#fff;width:min(210mm,100%);margin:20px auto;padding:14mm 16mm;font:13px/1.5 Inter,Arial,sans-serif;color:#111;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+#dpage [contenteditable]:focus{outline:2px dashed #0b4f8a;outline-offset:4px}
+.rc{border:1px solid #222;border-radius:6px;padding:18px 22px;margin-bottom:18mm;break-inside:avoid}
+.rc .t{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px}
+.rc .t h3{grid-column:2;margin:6px 0 0;font:700 18px Inter,Arial,sans-serif;text-align:center}
+.rc .t .tot{grid-column:3;text-align:right;font-size:13px}
+.rc .t .tot b{display:block;font-size:15px}
+.rc .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0 10px}
+.rc .lab{font-weight:700}
+.rc .ln{border-bottom:1px solid #222;padding:4px 0 8px;margin-bottom:8px}
+.rc .pg2{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:4px 0;font-weight:700}
+.rc .small{font-size:11px;font-weight:700;margin-top:6px}
+.rc .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:14px}
+.rc .ass div{border-bottom:1px solid #222;height:44px}
+.rc .rod{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.rc .via{border:1px solid #222;padding:1px 8px;font-size:11px}
+.ct h3{text-align:center;font:700 14px Arial,sans-serif;margin:0 0 14px}
+.ct h4{font:700 13px Arial,sans-serif;margin:14px 0 6px}
+.ct p{margin:0 0 6px;text-align:justify}
+.ct ol{list-style:lower-alpha;margin:0;padding-left:22px}
+.ct li{margin-bottom:5px;text-align:justify}
+.ct .assn{margin-top:40px;text-align:center}
+.ct .assn div{border-top:1px solid #111;width:60%;margin:48px auto 2px;padding-top:4px;font-weight:700}
+.falta{background:#ffe08a}
+@media print{
+ @page{size:A4;margin:12mm}
+ body>*:not(#doc){display:none!important}
+ #doc{position:static;background:#fff;overflow:visible}
+ .dbar{display:none}
+ #dpage{box-shadow:none;margin:0;padding:0;width:auto}
+ .falta{background:none}
+}
+
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <form id="flogin" autocomplete="on">
+    <h1>Aluguéis</h1>
+    <p class="mut sm">Entre com seu e-mail e senha.</p>
+    <label>E-mail<input id="lemail" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="lsenha" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="pri" type="submit" id="lbtn">Entrar</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div></nav>
+<div class="layout">
+<main>
+<div id="track">
+<div class="view" id="painel" role="tabpanel">
+<section class="pg" id="units"><p class="load">Carregando…</p></section>
+<section class="pg" id="cal"><div class="ch"><h2 class="gt" id="calt">Calendário</h2><div class="cn"><button type="button" id="cprev" aria-label="Mês anterior">‹</button><button type="button" id="choje">Hoje</button><button type="button" id="cnext" aria-label="Próximo mês">›</button></div></div><div class="cw" id="cgrid"></div><div id="cday"></div></section>
+</div>
+<div class="view" id="inquilinos" role="tabpanel"><section class="pg">
+  <div class="bar"><h1>Cadastros</h1><button type="button" id="nInq">+ Inquilino</button><button type="button" id="nCon">+ Contrato</button><button type="button" id="nImo">+ Imóvel</button></div>
+  <h2 class="gt">Imóveis e contratos</h2><div class="lst" id="lImo"></div>
+  <h2 class="gt">Inquilinos</h2><div class="lst" id="lInq"></div>
+</section></div>
+<div class="view" id="recebimentos" role="tabpanel"><section class="pg">
+  <div class="bar"><h1>Recebimentos</h1><div class="cn"><button type="button" id="rprev" aria-label="Mês anterior">‹</button><button type="button" id="rmes" style="min-width:150px;justify-content:center">Mês</button><button type="button" id="rnext" aria-label="Próximo mês">›</button></div></div>
+  <div class="lst" id="lRec"></div>
+</section></div>
+<div class="view" id="contratos" role="tabpanel"><section class="pg">
+  <div class="bar"><h1>Contratos</h1><button type="button" id="nCon2">+ Contrato</button></div>
+  <h2 class="gt">Ativos</h2><div class="lst" id="lConA"></div>
+  <h2 class="gt">Encerrados</h2><div class="lst" id="lConE"></div>
+</section></div>
+<div class="view" id="financeiro" role="tabpanel"><section class="pg"><h1>Financeiro</h1><p class="empty">Entradas, saídas e saldos.<br>Esta aba será construída no passo 4.</p></section></div>
+</div>
+</main>
+<aside id="avisos" aria-label="Avisos"><h2>Avisos</h2><ul id="alerts"></ul>
+<div class="who"><span class="mut sm" id="quem"></span><button type="button" id="sair">Sair</button></div></aside>
+</div>
+<div id="menu" role="menu" hidden></div>
+</div>
+<div id="modal" hidden><form id="mform" novalidate></form></div>
+<div id="doc" hidden><div class="dbar"><span class="mut sm" id="dinfo">Você pode clicar no texto para ajustar antes de imprimir.</span><button type="button" id="dprint" class="pri">Imprimir / salvar PDF</button><button type="button" id="dclose">Fechar</button></div><div id="dpage"></div></div>
+<div id="toast" role="status" hidden></div>
+<script>
+// Banco falso em memória, só para a prévia (dados de exemplo, nada é salvo de verdade).
+window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
+(()=>{
+ const h=new Date(),Y=h.getFullYear(),M=h.getMonth();
+ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const dm=(a,m,d)=>iso(new Date(Y+a,M+m,d));
+ let n=100;const id=()=>'x'+(n++);
+ const L={locador_nome:'Locador Exemplo da Silva',locador_cpf:'000.000.000-00',locador_nacionalidade:'brasileiro',locador_endereco:'Rua dos Exemplos, 10, Centro, Ananindeua-PA',locador_cep:'00000-000',cidade:'Ananindeua',uf:'PA'};
+ const db={
+  imoveis:[['a','Apto A','apartamento',1],['b','Apto B','apartamento',2],['c','Apto C','apartamento',3],['l1','Loja 1','loja',1],['l2','Loja 2','loja',2],['l3','Loja 3','loja',3],['l4','Loja 4','loja',4]]
+   .map(([i,nome,tipo,ordem])=>({id:i,nome,tipo,ordem,endereco:`Travessa Exemplo, 100, ${nome}`,cep:'00000-000',...L})),
+  inquilinos:['Mariana Souza','Carlos Mendes','Juliana Lima','Padaria Bom Grão','Ótica Visão','Farmácia Central']
+   .map((nome,i)=>({id:'q'+i,nome,cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,telefone:'(91) 90000-000'+i,nacionalidade:'brasileiro',endereco:'Rua Exemplo, '+(i+1)+', Ananindeua-PA',cep:'00000-000'})),
+  contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
+   .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true})),
+  pagamentos:[],lancamentos:[],usuarios_permitidos:[]
+ };
+ [['c0',4],['c1',10],['c4',6]].forEach(([c,d])=>{const v=db.contratos.find(x=>x.id===c).valor;db.pagamentos.push({id:id(),contrato_id:c,referencia:dm(0,0,1),pago_em:dm(0,0,d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX'})});
+ const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[];
+  const o={select(){return o},order(k,a){ord.push([k,a?.ascending!==false]);return o},eq(k,v){f.push(r=>String(r[k])===String(v));return o},
+   single(){one='one';return o},maybeSingle(){one='maybe';return o},
+   insert(d){op='insert';payload=d;return o},update(d){op='update';payload=d;return o},delete(){op='delete';return o},
+   then(res,rej){try{const T=db[t];let out;
+    if(op==='insert'){const r={id:id(),...payload};T.push(r);out=[r]}
+    else if(op==='update'){out=T.filter(r=>f.every(g=>g(r)));out.forEach(r=>Object.assign(r,payload))}
+    else if(op==='delete'){const del=T.filter(r=>f.every(g=>g(r)));if(t==='imoveis'||t==='inquilinos'){const k=t==='imoveis'?'imovel_id':'inquilino_id';if(del.some(r=>db.contratos.some(c=>c[k]===r.id)))return res({data:null,error:{message:'violates foreign key constraint'}})}
+     db[t]=T.filter(r=>!del.includes(r));out=del}
+    else{out=T.filter(r=>f.every(g=>g(r)));ord.slice().reverse().forEach(([k,a])=>out.sort((x,y)=>(x[k]>y[k]?1:x[k]<y[k]?-1:0)*(a?1:-1)))}
+    out=JSON.parse(JSON.stringify(out));
+    res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
+ let cb;
+ window.supabase={createClient:()=>({from:q,auth:{
+  onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'prévia (dados de exemplo)'}}),0)},
+  signInWithPassword:async()=>{cb('SIGNED_IN',{user:{email:'prévia (dados de exemplo)'}});return{}},
+  signOut:async()=>cb('SIGNED_OUT',null)}})};
+})();
+
+window.confirm=()=>true;window.print=()=>{const t=document.getElementById('toast');t.textContent='Na prévia a impressão fica desativada. No site, este botão abre a impressão/PDF.';t.hidden=false;setTimeout(()=>t.hidden=true,3500)};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesesL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const hoje=new Date();hoje.setHours(0,0,0,0);
+const Y=hoje.getFullYear(),M=hoje.getMonth(),D=hoje.getDate();
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmtD=s=>{const d=pd(s);return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
+const diaNoMes=(dia,y,m)=>Math.min(dia,new Date(y,m+1,0).getDate());
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
+
+const cfg=window.CONFIG||{};
+if(!cfg.supabaseUrl||!cfg.supabaseKey||!window.supabase){
+ document.body.innerHTML='<p style="padding:24px;font-family:sans-serif">Configuração pendente: preencha config.js com a URL e a chave pública do Supabase.</p>';
+ throw new Error('config');
+}
+const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
+
+// ---------- estado ----------
+let contratosTodos=[];
+let imoveis=[],inquilinos=[],contratos=[],pagamentos=[],imv=[],avisos=[];
+const rot={pago:'Pago',pend:'A vencer',atr:'Atrasado',vago:'Vago'};
+const cor={pago:'var(--ok)',pend:'var(--warn)',atr:'var(--red)'};
+const refMes=iso(new Date(Y,M,1));
+
+const carregar=async()=>{
+ const [a,b,c,d]=await Promise.all([
+  sb.from('imoveis').select('*').order('tipo').order('ordem').order('nome'),
+  sb.from('inquilinos').select('*').order('nome'),
+  sb.from('contratos').select('*').order('inicio',{ascending:false}),
+  sb.from('pagamentos').select('contrato_id,referencia').eq('referencia',refMes)
+ ]);
+ const e=a.error||b.error||c.error||d.error;
+ if(e){$('units').innerHTML=`<p class="err">Não foi possível carregar os dados: ${esc(e.message)}</p>`;fit();return}
+ imoveis=a.data;inquilinos=b.data;contratosTodos=c.data;contratos=c.data.filter(x=>x.ativo);pagamentos=d.data;
+ montar();
+};
+
+const montar=()=>{
+ imv=imoveis.map(m=>{
+  const c=contratos.find(x=>x.imovel_id===m.id);
+  const q=c&&inquilinos.find(x=>x.id===c.inquilino_id);
+  const o={m,c,q,n:m.nome,inq:q?q.nome:null};
+  if(!c){o.st='vago';return o}
+  o.dia=c.dia_vencimento;o.fim=pd(c.fim);
+  const dv=diaNoMes(o.dia,Y,M);
+  o.st=pagamentos.some(p=>p.contrato_id===c.id)?'pago':(dv<D?'atr':'pend');
+  o.dv=dv;o.diasFim=Math.round((o.fim-hoje)/864e5);
+  return o});
+ const ocup=imv.filter(i=>i.c);
+ const vistos=lerVistos();
+ avisos=[
+  ...ocup.filter(i=>i.st==='atr').map(i=>({k:'atr',i,c:'var(--red)',t:`Aluguel atrasado · ${i.n}`,d:`${i.inq}, venceu dia ${i.dv}`})),
+  ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
+  ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
+ ].map(a=>({...a,id:a.k+':'+a.i.m.id})).filter(a=>!vistos.includes(a.id));
+ renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();fit();
+};
+
+// "marcar como visto" vale só para hoje, neste aparelho
+const VK='vistos-'+iso(hoje);
+const lerVistos=()=>{try{return JSON.parse(localStorage.getItem(VK)||'[]')}catch(e){return[]}};
+const marcarVisto=id=>{try{const v=lerVistos();v.push(id);localStorage.setItem(VK,JSON.stringify(v))}catch(e){}};
+
+// ---------- painel ----------
+const card=(i,ix)=>{
+ const a=`class="unit" data-i="${ix}" id="u${ix}" tabindex="0" role="button" aria-haspopup="menu" aria-expanded="false"`;
+ if(!i.c)return `<article ${a}><div class="h"><span class="n">${esc(i.n)}</span><span class="tag vago">Vago</span></div><div class="det"><div class="mut sm">Sem inquilino</div></div></article>`;
+ return `<article ${a}>
+ <div class="h"><span class="n">${esc(i.n)}</span><span class="tag ${i.st}">${rot[i.st]}</span></div>
+ <div class="det"><div>${esc(i.inq)}</div>
+ <div class="mut sm">Vence todo dia ${i.dia}</div>
+ <div class="sm ${i.diasFim<=90?'c':'mut'}">Contrato até ${meses[i.fim.getMonth()]}/${String(i.fim.getFullYear()).slice(2)}</div></div>
+</article>`};
+const renderPainel=()=>{
+ if(!imv.length){$('units').innerHTML='<p class="empty">Nenhum imóvel cadastrado ainda.<br>Vá em Inquilinos e clique em "+ Imóvel".</p>';return}
+ $('units').innerHTML=[['Apartamentos','apartamento'],['Lojas','loja']].map(([t,tp])=>{
+  const h=imv.map((i,ix)=>i.m.tipo===tp?card(i,ix):'').join('');
+  return h?`<h2 class="gt">${t}</h2><div class="units">${h}</div>`:''}).join('');
+};
+const renderAvisos=()=>{
+ $('alerts').innerHTML=avisos.length?avisos.map((a,ax)=>`<li style="--c:${a.c}" data-a="${ax}" tabindex="0" role="button" aria-haspopup="menu"><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join(''):'<li style="--c:var(--ok)">Nenhum aviso hoje.</li>';
+};
+
+// ---------- calendário ----------
+let cy=Y,cm=M,pick=null;
+const eventos=(y,m)=>{const ev=[],ini=new Date(y,m,1),fimM=new Date(y,m+1,0);
+ imv.forEach((i,ix)=>{if(!i.c)return;
+  const ci=pd(i.c.inicio);
+  if(ci<=fimM&&i.fim>=ini){const atual=y===Y&&m===M;const d=diaNoMes(i.dia,y,m);
+   ev.push({d,ix,c:atual?cor[i.st]:'var(--blue)',t:i.n,x:atual?` · aluguel ${rot[i.st].toLowerCase()}`:' · vencimento do aluguel'})}
+  if(i.fim.getFullYear()===y&&i.fim.getMonth()===m)ev.push({d:i.fim.getDate(),ix,c:'var(--red)',t:'Fim contrato · '+i.n,x:''});
+ });return ev};
+const cal=()=>{
+ $('calt').textContent=mesesL[cm][0].toUpperCase()+mesesL[cm].slice(1)+' de '+cy;
+ const ev=eventos(cy,cm),ini=new Date(cy,cm,1).getDay(),dim=new Date(cy,cm+1,0).getDate(),prevDim=new Date(cy,cm,0).getDate();
+ const cells=Math.ceil((ini+dim)/7)*7;let h=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(w=>`<div class="wd">${w}</div>`).join('');
+ for(let k=0;k<cells;k++){const d=k-ini+1;
+  if(d<1||d>dim){h+=`<div class="d out"><span class="num">${d<1?prevDim+d:d-dim}</span></div>`;continue}
+  const es=ev.filter(e=>e.d===d),td=cy===Y&&cm===M&&d===D;
+  h+=`<div class="d${td?' today':''}${pick===d?' pick':''}" data-d="${d}"><span class="num">${d}</span><div class="evs">${es.map(e=>`<div class="ev" style="--c:${e.c}" data-i="${e.ix}" tabindex="0" role="button" aria-haspopup="menu" title="${esc(e.t+e.x)}">${esc(e.t)}</div>`).join('')}</div></div>`}
+ $('cgrid').innerHTML=h;
+ const es=pick?ev.filter(e=>e.d===pick):[];
+ $('cday').innerHTML=pick?(es.length?es.map(e=>`<div class="ev" style="--c:${e.c}" data-i="${e.ix}" tabindex="0" role="button" aria-haspopup="menu">Dia ${pick} · ${esc(e.t)}<span class="x">${esc(e.x)}</span></div>`).join(''):`<p class="mut sm">Nada no dia ${pick}.</p>`):'';
+ fit();
+};
+const mudar=n=>{if(n===0){cy=Y;cm=M}else{const d=new Date(cy,cm+n,1);cy=d.getFullYear();cm=d.getMonth()}pick=null;cal()};
+$('cprev').onclick=()=>mudar(-1);$('cnext').onclick=()=>mudar(1);$('choje').onclick=()=>mudar(0);
+const mob=matchMedia('(max-width:600px)');
+$('cgrid').addEventListener('click',e=>{if(!mob.matches)return;const c=e.target.closest('.d[data-d]');if(!c)return;pick=+c.dataset.d===pick?null:+c.dataset.d;cal()});
+
+// ---------- cadastros ----------
+const renderCad=()=>{
+ $('lImo').innerHTML=imv.length?imv.map((i,ix)=>`<div class="it"><div><b>${esc(i.n)}</b> <span class="mut sm">· ${i.m.tipo==='loja'?'Loja':'Apartamento'}</span><div class="mut sm">${i.c?`${esc(i.inq)} · ${fmtD(i.c.inicio)} a ${fmtD(i.c.fim)} · vence dia ${i.dia}`:'Vago'}</div></div>
+  <div class="acts">${i.c?`<button type="button" data-ed="con" data-id="${i.c.id}">Contrato</button>`:`<button type="button" data-ed="novocon" data-id="${i.m.id}">Alugar</button>`}<button type="button" data-ed="imo" data-id="${i.m.id}">Editar</button></div></div>`).join(''):'<p class="mut" style="padding:12px 0">Nenhum imóvel.</p>';
+ $('lInq').innerHTML=inquilinos.length?inquilinos.map(q=>{const c=contratos.find(x=>x.inquilino_id===q.id);const m=c&&imoveis.find(x=>x.id===c.imovel_id);
+  return `<div class="it"><div><b>${esc(q.nome)}</b><div class="mut sm">${[m?m.nome:'Sem contrato ativo',q.telefone].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts"><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`}).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino.</p>';
+};
+$('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
+ ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
+$('nImo').onclick=()=>formImovel();$('nCon2').onclick=()=>formContrato();$('nInq').onclick=()=>formInquilino();$('nCon').onclick=()=>formContrato();
+
+// formulário genérico em janela
+const campo=(f,v)=>{const val=esc(v[f.k]??f.def??'');const req=f.req?' required':'';
+ if(f.opts)return `<label>${f.l}<select id="f_${f.k}"${req}>${f.opts.map(([o,t])=>`<option value="${esc(o)}"${String(v[f.k]??f.def??'')===String(o)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+ if(f.t==='area')return `<label>${f.l}<textarea id="f_${f.k}" rows="3">${val}</textarea></label>`;
+ return `<label>${f.l}<input id="f_${f.k}" type="${f.t||'text'}" value="${val}"${req}${f.t==='number'?' step="0.01" min="0"':''}${f.attr||''}></label>`};
+const janela=({titulo,campos,v={},tabela,id,depois,antes})=>{
+ const f=$('mform');
+ f.innerHTML=`<h2>${esc(titulo)}</h2>${campos.map(g=>Array.isArray(g)?`<div class="row2">${g.map(x=>campo(x,v)).join('')}</div>`:campo(g,v)).join('')}
+  <p class="err" id="ferr" role="alert"></p>
+  <div class="ft">${id?'<button type="button" class="dng" id="fdel">Excluir</button>':''}<button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
+ $('modal').hidden=false;f.querySelector('input,select,textarea')?.focus();
+ const fechaJ=()=>{$('modal').hidden=true;f.onsubmit=null};
+ $('fcan').onclick=fechaJ;
+ f.onsubmit=async e=>{e.preventDefault();
+  const dados={};let falta=null;
+  campos.flat().forEach(c=>{let x=$('f_'+c.k).value.trim();if(c.t==='number')x=x===''?null:Number(x.replace(',','.'));if(c.k==='ativo')x=x==='true';if(x==='')x=null;if(c.req&&x==null)falta=falta||c.l;dados[c.k]=x});
+  if(falta){$('ferr').textContent=`Preencha: ${falta}.`;return}
+  if(antes){const m=antes(dados);if(m){$('ferr').textContent=m;return}}
+  if(tabela==='contratos'&&dados.fim<dados.inicio){$('ferr').textContent='O fim do contrato precisa ser depois do início.';return}
+  $('fok').disabled=true;
+  const r=id?await sb.from(tabela).update(dados).eq('id',id).select().single():await sb.from(tabela).insert(dados).select().single();
+  $('fok').disabled=false;
+  if(r.error){$('ferr').textContent='Não foi possível salvar: '+r.error.message;return}
+  fechaJ();toast('Salvo');await carregar();depois&&depois(r.data)};
+ if(id)$('fdel').onclick=async()=>{
+  if(!confirm('Excluir este registro? Isso não pode ser desfeito.'))return;
+  const r=await sb.from(tabela).delete().eq('id',id);
+  if(r.error){$('ferr').textContent=/foreign key|violates/i.test(r.error.message)?'Não dá para excluir: há contratos ligados a este registro. Encerre ou exclua o contrato primeiro.':'Erro: '+r.error.message;return}
+  fechaJ();toast('Excluído');carregar()};
+};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('fcan').click()});
+
+const formImovel=(m)=>janela({titulo:m?'Editar imóvel':'Novo imóvel',tabela:'imoveis',id:m?.id,v:m||{},campos:[
+ [{k:'nome',l:'Nome (ex.: Apto A, Loja 1)',req:1},{k:'tipo',l:'Tipo',opts:[['apartamento','Apartamento'],['loja','Loja']],def:'apartamento'}],
+ {k:'endereco',l:'Endereço completo do imóvel'},[{k:'cep',l:'CEP'},{k:'ordem',l:'Ordem no painel',t:'number',def:0}],
+ [{k:'cidade',l:'Cidade',def:'Ananindeua'},{k:'uf',l:'UF',def:'PA'}],
+ {k:'locador_nome',l:'Locador (proprietário) — nome completo'},[{k:'locador_cpf',l:'CPF do locador'},{k:'locador_nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
+ [{k:'locador_endereco',l:'Endereço do locador'},{k:'locador_cep',l:'CEP do locador'}]]});
+const formInquilino=(q,depois)=>janela({titulo:q?'Editar inquilino':'Novo inquilino',tabela:'inquilinos',id:q?.id,v:q||{},depois,campos:[
+ {k:'nome',l:'Nome completo ou razão social',req:1},[{k:'cpf_cnpj',l:'CPF ou CNPJ'},{k:'telefone',l:'Telefone / WhatsApp',t:'tel'}],
+ [{k:'email',l:'E-mail',t:'email'},{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'}],[{k:'endereco',l:'Endereço do inquilino'},{k:'cep',l:'CEP'}],{k:'observacoes',l:'Observações',t:'area'}]});
+const formContrato=(c,pre={})=>{
+ if(!c&&!inquilinos.length){toast('Cadastre o inquilino primeiro');return formInquilino(null,q=>formContrato(null,{...pre,inquilino_id:q.id}))}
+ const ini=new Date(Y,M,D),fim=new Date(Y+1,M,D-1);
+ janela({titulo:c?'Contrato':'Novo contrato',tabela:'contratos',id:c?.id,v:c||{inicio:iso(ini),fim:iso(fim),ativo:'true',...pre},campos:[
+  [{k:'imovel_id',l:'Imóvel',req:1,opts:imoveis.map(m=>[m.id,m.nome])},{k:'inquilino_id',l:'Inquilino',req:1,opts:inquilinos.map(q=>[q.id,q.nome])}],
+  [{k:'inicio',l:'Início',t:'date',req:1},{k:'fim',l:'Fim',t:'date',req:1}],
+  [{k:'valor',l:'Aluguel (R$)',t:'number',req:1},{k:'dia_vencimento',l:'Dia do vencimento',t:'number',req:1,attr:' max="31" step="1"'}],
+  {k:'ativo',l:'Situação',opts:[['true','Ativo'],['false','Encerrado']]}]});
+};
+
+// ---------- valores por extenso ----------
+const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const DZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+const CT=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+const ate999=n=>{if(n===100)return'cem';const c=Math.floor(n/100),r=n%100,p=[];if(c)p.push(CT[c]);if(r){if(r<20)p.push(U[r]);else{const d=Math.floor(r/10),u=r%10;p.push(DZ[d]+(u?' e '+U[u]:''))}}return p.join(' e ')};
+const inteiro=n=>{if(n===0)return'zero';const mi=Math.floor(n/1e6),mil=Math.floor(n%1e6/1000),r=n%1000,p=[];
+ if(mi)p.push(mi===1?'um milhão':ate999(mi)+' milhões');if(mil)p.push(mil===1?'mil':ate999(mil)+' mil');if(r)p.push(ate999(r));
+ if(p.length>1&&r&&(r<100||r%100===0))return p.slice(0,-1).join(' ')+' e '+p[p.length-1];return p.join(' ')};
+const extensoReais=v=>{v=Math.round((+v||0)*100);const r=Math.floor(v/100),c=v%100;const p=[];
+ if(r)p.push(inteiro(r)+(r%1e6===0&&r>=1e6?' de reais':r===1?' real':' reais'));if(c)p.push(inteiro(c)+(c===1?' centavo':' centavos'));return p.join(' e ')||'zero reais'};
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dataExt=d=>`${d.getDate()} de ${mesesL[d.getMonth()]} de ${d.getFullYear()}`;
+const F=(v,rot)=>v?esc(v):`<span class="falta">[${esc(rot)}]</span>`;
+
+// ---------- documento (recibo/contrato) ----------
+const abrirDoc=html=>{$('dpage').innerHTML=html;$('doc').hidden=false;$('doc').scrollTop=0};
+$('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML=''};
+$('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!confirm(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`))return;window.print()};
+
+// ---------- recebimentos ----------
+let ry=Y,rm=M,pagsMes=[];
+const refDe=(y,m)=>iso(new Date(y,m,1));
+const carregarRec=async()=>{
+ $('rmes').textContent=mesesL[rm][0].toUpperCase()+mesesL[rm].slice(1)+' '+ry;
+ const r=await sb.from('pagamentos').select('*').eq('referencia',refDe(ry,rm));
+ if(r.error){$('lRec').innerHTML=`<p class="err">${esc(r.error.message)}</p>`;return}
+ pagsMes=r.data;renderRec();
+};
+const vigentes=(y,m)=>{const ini=new Date(y,m,1),fim=new Date(y,m+1,0);return contratosTodos.filter(c=>pd(c.inicio)<=fim&&pd(c.fim)>=ini&&(c.ativo||pagsMes.some(p=>p.contrato_id===c.id)))};
+const renderRec=()=>{
+ const cs=vigentes(ry,rm);
+ $('lRec').innerHTML=cs.length?cs.map(c=>{
+  const m=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id),p=pagsMes.find(x=>x.contrato_id===c.id);
+  const dv=diaNoMes(c.dia_vencimento,ry,rm),venc=new Date(ry,rm,dv);
+  const st=p?'pago':(venc<hoje?'atr':'pend');
+  return `<div class="it"><div><b>${esc(m?.nome)}</b> <span class="tag ${st}">${rot[st]}</span><div class="mut sm">${esc(q?.nome)} · vence dia ${dv} · <span class="val">${brl(c.valor)}</span>${p?` · pago em ${fmtD(p.pago_em)} (${brl(p.valor)})`:''}</div></div>
+  <div class="acts">${p?`<button type="button" data-rc="${c.id}" class="pri">Recibo</button><button type="button" data-pg="${c.id}">Editar</button>`:`<button type="button" data-pg="${c.id}" class="pri">Registrar pagamento</button>`}</div></div>`}).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato vigente neste mês.</p>';
+ fit();
+};
+$('rprev').onclick=()=>{const d=new Date(ry,rm-1,1);ry=d.getFullYear();rm=d.getMonth();carregarRec()};
+$('rnext').onclick=()=>{const d=new Date(ry,rm+1,1);ry=d.getFullYear();rm=d.getMonth();carregarRec()};
+$('rmes').onclick=()=>{ry=Y;rm=M;carregarRec()};
+$('lRec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.pg||b.dataset.rc));
+ if(b.dataset.pg)pagar(c,ry,rm);else reciboDe(c,ry,rm)});
+
+const pagar=(c,y=Y,m=M)=>{
+ const ref=refDe(y,m);
+ const existente=(y===ry&&m===rm?pagsMes:[]).find(p=>p.contrato_id===c.id)||(y===Y&&m===M?null:null);
+ const go=p=>janela({titulo:`Pagamento · ${mesesL[m]} de ${y}`,tabela:'pagamentos',id:p?.id,
+  v:p||{pago_em:iso(hoje),valor_pix:c.valor,valor_dinheiro:0},
+  campos:[{k:'pago_em',l:'Data do pagamento',t:'date',req:1},[{k:'valor_pix',l:'Valor em Pix (R$)',t:'number'},{k:'valor_dinheiro',l:'Valor em dinheiro (R$)',t:'number'}],{k:'observacao',l:'Observação',t:'area'}],
+  antes:d=>{d.valor_pix=d.valor_pix||0;d.valor_dinheiro=d.valor_dinheiro||0;d.valor=d.valor_pix+d.valor_dinheiro;if(!d.valor)return'Informe o valor recebido.';d.contrato_id=c.id;d.referencia=ref;d.forma=[d.valor_pix?'PIX':'',d.valor_dinheiro?'Espécie':''].filter(Boolean).join(' + ')},
+  depois:async x=>{ry=y;rm=m;await carregarRec();if(confirm('Pagamento salvo. Gerar o recibo agora?'))recibo(c,x)}});
+ if(existente)return go(existente);
+ sb.from('pagamentos').select('*').eq('contrato_id',c.id).eq('referencia',ref).maybeSingle().then(r=>go(r.data));
+};
+const reciboDe=async(c,y=Y,m=M)=>{
+ const r=await sb.from('pagamentos').select('*').eq('contrato_id',c.id).eq('referencia',refDe(y,m)).maybeSingle();
+ if(r.data)return recibo(c,r.data);
+ toast(`Sem pagamento registrado em ${mesesL[m]}. Registre primeiro.`);pagar(c,y,m);
+};
+const recibo=(c,p)=>{
+ const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
+ const ref=pd(p.referencia),pago=pd(p.pago_em);
+ const mesRef=mesesL[ref.getMonth()]+' de '+ref.getFullYear();
+ const end=[m.endereco,m.cidade&&m.uf?`${m.cidade}-${m.uf}`:m.cidade,m.cep].filter(Boolean).join(', ');
+ const linhas=[[ 'Dinheiro',p.valor_dinheiro],['Pix',p.valor_pix]].filter(x=>+x[1]>0);
+ const via=n=>`<div class="rc" contenteditable="true">
+  <div class="t"><h3>RECIBO DE ALUGUEL</h3><div class="tot">Total recebido<b>${brl(p.valor)}</b></div></div>
+  <div class="g3"><div>MÊS DE REFERÊNCIA:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b></div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
+  <div class="ln"><span class="lab">ENDEREÇO DO IMÓVEL LOCADO:</span><br>${F(end,'endereço do imóvel')}</div>
+  <div class="ln">Recebi(emos) de <b>${F(q.nome&&q.nome.toUpperCase(),'locatário')}</b> a quantia de <b>${esc(extensoReais(p.valor))}</b> como pagamento do aluguel do imóvel mencionado acima, referente ao mês de <b>${esc(mesRef)}</b>${p.observacao?'. '+esc(p.observacao):''}</div>
+  <div class="small">PAGAMENTOS RECEBIDOS</div>
+  ${linhas.map(([t,v])=>`<div class="pg2"><span>${t}</span><span>${brl(v)}</span></div>`).join('')}
+  <div class="ass"><div>Pago por:</div><div>Recebido por:</div></div>
+  <div class="rod"><span class="via">${n}ª via - ${n===1?'Locatário(a)':'Locador(a)'}</span><span>${esc(m.cidade||'')}${m.uf?'/'+esc(m.uf):''}, ${esc(dataExt(pago))}</span></div>
+ </div>`;
+ abrirDoc(via(1)+via(2));
+};
+
+// ---------- contratos ----------
+const renderContratos=()=>{
+ const li=c=>{const m=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
+  return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(c.valor)} · dia ${c.dia_vencimento}</div></div><div class="acts"><button type="button" class="pri" data-gc="${c.id}">Gerar contrato</button><button type="button" data-ec="${c.id}">Editar</button></div></div>`};
+ const a=contratosTodos.filter(c=>c.ativo),e=contratosTodos.filter(c=>!c.ativo);
+ $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
+ $('lConE').innerHTML=e.length?e.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum.</p>';
+};
+$('contratos').addEventListener('click',e=>{const b=e.target.closest('button[data-gc],button[data-ec]');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.gc||b.dataset.ec));b.dataset.gc?docContrato(c):formContrato(c)});
+const mesesEntre=(a,b)=>{const x=pd(a),y=pd(b);let n=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()>=x.getDate()-1)n+=0;const fimEsperado=new Date(x.getFullYear(),x.getMonth()+n,x.getDate()-1);if(y>fimEsperado)n++;return Math.max(n,1)};
+const docContrato=c=>{
+ const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
+ const com=m.tipo==='loja',fin=com?'comerciais':'residenciais',dest=com?'comercial':'residencial';
+ const n=mesesEntre(c.inicio,c.fim);
+ const endI=[m.endereco,m.cep?'CEP '+m.cep:'',[m.cidade,m.uf].filter(Boolean).join(', ')].filter(Boolean).join(' - ');
+ const nac=(v,d)=>esc(v||d);
+ abrirDoc(`<div class="ct" contenteditable="true">
+ <h3>CONTRATO DE LOCAÇÃO DE IMÓVEL PARA FINS ${fin.toUpperCase()} POR PRAZO DETERMINADO</h3>
+ <p>Pelo presente instrumento, as partes contratantes abaixo designadas, têm entre si justo e contratado:</p>
+ <h4>CLÁUSULA I - DAS PARTES CONTRATANTES:</h4>
+ <ol><li><b>LOCADOR:</b> ${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}, ${nac(m.locador_nacionalidade,'brasileiro')}, inscrito sob o CPF nº ${F(m.locador_cpf,'CPF do locador')}, residente e domiciliado à ${F(m.locador_endereco,'endereço do locador')}. CEP ${F(m.locador_cep,'CEP')}.</li>
+ <li><b>LOCATÁRIO:</b> ${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}, ${nac(q.nacionalidade,'brasileiro')}, inscrito sob o ${q.cpf_cnpj&&q.cpf_cnpj.replace(/\D/g,'').length>11?'CNPJ':'CPF'} nº ${F(q.cpf_cnpj,'CPF do locatário')}, residente e domiciliado à ${F(q.endereco,'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.</li></ol>
+ <h4>CLÁUSULA II - DO IMÓVEL:</h4>
+ <ol><li>O imóvel objeto da presente locação situa-se na ${F(endI,'endereço do imóvel')}.</li></ol>
+ <h4>CLÁUSULA III - DA DESTINAÇÃO DO IMÓVEL:</h4>
+ <ol><li>O imóvel terá a destinação ${dest}, e deverá ser utilizado exclusivamente para esse fim.</li></ol>
+ <h4>CLÁUSULA IV - DA PROIBIÇÃO À SUBLOCAÇÃO, À CESSÃO DE LOCAÇÃO E AO EMPRÉSTIMO DO IMÓVEL A TERCEIROS:</h4>
+ <ol><li>Os direitos de uso regulados neste contrato deverão ser exercidos exclusivamente pelo locatário, sendo vedada a sua transferência para terceiros, seja através da cessão de locação, sublocação ou do empréstimo.</li></ol>
+ <h4>CLÁUSULA V - DO PRAZO, PRORROGAÇÃO E RENOVAÇÃO DE CONTRATO:</h4>
+ <ol><li>O presente contrato tem o prazo de ${n} (${esc(inteiro(n))}) meses, com início em ${fmtD(c.inicio)} e término em ${fmtD(c.fim)};</li>
+ <li>Findo o presente contrato, o locatário se obriga a restituir o imóvel completamente desocupado, no estado em que o recebeu, independentemente de notificação ou interpelação judicial, ressalvada a hipótese de prorrogação da locação;</li>
+ <li>Estabelecem as partes contratantes que, para reforma ou renovação deste contrato, as partes interessadas se notificarão mutuamente, com antecedência nunca inferior a trinta dias.</li></ol>
+ <h4>CLÁUSULA VI - DO VALOR MENSAL E FORMA DE PAGAMENTO DA LOCAÇÃO:</h4>
+ <ol><li>O aluguel é livremente ajustado entre as partes em <b>${brl(c.valor)}</b> (${esc(extensoReais(c.valor))}) mensais;</li>
+ <li>O locatário se compromete a pagar, <b>de forma adiantada</b>, o valor do aluguel <b>até o dia ${c.dia_vencimento} (${esc(inteiro(c.dia_vencimento))}) de cada mês</b>, referente ao uso do imóvel no mês corrente;</li>
+ <li>O pagamento será realizado em espécie ou por meio de pagamento eletrônico (PIX), diretamente ao <b>LOCADOR</b> ou a terceiros devidamente autorizados por este;</li>
+ <li>A falta de pagamento, nas épocas supra determinadas, dos aluguéis e encargos, por si só constituirá o <b>LOCATÁRIO</b> em mora, independente de qualquer notificação, interpelação ou aviso extrajudicial;</li>
+ <li>Estando o <b>LOCATÁRIO</b> em situação de mora em relação ao aluguel mensal, recairá sobre o valor do aluguel a ser pago o acréscimo de multa de 10% do valor do aluguel mensal.</li></ol>
+ <h4>CLÁUSULA VII - DAS DESPESAS E TRIBUTOS:</h4>
+ <ol><li>Correm a cargo do <b>LOCATÁRIO</b> as despesas de energia elétrica referentes ao imóvel alugado;</li>
+ <li>O <b>LOCATÁRIO</b> será responsável por quaisquer multas às quais tenha dado causa, por desobediência às normas de civilidade e vizinhança vigentes na comarca do imóvel.</li></ol>
+ <h4>CLÁUSULA VIII - DOS DEVERES DO LOCADOR:</h4>
+ <ol><li>Entregar ao <b>LOCATÁRIO</b> o imóvel alugado em estado de servir ao uso a que se destina;</li>
+ <li>Manter, durante a locação, a forma e o destino do imóvel;</li>
+ <li>Responder pelos vícios ou defeitos anteriores à locação;</li>
+ <li>Fornecer ao <b>LOCATÁRIO</b> recibo discriminado das importâncias pagas.</li></ol>
+ <h4>CLÁUSULA IX - DOS DEVERES DO LOCATÁRIO:</h4>
+ <ol><li>Não modificar a forma interna ou externa do imóvel sem o consentimento prévio do <b>LOCADOR</b>;</li>
+ <li>Levar imediatamente ao conhecimento do <b>LOCADOR</b> o surgimento de qualquer dano ou defeito cuja reparação a este incumba, bem como as eventuais turbações de terceiros;</li>
+ <li>Permitir a vistoria do imóvel pelo <b>LOCADOR</b> ou por seu mandatário quando este entender conveniente, mediante combinação prévia de dia e hora;</li>
+ <li>Realizar a imediata reparação dos danos verificados no imóvel, ou nas suas instalações, provocados por si, seus dependentes, familiares, visitantes ou prepostos;</li>
+ <li>O <b>LOCATÁRIO</b>, salvo as obras que importem na segurança do imóvel, obriga-se por todas as outras, devendo trazer o imóvel locado em boas condições de higiene e limpeza, com os aparelhos sanitários e de iluminação, pinturas, torneiras, pias, banheiros, ralos e demais acessórios em perfeito estado de conservação e funcionamento, para assim restituí-los quando findo ou rescindido este contrato, sem direito a indenização por quaisquer benfeitorias, ainda que necessárias, as quais ficarão desde logo incorporadas ao imóvel.</li></ol>
+ <h4>CLÁUSULA X - DISPOSIÇÕES GERAIS</h4>
+ <ol><li>Para todas as questões resultantes deste contrato, será competente o foro da situação do imóvel, seja qual for o domicílio dos contratantes;</li>
+ <li>Fica estipulada a multa equivalente a 1 (um) mês de aluguel mensal na qual incorrerá a parte que infringir qualquer cláusula deste contrato; com a faculdade, para a parte inocente, de poder considerar simultaneamente rescindida a locação, independentemente de qualquer formalidade;</li>
+ <li>Em caso de rescisão antecipada por parte do <b>LOCATÁRIO</b> este deverá pagar ao <b>LOCADOR</b> multa correspondente a 1 (um) mês de aluguel mensal;</li>
+ <li>O <b>LOCADOR</b> apenas poderá denunciar o contrato nas hipóteses expressamente previstas em lei, sob pena de aplicação das penalidades contratuais e legais cabíveis.</li></ol>
+ <p style="margin-top:18px">Por estarem de justo acordo, as partes assinam o presente contrato, em 2 vias de idêntico teor:</p>
+ <div class="assn"><p>${esc(m.cidade||'')}, ${esc(dataExt(pd(c.inicio)))}</p>
+ <div>${F(m.locador_nome&&m.locador_nome,'locador')}<br><span style="font-weight:400">LOCADOR</span></div>
+ <div>${F(q.nome,'locatário')}<br><span style="font-weight:400">LOCATÁRIO</span></div></div>
+ </div>`);
+};
+
+// ---------- menu de ações ----------
+const menu=$('menu');let opener=null;
+const ir=h=>{location.hash=h};
+const verImovel=i=>{ir('painel');setTimeout(()=>{const u=$('u'+imv.indexOf(i));if(!u)return;u.scrollIntoView({block:'center',behavior:'smooth'});u.classList.add('flash');setTimeout(()=>u.classList.remove('flash'),1200)},320)};
+const verCal=i=>{mudar(0);ir('painel');setTimeout(()=>{$('cal').scrollIntoView({block:'start',behavior:'smooth'});document.querySelectorAll('#cgrid .ev[data-i="'+imv.indexOf(i)+'"]').forEach(x=>{x.classList.add('sel');setTimeout(()=>x.classList.remove('sel'),1500)})},320)};
+const acoesImovel=i=>i.c?[
+ ['Ver inquilino',()=>formInquilino(i.q)],
+ ['Registrar pagamento',()=>pagar(i.c)],
+ ['Gerar recibo',()=>reciboDe(i.c)],
+ null,
+ ['Ver contrato',()=>formContrato(i.c)],
+ ['Gerar contrato',()=>docContrato(i.c)],
+ ['Ver no calendário',()=>verCal(i)],
+ ['Editar imóvel',()=>formImovel(i.m)]
+]:[
+ ['Alugar (novo contrato)',()=>formContrato(null,{imovel_id:i.m.id})],
+ ['Editar imóvel',()=>formImovel(i.m)]
+];
+const acoesAviso=(a,li)=>[
+ ...(a.k==='fim'?[['Ver contrato',()=>formContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
+ ['Ver imóvel',()=>verImovel(a.i)],
+ null,
+ ['Marcar como visto',()=>{marcarVisto(a.id);li.remove();if(!$('alerts').children.length)$('alerts').innerHTML='<li style="--c:var(--ok)">Nenhum aviso pendente.</li>'}]
+];
+const tog=u=>{if(!mob.matches)return;const was=u.classList.contains('open');document.querySelectorAll('.unit.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});if(!was){u.classList.add('open');u.setAttribute('aria-expanded','true')}fit()};
+const fechar=foco=>{if(menu.hidden)return;menu.hidden=true;opener&&opener.classList.remove('sel');foco&&opener&&opener.focus();opener=null};
+const abrir=(el,items,x,y,titulo)=>{
+ fechar();opener=el;el.classList.add('sel');
+ menu.innerHTML=`<div class="mt">${esc(titulo)}</div>`+items.map((it,k)=>it?`<button type="button" role="menuitem" data-k="${k}">${esc(it[0])}</button>`:'<hr>').join('');
+ menu.hidden=false;
+ const r=menu.getBoundingClientRect();
+ menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';menu.style.top=Math.max(8,(y+r.height>innerHeight-8?y-r.height:y))+'px';
+ menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=items[b.dataset.k][1];fechar();f()};
+ menu.querySelector('button').focus();
+};
+const alvo=e=>e.target.closest&&e.target.closest('#app .unit,#app .ev,#alerts li[data-a]');
+const abrirPara=(el,x,y)=>{
+ if(el.classList.contains('ev')){const i=imv[el.dataset.i];abrir(el,acoesImovel(i),x,y,el.title||el.textContent)}
+ else if(el.classList.contains('unit')){const i=imv[el.dataset.i];if(!el.classList.contains('open'))tog(el);abrir(el,acoesImovel(i),x,y,i.n+(i.inq?' · '+i.inq:''))}
+ else{const a=avisos[el.dataset.a];abrir(el,acoesAviso(a,el),x,y,a.t)}
+};
+document.addEventListener('click',e=>{if(menu.contains(e.target))return;const el=alvo(e);if(el){e.stopPropagation();abrirPara(el,e.clientX,e.clientY)}else fechar()});
+document.addEventListener('contextmenu',e=>{const el=alvo(e);if(el){e.preventDefault();abrirPara(el,e.clientX,e.clientY)}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('modal').hidden)return $('fcan').click();if(!$('doc').hidden)return $('dclose').click();return fechar(true)}
+ if(!menu.hidden&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();const bs=[...menu.querySelectorAll('button')];const k=bs.indexOf(document.activeElement);bs[(k+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus();return}
+ const el=alvo(e);if(el&&(e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();const r=el.getBoundingClientRect();abrirPara(el,r.left+16,r.top+40)}
+});
+addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize',()=>fechar());
+
+// ---------- abas ----------
+const ids=['painel','inquilinos','recebimentos','contratos','financeiro'];
+const ind=$('ind'),track=$('track');
+const atual=()=>{const h=location.hash.slice(1);return ids.includes(h)?h:'painel'};
+function fit(){if(track)track.style.height=$(atual()).offsetHeight+'px'}
+const show=()=>{const cur=atual(),ix=ids.indexOf(cur);
+ ids.forEach(k=>{const on=k===cur,v=$(k);v.inert=!on;v.setAttribute('aria-hidden',!on);const t=$('t-'+k);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
+ track.style.transform=`translateX(${-ix*100}%)`;fit();
+ const t=$('t-'+cur);ind.style.width=t.offsetWidth+'px';ind.style.transform=`translateX(${t.offsetLeft}px)`;
+ t.scrollIntoView({block:'nearest',inline:'nearest'})};
+addEventListener('hashchange',()=>{fechar();show();scrollTo({top:0})});
+const ro=new ResizeObserver(()=>{if(!$('app').hidden)show()});ro.observe(document.querySelector('.tabs'));
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const cur=ids.indexOf(atual());const n=ids[(cur+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];location.hash=n;$('t-'+n).focus()});
+
+// ---------- login ----------
+let iniciado=false;
+const entrar=async s=>{
+ $('login').hidden=!!s;$('app').hidden=!s;
+ if(!s){iniciado=false;return}
+ $('quem').textContent=s.user.email;
+ show();
+ if(!iniciado){iniciado=true;await carregar();requestAnimationFrame(()=>requestAnimationFrame(()=>track.classList.add('anim')))}
+};
+$('flogin').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;
+ const {error}=await sb.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lsenha').value});
+ $('lbtn').disabled=false;
+ if(error)$('lerr').textContent=/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message;
+};
+$('sair').onclick=()=>sb.auth.signOut();
+sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>entrar(s),0)});
+}
+
+</script>
+</body>
+</html>
