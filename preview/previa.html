@@ -968,6 +968,8 @@ const renderRec=()=>{
  $('lRecG').innerHTML=((pagTodos?pag:rec).length?(pagTodos?pag:rec).map(li).join(''):vazio('Nenhum pagamento nos últimos 30 dias.'))
   +(ant?`<button type="button" class="vmais" id="vMais">${pagTodos?'Ver menos':`+ Ver mais (${ant})`}</button>`:'');
  if($('vMais'))$('vMais').onclick=()=>{pagTodos=!pagTodos;renderRec()};
+ // seções vazias ficam ocultas
+ {const sc=(id,n)=>{const l=$(id),h=l.previousElementSibling;l.hidden=!n;if(h)h.hidden=!n};sc('lRecA',atr.length);sc('lRecP',pend.length);sc('lRecE',emp.length);sc('lRecG',pag.length)}
  badge('recebimentos',atr.length+emp.length);
  fit();
 };
