@@ -35,8 +35,15 @@
   <h2 class="gt">Imóveis e contratos</h2><div class="lst" id="lImo"></div>
   <h2 class="gt">Inquilinos</h2><div class="lst" id="lInq"></div>
 </section></div>
-<div class="view" id="recebimentos" role="tabpanel"><section class="pg"><h1>Recebimentos</h1><p class="empty">Registro de pagamentos e geração de recibos.<br>Esta aba será construída no passo 3.</p></section></div>
-<div class="view" id="contratos" role="tabpanel"><section class="pg"><h1>Contratos</h1><p class="empty">Montador de contratos a partir dos seus modelos.<br>Esta aba será construída no passo 3.</p></section></div>
+<div class="view" id="recebimentos" role="tabpanel"><section class="pg">
+  <div class="bar"><h1>Recebimentos</h1><div class="cn"><button type="button" id="rprev" aria-label="Mês anterior">‹</button><button type="button" id="rmes" style="min-width:150px;justify-content:center">Mês</button><button type="button" id="rnext" aria-label="Próximo mês">›</button></div></div>
+  <div class="lst" id="lRec"></div>
+</section></div>
+<div class="view" id="contratos" role="tabpanel"><section class="pg">
+  <div class="bar"><h1>Contratos</h1><button type="button" id="nCon2">+ Contrato</button></div>
+  <h2 class="gt">Ativos</h2><div class="lst" id="lConA"></div>
+  <h2 class="gt">Encerrados</h2><div class="lst" id="lConE"></div>
+</section></div>
 <div class="view" id="financeiro" role="tabpanel"><section class="pg"><h1>Financeiro</h1><p class="empty">Entradas, saídas e saldos.<br>Esta aba será construída no passo 4.</p></section></div>
 </div>
 </main>
@@ -46,6 +53,7 @@
 <div id="menu" role="menu" hidden></div>
 </div>
 <div id="modal" hidden><form id="mform" novalidate></form></div>
+<div id="doc" hidden><div class="dbar"><span class="mut sm" id="dinfo">Você pode clicar no texto para ajustar antes de imprimir.</span><button type="button" id="dprint" class="pri">Imprimir / salvar PDF</button><button type="button" id="dclose">Fechar</button></div><div id="dpage"></div></div>
 <div id="toast" role="status" hidden></div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>

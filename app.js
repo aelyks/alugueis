@@ -19,6 +19,7 @@ if(!cfg.supabaseUrl||!cfg.supabaseKey||!window.supabase){
 const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
 
 // ---------- estado ----------
+let contratosTodos=[];
 let imoveis=[],inquilinos=[],contratos=[],pagamentos=[],imv=[],avisos=[];
 const rot={pago:'Pago',pend:'A vencer',atr:'Atrasado',vago:'Vago'};
 const cor={pago:'var(--ok)',pend:'var(--warn)',atr:'var(--red)'};
@@ -28,12 +29,12 @@ const carregar=async()=>{
  const [a,b,c,d]=await Promise.all([
   sb.from('imoveis').select('*').order('tipo').order('ordem').order('nome'),
   sb.from('inquilinos').select('*').order('nome'),
-  sb.from('contratos').select('*').eq('ativo',true),
+  sb.from('contratos').select('*').order('inicio',{ascending:false}),
   sb.from('pagamentos').select('contrato_id,referencia').eq('referencia',refMes)
  ]);
  const e=a.error||b.error||c.error||d.error;
  if(e){$('units').innerHTML=`<p class="err">Não foi possível carregar os dados: ${esc(e.message)}</p>`;fit();return}
- imoveis=a.data;inquilinos=b.data;contratos=c.data;pagamentos=d.data;
+ imoveis=a.data;inquilinos=b.data;contratosTodos=c.data;contratos=c.data.filter(x=>x.ativo);pagamentos=d.data;
  montar();
 };
 
@@ -55,7 +56,7 @@ const montar=()=>{
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
   ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id})).filter(a=>!vistos.includes(a.id));
- renderPainel();renderAvisos();cal();renderCad();fit();
+ renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();fit();
 };
 
 // "marcar como visto" vale só para hoje, neste aparelho
@@ -119,14 +120,14 @@ const renderCad=()=>{
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
  ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
-$('nImo').onclick=()=>formImovel();$('nInq').onclick=()=>formInquilino();$('nCon').onclick=()=>formContrato();
+$('nImo').onclick=()=>formImovel();$('nCon2').onclick=()=>formContrato();$('nInq').onclick=()=>formInquilino();$('nCon').onclick=()=>formContrato();
 
 // formulário genérico em janela
 const campo=(f,v)=>{const val=esc(v[f.k]??f.def??'');const req=f.req?' required':'';
  if(f.opts)return `<label>${f.l}<select id="f_${f.k}"${req}>${f.opts.map(([o,t])=>`<option value="${esc(o)}"${String(v[f.k]??f.def??'')===String(o)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
  if(f.t==='area')return `<label>${f.l}<textarea id="f_${f.k}" rows="3">${val}</textarea></label>`;
  return `<label>${f.l}<input id="f_${f.k}" type="${f.t||'text'}" value="${val}"${req}${f.t==='number'?' step="0.01" min="0"':''}${f.attr||''}></label>`};
-const janela=({titulo,campos,v={},tabela,id,depois})=>{
+const janela=({titulo,campos,v={},tabela,id,depois,antes})=>{
  const f=$('mform');
  f.innerHTML=`<h2>${esc(titulo)}</h2>${campos.map(g=>Array.isArray(g)?`<div class="row2">${g.map(x=>campo(x,v)).join('')}</div>`:campo(g,v)).join('')}
   <p class="err" id="ferr" role="alert"></p>
@@ -138,6 +139,7 @@ const janela=({titulo,campos,v={},tabela,id,depois})=>{
   const dados={};let falta=null;
   campos.flat().forEach(c=>{let x=$('f_'+c.k).value.trim();if(c.t==='number')x=x===''?null:Number(x.replace(',','.'));if(c.k==='ativo')x=x==='true';if(x==='')x=null;if(c.req&&x==null)falta=falta||c.l;dados[c.k]=x});
   if(falta){$('ferr').textContent=`Preencha: ${falta}.`;return}
+  if(antes){const m=antes(dados);if(m){$('ferr').textContent=m;return}}
   if(tabela==='contratos'&&dados.fim<dados.inicio){$('ferr').textContent='O fim do contrato precisa ser depois do início.';return}
   $('fok').disabled=true;
   const r=id?await sb.from(tabela).update(dados).eq('id',id).select().single():await sb.from(tabela).insert(dados).select().single();
@@ -154,10 +156,13 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('fcan').click
 
 const formImovel=(m)=>janela({titulo:m?'Editar imóvel':'Novo imóvel',tabela:'imoveis',id:m?.id,v:m||{},campos:[
  [{k:'nome',l:'Nome (ex.: Apto A, Loja 1)',req:1},{k:'tipo',l:'Tipo',opts:[['apartamento','Apartamento'],['loja','Loja']],def:'apartamento'}],
- {k:'endereco',l:'Endereço'},[{k:'cep',l:'CEP'},{k:'ordem',l:'Ordem no painel',t:'number',def:0}]]});
+ {k:'endereco',l:'Endereço completo do imóvel'},[{k:'cep',l:'CEP'},{k:'ordem',l:'Ordem no painel',t:'number',def:0}],
+ [{k:'cidade',l:'Cidade',def:'Ananindeua'},{k:'uf',l:'UF',def:'PA'}],
+ {k:'locador_nome',l:'Locador (proprietário) — nome completo'},[{k:'locador_cpf',l:'CPF do locador'},{k:'locador_nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
+ [{k:'locador_endereco',l:'Endereço do locador'},{k:'locador_cep',l:'CEP do locador'}]]});
 const formInquilino=(q,depois)=>janela({titulo:q?'Editar inquilino':'Novo inquilino',tabela:'inquilinos',id:q?.id,v:q||{},depois,campos:[
  {k:'nome',l:'Nome completo ou razão social',req:1},[{k:'cpf_cnpj',l:'CPF ou CNPJ'},{k:'telefone',l:'Telefone / WhatsApp',t:'tel'}],
- {k:'email',l:'E-mail',t:'email'},{k:'endereco',l:'Endereço do inquilino'},{k:'observacoes',l:'Observações',t:'area'}]});
+ [{k:'email',l:'E-mail',t:'email'},{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'}],[{k:'endereco',l:'Endereço do inquilino'},{k:'cep',l:'CEP'}],{k:'observacoes',l:'Observações',t:'area'}]});
 const formContrato=(c,pre={})=>{
  if(!c&&!inquilinos.length){toast('Cadastre o inquilino primeiro');return formInquilino(null,q=>formContrato(null,{...pre,inquilino_id:q.id}))}
  const ini=new Date(Y,M,D),fim=new Date(Y+1,M,D-1);
@@ -168,6 +173,150 @@ const formContrato=(c,pre={})=>{
   {k:'ativo',l:'Situação',opts:[['true','Ativo'],['false','Encerrado']]}]});
 };
 
+// ---------- valores por extenso ----------
+const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const DZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+const CT=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+const ate999=n=>{if(n===100)return'cem';const c=Math.floor(n/100),r=n%100,p=[];if(c)p.push(CT[c]);if(r){if(r<20)p.push(U[r]);else{const d=Math.floor(r/10),u=r%10;p.push(DZ[d]+(u?' e '+U[u]:''))}}return p.join(' e ')};
+const inteiro=n=>{if(n===0)return'zero';const mi=Math.floor(n/1e6),mil=Math.floor(n%1e6/1000),r=n%1000,p=[];
+ if(mi)p.push(mi===1?'um milhão':ate999(mi)+' milhões');if(mil)p.push(mil===1?'mil':ate999(mil)+' mil');if(r)p.push(ate999(r));
+ if(p.length>1&&r&&(r<100||r%100===0))return p.slice(0,-1).join(' ')+' e '+p[p.length-1];return p.join(' ')};
+const extensoReais=v=>{v=Math.round((+v||0)*100);const r=Math.floor(v/100),c=v%100;const p=[];
+ if(r)p.push(inteiro(r)+(r%1e6===0&&r>=1e6?' de reais':r===1?' real':' reais'));if(c)p.push(inteiro(c)+(c===1?' centavo':' centavos'));return p.join(' e ')||'zero reais'};
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dataExt=d=>`${d.getDate()} de ${mesesL[d.getMonth()]} de ${d.getFullYear()}`;
+const F=(v,rot)=>v?esc(v):`<span class="falta">[${esc(rot)}]</span>`;
+
+// ---------- documento (recibo/contrato) ----------
+const abrirDoc=html=>{$('dpage').innerHTML=html;$('doc').hidden=false;$('doc').scrollTop=0};
+$('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML=''};
+$('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!confirm(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`))return;window.print()};
+
+// ---------- recebimentos ----------
+let ry=Y,rm=M,pagsMes=[];
+const refDe=(y,m)=>iso(new Date(y,m,1));
+const carregarRec=async()=>{
+ $('rmes').textContent=mesesL[rm][0].toUpperCase()+mesesL[rm].slice(1)+' '+ry;
+ const r=await sb.from('pagamentos').select('*').eq('referencia',refDe(ry,rm));
+ if(r.error){$('lRec').innerHTML=`<p class="err">${esc(r.error.message)}</p>`;return}
+ pagsMes=r.data;renderRec();
+};
+const vigentes=(y,m)=>{const ini=new Date(y,m,1),fim=new Date(y,m+1,0);return contratosTodos.filter(c=>pd(c.inicio)<=fim&&pd(c.fim)>=ini&&(c.ativo||pagsMes.some(p=>p.contrato_id===c.id)))};
+const renderRec=()=>{
+ const cs=vigentes(ry,rm);
+ $('lRec').innerHTML=cs.length?cs.map(c=>{
+  const m=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id),p=pagsMes.find(x=>x.contrato_id===c.id);
+  const dv=diaNoMes(c.dia_vencimento,ry,rm),venc=new Date(ry,rm,dv);
+  const st=p?'pago':(venc<hoje?'atr':'pend');
+  return `<div class="it"><div><b>${esc(m?.nome)}</b> <span class="tag ${st}">${rot[st]}</span><div class="mut sm">${esc(q?.nome)} · vence dia ${dv} · <span class="val">${brl(c.valor)}</span>${p?` · pago em ${fmtD(p.pago_em)} (${brl(p.valor)})`:''}</div></div>
+  <div class="acts">${p?`<button type="button" data-rc="${c.id}" class="pri">Recibo</button><button type="button" data-pg="${c.id}">Editar</button>`:`<button type="button" data-pg="${c.id}" class="pri">Registrar pagamento</button>`}</div></div>`}).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato vigente neste mês.</p>';
+ fit();
+};
+$('rprev').onclick=()=>{const d=new Date(ry,rm-1,1);ry=d.getFullYear();rm=d.getMonth();carregarRec()};
+$('rnext').onclick=()=>{const d=new Date(ry,rm+1,1);ry=d.getFullYear();rm=d.getMonth();carregarRec()};
+$('rmes').onclick=()=>{ry=Y;rm=M;carregarRec()};
+$('lRec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.pg||b.dataset.rc));
+ if(b.dataset.pg)pagar(c,ry,rm);else reciboDe(c,ry,rm)});
+
+const pagar=(c,y=Y,m=M)=>{
+ const ref=refDe(y,m);
+ const existente=(y===ry&&m===rm?pagsMes:[]).find(p=>p.contrato_id===c.id)||(y===Y&&m===M?null:null);
+ const go=p=>janela({titulo:`Pagamento · ${mesesL[m]} de ${y}`,tabela:'pagamentos',id:p?.id,
+  v:p||{pago_em:iso(hoje),valor_pix:c.valor,valor_dinheiro:0},
+  campos:[{k:'pago_em',l:'Data do pagamento',t:'date',req:1},[{k:'valor_pix',l:'Valor em Pix (R$)',t:'number'},{k:'valor_dinheiro',l:'Valor em dinheiro (R$)',t:'number'}],{k:'observacao',l:'Observação',t:'area'}],
+  antes:d=>{d.valor_pix=d.valor_pix||0;d.valor_dinheiro=d.valor_dinheiro||0;d.valor=d.valor_pix+d.valor_dinheiro;if(!d.valor)return'Informe o valor recebido.';d.contrato_id=c.id;d.referencia=ref;d.forma=[d.valor_pix?'PIX':'',d.valor_dinheiro?'Espécie':''].filter(Boolean).join(' + ')},
+  depois:async x=>{ry=y;rm=m;await carregarRec();if(confirm('Pagamento salvo. Gerar o recibo agora?'))recibo(c,x)}});
+ if(existente)return go(existente);
+ sb.from('pagamentos').select('*').eq('contrato_id',c.id).eq('referencia',ref).maybeSingle().then(r=>go(r.data));
+};
+const reciboDe=async(c,y=Y,m=M)=>{
+ const r=await sb.from('pagamentos').select('*').eq('contrato_id',c.id).eq('referencia',refDe(y,m)).maybeSingle();
+ if(r.data)return recibo(c,r.data);
+ toast(`Sem pagamento registrado em ${mesesL[m]}. Registre primeiro.`);pagar(c,y,m);
+};
+const recibo=(c,p)=>{
+ const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
+ const ref=pd(p.referencia),pago=pd(p.pago_em);
+ const mesRef=mesesL[ref.getMonth()]+' de '+ref.getFullYear();
+ const end=[m.endereco,m.cidade&&m.uf?`${m.cidade}-${m.uf}`:m.cidade,m.cep].filter(Boolean).join(', ');
+ const linhas=[[ 'Dinheiro',p.valor_dinheiro],['Pix',p.valor_pix]].filter(x=>+x[1]>0);
+ const via=n=>`<div class="rc" contenteditable="true">
+  <div class="t"><h3>RECIBO DE ALUGUEL</h3><div class="tot">Total recebido<b>${brl(p.valor)}</b></div></div>
+  <div class="g3"><div>MÊS DE REFERÊNCIA:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b></div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
+  <div class="ln"><span class="lab">ENDEREÇO DO IMÓVEL LOCADO:</span><br>${F(end,'endereço do imóvel')}</div>
+  <div class="ln">Recebi(emos) de <b>${F(q.nome&&q.nome.toUpperCase(),'locatário')}</b> a quantia de <b>${esc(extensoReais(p.valor))}</b> como pagamento do aluguel do imóvel mencionado acima, referente ao mês de <b>${esc(mesRef)}</b>${p.observacao?'. '+esc(p.observacao):''}</div>
+  <div class="small">PAGAMENTOS RECEBIDOS</div>
+  ${linhas.map(([t,v])=>`<div class="pg2"><span>${t}</span><span>${brl(v)}</span></div>`).join('')}
+  <div class="ass"><div>Pago por:</div><div>Recebido por:</div></div>
+  <div class="rod"><span class="via">${n}ª via - ${n===1?'Locatário(a)':'Locador(a)'}</span><span>${esc(m.cidade||'')}${m.uf?'/'+esc(m.uf):''}, ${esc(dataExt(pago))}</span></div>
+ </div>`;
+ abrirDoc(via(1)+via(2));
+};
+
+// ---------- contratos ----------
+const renderContratos=()=>{
+ const li=c=>{const m=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
+  return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(c.valor)} · dia ${c.dia_vencimento}</div></div><div class="acts"><button type="button" class="pri" data-gc="${c.id}">Gerar contrato</button><button type="button" data-ec="${c.id}">Editar</button></div></div>`};
+ const a=contratosTodos.filter(c=>c.ativo),e=contratosTodos.filter(c=>!c.ativo);
+ $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
+ $('lConE').innerHTML=e.length?e.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum.</p>';
+};
+$('contratos').addEventListener('click',e=>{const b=e.target.closest('button[data-gc],button[data-ec]');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.gc||b.dataset.ec));b.dataset.gc?docContrato(c):formContrato(c)});
+const mesesEntre=(a,b)=>{const x=pd(a),y=pd(b);let n=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()>=x.getDate()-1)n+=0;const fimEsperado=new Date(x.getFullYear(),x.getMonth()+n,x.getDate()-1);if(y>fimEsperado)n++;return Math.max(n,1)};
+const docContrato=c=>{
+ const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
+ const com=m.tipo==='loja',fin=com?'comerciais':'residenciais',dest=com?'comercial':'residencial';
+ const n=mesesEntre(c.inicio,c.fim);
+ const endI=[m.endereco,m.cep?'CEP '+m.cep:'',[m.cidade,m.uf].filter(Boolean).join(', ')].filter(Boolean).join(' - ');
+ const nac=(v,d)=>esc(v||d);
+ abrirDoc(`<div class="ct" contenteditable="true">
+ <h3>CONTRATO DE LOCAÇÃO DE IMÓVEL PARA FINS ${fin.toUpperCase()} POR PRAZO DETERMINADO</h3>
+ <p>Pelo presente instrumento, as partes contratantes abaixo designadas, têm entre si justo e contratado:</p>
+ <h4>CLÁUSULA I - DAS PARTES CONTRATANTES:</h4>
+ <ol><li><b>LOCADOR:</b> ${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}, ${nac(m.locador_nacionalidade,'brasileiro')}, inscrito sob o CPF nº ${F(m.locador_cpf,'CPF do locador')}, residente e domiciliado à ${F(m.locador_endereco,'endereço do locador')}. CEP ${F(m.locador_cep,'CEP')}.</li>
+ <li><b>LOCATÁRIO:</b> ${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}, ${nac(q.nacionalidade,'brasileiro')}, inscrito sob o ${q.cpf_cnpj&&q.cpf_cnpj.replace(/\D/g,'').length>11?'CNPJ':'CPF'} nº ${F(q.cpf_cnpj,'CPF do locatário')}, residente e domiciliado à ${F(q.endereco,'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.</li></ol>
+ <h4>CLÁUSULA II - DO IMÓVEL:</h4>
+ <ol><li>O imóvel objeto da presente locação situa-se na ${F(endI,'endereço do imóvel')}.</li></ol>
+ <h4>CLÁUSULA III - DA DESTINAÇÃO DO IMÓVEL:</h4>
+ <ol><li>O imóvel terá a destinação ${dest}, e deverá ser utilizado exclusivamente para esse fim.</li></ol>
+ <h4>CLÁUSULA IV - DA PROIBIÇÃO À SUBLOCAÇÃO, À CESSÃO DE LOCAÇÃO E AO EMPRÉSTIMO DO IMÓVEL A TERCEIROS:</h4>
+ <ol><li>Os direitos de uso regulados neste contrato deverão ser exercidos exclusivamente pelo locatário, sendo vedada a sua transferência para terceiros, seja através da cessão de locação, sublocação ou do empréstimo.</li></ol>
+ <h4>CLÁUSULA V - DO PRAZO, PRORROGAÇÃO E RENOVAÇÃO DE CONTRATO:</h4>
+ <ol><li>O presente contrato tem o prazo de ${n} (${esc(inteiro(n))}) meses, com início em ${fmtD(c.inicio)} e término em ${fmtD(c.fim)};</li>
+ <li>Findo o presente contrato, o locatário se obriga a restituir o imóvel completamente desocupado, no estado em que o recebeu, independentemente de notificação ou interpelação judicial, ressalvada a hipótese de prorrogação da locação;</li>
+ <li>Estabelecem as partes contratantes que, para reforma ou renovação deste contrato, as partes interessadas se notificarão mutuamente, com antecedência nunca inferior a trinta dias.</li></ol>
+ <h4>CLÁUSULA VI - DO VALOR MENSAL E FORMA DE PAGAMENTO DA LOCAÇÃO:</h4>
+ <ol><li>O aluguel é livremente ajustado entre as partes em <b>${brl(c.valor)}</b> (${esc(extensoReais(c.valor))}) mensais;</li>
+ <li>O locatário se compromete a pagar, <b>de forma adiantada</b>, o valor do aluguel <b>até o dia ${c.dia_vencimento} (${esc(inteiro(c.dia_vencimento))}) de cada mês</b>, referente ao uso do imóvel no mês corrente;</li>
+ <li>O pagamento será realizado em espécie ou por meio de pagamento eletrônico (PIX), diretamente ao <b>LOCADOR</b> ou a terceiros devidamente autorizados por este;</li>
+ <li>A falta de pagamento, nas épocas supra determinadas, dos aluguéis e encargos, por si só constituirá o <b>LOCATÁRIO</b> em mora, independente de qualquer notificação, interpelação ou aviso extrajudicial;</li>
+ <li>Estando o <b>LOCATÁRIO</b> em situação de mora em relação ao aluguel mensal, recairá sobre o valor do aluguel a ser pago o acréscimo de multa de 10% do valor do aluguel mensal.</li></ol>
+ <h4>CLÁUSULA VII - DAS DESPESAS E TRIBUTOS:</h4>
+ <ol><li>Correm a cargo do <b>LOCATÁRIO</b> as despesas de energia elétrica referentes ao imóvel alugado;</li>
+ <li>O <b>LOCATÁRIO</b> será responsável por quaisquer multas às quais tenha dado causa, por desobediência às normas de civilidade e vizinhança vigentes na comarca do imóvel.</li></ol>
+ <h4>CLÁUSULA VIII - DOS DEVERES DO LOCADOR:</h4>
+ <ol><li>Entregar ao <b>LOCATÁRIO</b> o imóvel alugado em estado de servir ao uso a que se destina;</li>
+ <li>Manter, durante a locação, a forma e o destino do imóvel;</li>
+ <li>Responder pelos vícios ou defeitos anteriores à locação;</li>
+ <li>Fornecer ao <b>LOCATÁRIO</b> recibo discriminado das importâncias pagas.</li></ol>
+ <h4>CLÁUSULA IX - DOS DEVERES DO LOCATÁRIO:</h4>
+ <ol><li>Não modificar a forma interna ou externa do imóvel sem o consentimento prévio do <b>LOCADOR</b>;</li>
+ <li>Levar imediatamente ao conhecimento do <b>LOCADOR</b> o surgimento de qualquer dano ou defeito cuja reparação a este incumba, bem como as eventuais turbações de terceiros;</li>
+ <li>Permitir a vistoria do imóvel pelo <b>LOCADOR</b> ou por seu mandatário quando este entender conveniente, mediante combinação prévia de dia e hora;</li>
+ <li>Realizar a imediata reparação dos danos verificados no imóvel, ou nas suas instalações, provocados por si, seus dependentes, familiares, visitantes ou prepostos;</li>
+ <li>O <b>LOCATÁRIO</b>, salvo as obras que importem na segurança do imóvel, obriga-se por todas as outras, devendo trazer o imóvel locado em boas condições de higiene e limpeza, com os aparelhos sanitários e de iluminação, pinturas, torneiras, pias, banheiros, ralos e demais acessórios em perfeito estado de conservação e funcionamento, para assim restituí-los quando findo ou rescindido este contrato, sem direito a indenização por quaisquer benfeitorias, ainda que necessárias, as quais ficarão desde logo incorporadas ao imóvel.</li></ol>
+ <h4>CLÁUSULA X - DISPOSIÇÕES GERAIS</h4>
+ <ol><li>Para todas as questões resultantes deste contrato, será competente o foro da situação do imóvel, seja qual for o domicílio dos contratantes;</li>
+ <li>Fica estipulada a multa equivalente a 1 (um) mês de aluguel mensal na qual incorrerá a parte que infringir qualquer cláusula deste contrato; com a faculdade, para a parte inocente, de poder considerar simultaneamente rescindida a locação, independentemente de qualquer formalidade;</li>
+ <li>Em caso de rescisão antecipada por parte do <b>LOCATÁRIO</b> este deverá pagar ao <b>LOCADOR</b> multa correspondente a 1 (um) mês de aluguel mensal;</li>
+ <li>O <b>LOCADOR</b> apenas poderá denunciar o contrato nas hipóteses expressamente previstas em lei, sob pena de aplicação das penalidades contratuais e legais cabíveis.</li></ol>
+ <p style="margin-top:18px">Por estarem de justo acordo, as partes assinam o presente contrato, em 2 vias de idêntico teor:</p>
+ <div class="assn"><p>${esc(m.cidade||'')}, ${esc(dataExt(pd(c.inicio)))}</p>
+ <div>${F(m.locador_nome&&m.locador_nome,'locador')}<br><span style="font-weight:400">LOCADOR</span></div>
+ <div>${F(q.nome,'locatário')}<br><span style="font-weight:400">LOCATÁRIO</span></div></div>
+ </div>`);
+};
+
 // ---------- menu de ações ----------
 const menu=$('menu');let opener=null;
 const ir=h=>{location.hash=h};
@@ -175,10 +324,11 @@ const verImovel=i=>{ir('painel');setTimeout(()=>{const u=$('u'+imv.indexOf(i));i
 const verCal=i=>{mudar(0);ir('painel');setTimeout(()=>{$('cal').scrollIntoView({block:'start',behavior:'smooth'});document.querySelectorAll('#cgrid .ev[data-i="'+imv.indexOf(i)+'"]').forEach(x=>{x.classList.add('sel');setTimeout(()=>x.classList.remove('sel'),1500)})},320)};
 const acoesImovel=i=>i.c?[
  ['Ver inquilino',()=>formInquilino(i.q)],
- ['Registrar pagamento',()=>ir('recebimentos')],
- ['Gerar recibo',()=>ir('recebimentos')],
+ ['Registrar pagamento',()=>pagar(i.c)],
+ ['Gerar recibo',()=>reciboDe(i.c)],
  null,
  ['Ver contrato',()=>formContrato(i.c)],
+ ['Gerar contrato',()=>docContrato(i.c)],
  ['Ver no calendário',()=>verCal(i)],
  ['Editar imóvel',()=>formImovel(i.m)]
 ]:[
@@ -186,7 +336,7 @@ const acoesImovel=i=>i.c?[
  ['Editar imóvel',()=>formImovel(i.m)]
 ];
 const acoesAviso=(a,li)=>[
- ...(a.k==='fim'?[['Ver contrato',()=>formContrato(a.i.c)]]:[['Registrar pagamento',()=>ir('recebimentos')]]),
+ ...(a.k==='fim'?[['Ver contrato',()=>formContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
  ['Ver imóvel',()=>verImovel(a.i)],
  null,
  ['Marcar como visto',()=>{marcarVisto(a.id);li.remove();if(!$('alerts').children.length)$('alerts').innerHTML='<li style="--c:var(--ok)">Nenhum aviso pendente.</li>'}]
@@ -211,7 +361,7 @@ const abrirPara=(el,x,y)=>{
 document.addEventListener('click',e=>{if(menu.contains(e.target))return;const el=alvo(e);if(el){e.stopPropagation();abrirPara(el,e.clientX,e.clientY)}else fechar()});
 document.addEventListener('contextmenu',e=>{const el=alvo(e);if(el){e.preventDefault();abrirPara(el,e.clientX,e.clientY)}});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(!$('modal').hidden)return $('fcan').click();return fechar(true)}
+ if(e.key==='Escape'){if(!$('modal').hidden)return $('fcan').click();if(!$('doc').hidden)return $('dclose').click();return fechar(true)}
  if(!menu.hidden&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();const bs=[...menu.querySelectorAll('button')];const k=bs.indexOf(document.activeElement);bs[(k+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus();return}
  const el=alvo(e);if(el&&(e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();const r=el.getBoundingClientRect();abrirPara(el,r.left+16,r.top+40)}
 });

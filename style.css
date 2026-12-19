@@ -157,3 +157,41 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .who button{min-height:36px;font-size:14px}
 .load{color:var(--mut);padding:24px 0}
+/* documentos (recibo e contrato) */
+.it .val{font-weight:600}
+#doc{position:fixed;inset:0;z-index:35;background:#e9eaec;overflow:auto;color:#111}
+#doc[hidden]{display:none}
+.dbar{position:sticky;top:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);color:var(--ink)}
+.dbar .mut{margin-right:auto}
+#dpage{background:#fff;width:min(210mm,100%);margin:20px auto;padding:14mm 16mm;font:13px/1.5 Inter,Arial,sans-serif;color:#111;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+#dpage [contenteditable]:focus{outline:2px dashed #0b4f8a;outline-offset:4px}
+.rc{border:1px solid #222;border-radius:6px;padding:18px 22px;margin-bottom:18mm;break-inside:avoid}
+.rc .t{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px}
+.rc .t h3{grid-column:2;margin:6px 0 0;font:700 18px Inter,Arial,sans-serif;text-align:center}
+.rc .t .tot{grid-column:3;text-align:right;font-size:13px}
+.rc .t .tot b{display:block;font-size:15px}
+.rc .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0 10px}
+.rc .lab{font-weight:700}
+.rc .ln{border-bottom:1px solid #222;padding:4px 0 8px;margin-bottom:8px}
+.rc .pg2{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:4px 0;font-weight:700}
+.rc .small{font-size:11px;font-weight:700;margin-top:6px}
+.rc .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:14px}
+.rc .ass div{border-bottom:1px solid #222;height:44px}
+.rc .rod{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.rc .via{border:1px solid #222;padding:1px 8px;font-size:11px}
+.ct h3{text-align:center;font:700 14px Arial,sans-serif;margin:0 0 14px}
+.ct h4{font:700 13px Arial,sans-serif;margin:14px 0 6px}
+.ct p{margin:0 0 6px;text-align:justify}
+.ct ol{list-style:lower-alpha;margin:0;padding-left:22px}
+.ct li{margin-bottom:5px;text-align:justify}
+.ct .assn{margin-top:40px;text-align:center}
+.ct .assn div{border-top:1px solid #111;width:60%;margin:48px auto 2px;padding-top:4px;font-weight:700}
+.falta{background:#ffe08a}
+@media print{
+ @page{size:A4;margin:12mm}
+ body>*:not(#doc){display:none!important}
+ #doc{position:static;background:#fff;overflow:visible}
+ .dbar{display:none}
+ #dpage{box-shadow:none;margin:0;padding:0;width:auto}
+ .falta{background:none}
+}
