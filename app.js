@@ -458,7 +458,7 @@ const recibo=(c,p,vias=2,apos)=>{
  const mesRef=p.avulso?(p.descricao||'pagamento avulso'):p._meses||mesesL[ref.getMonth()]+' de '+ref.getFullYear();
  const end=[m.endereco,m.cidade&&m.uf?`${m.cidade}-${m.uf}`:m.cidade,m.cep].filter(Boolean).join(', ');
  const linhas=[[ 'Dinheiro',p.valor_dinheiro],['Pix',p.valor_pix]].filter(x=>+x[1]>0);
- const via=n=>`<div class="rc" contenteditable="true">
+ const via=n=>`<div class="rc${vias===1?" un":""}" contenteditable="true">
   <div class="t"><h3>RECIBO DE ALUGUEL</h3><div class="tot">Total recebido<b>${brl(p.valor)}</b></div></div>
   <div class="g3"><div>${p.avulso?'REFERENTE A':'MÊS DE REFERÊNCIA'}:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b>${venc?'<br>'+venc:''}${parc?'<br>'+parc:''}</div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
   <div class="ln"><span class="lab">ENDEREÇO DO IMÓVEL LOCADO:</span><br>${F(end,'endereço do imóvel')}</div>

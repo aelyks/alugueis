@@ -468,3 +468,6 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .pcs .pc small{font-size:12px}
 .pcs .pc>span:last-child{font-weight:600;white-space:nowrap}
 .rc .parc{display:inline-block;margin-top:4px;padding:1px 8px;border:1px solid #000;border-radius:99px;font-size:12px;font-weight:600}
+/* via única: espaço para a assinatura eletrônica do gov.br */
+.rc.un .ass{gap:28px;margin-top:18px}
+.rc.un .ass div{height:120px}
