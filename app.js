@@ -114,23 +114,24 @@ $('cgrid').addEventListener('click',e=>{if(!mob.matches)return;const c=e.target.
 // ---------- cadastros ----------
 const renderCad=()=>{
  // ativo = vinculado a um contrato ativo (automático)
- const IC={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',tel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'};
+ const IC={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',tel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'};
  const ic=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
  const WA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
  const wa=t=>{const d=so(t||'');return d.length>=10?'https://wa.me/'+(d.length<=11?'55'+d:d):''};
  const li=q=>{const i=imv.find(x=>x.q&&x.q.id===q.id),ult=contratosTodos.filter(x=>x.inquilino_id===q.id).sort((a,b)=>a.fim<b.fim?1:-1)[0];
-  const im=i?`<span class="ch">${ic('casa')}${esc(i.n)}</span>`:`<span class="ch mut">${ic('casa')}Sem imóvel</span>`;
-  const ct=i?(i.diasFim<0?`<span class="ch atr">${ic('doc')}Contrato vencido em ${fmtD(i.c.fim)}</span>`:i.diasFim<=90?`<span class="ch pend">${ic('doc')}Contrato termina ${fmtD(i.c.fim)}</span>`:`<span class="ch pago">${ic('doc')}Contrato vigente até ${fmtD(i.c.fim)}</span>`)
-   :`<span class="ch mut">${ic('doc')}${ult?'Contrato encerrado em '+fmtD(ult.fim):'Sem contrato'}</span>`;
-  const fi=i?(i.st==='atr'?`<span class="ch atr">${ic('din')}Em atraso</span>`:`<span class="ch pago">${ic('din')}Em dia</span>`):'';
+  const ch=[];
+  if(i){const loja=i.m.tipo==='loja',cod=i.n.replace(/^(apto|apartamento|loja)\s*/i,'');
+   ch.push(`<span class="ch" title="${esc(i.n)}">${ic(loja?'loja':'casa')}${esc(cod)}</span>`);
+   ch.push(`<span class="ch ${i.diasFim<0?'atr':i.diasFim<=30?'pend':''}" title="${i.diasFim<0?'Contrato vencido':'Fim do contrato'}">${ic('doc')}${fmtD(i.c.fim)}</span>`);
+   ch.push(`<span class="ch ${i.st==='atr'?'atr':i.st==='pend'&&i.dv-D<=5?'pend':''}" title="${i.st==='atr'?'Aluguel em atraso':i.st==='pago'?'Aluguel do mês pago':'Aluguel a vencer'}">${ic('din')}dia ${i.dia}</span>`)}
+  else if(ult)ch.push(`<span class="ch" title="Contrato encerrado">${ic('doc')}${fmtD(ult.fim)}</span>`);
   const w=wa(q.telefone);
-  return `<article class="tc${i?'':' off'}"><div class="th"><b>${esc(q.nome)}</b><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div>
-  <div class="chs">${im}${ct}${fi}</div>
-  <div class="tf"><span class="tel">${ic('tel')}${q.telefone?esc(q.telefone):'Sem telefone'}</span>${w?`<a class="wa" href="${w}" target="_blank" rel="noopener">${WA}WhatsApp</a>`:''}</div></article>`};
+  return `<div class="it"><div><b>${esc(q.nome)}</b>${ch.length?`<div class="chs">${ch.join('')}</div>`:'<div class="mut sm">Sem contrato</div>'}</div>
+  <div class="acts">${w?`<a class="wa" href="${w}" target="_blank" rel="noopener" title="WhatsApp" aria-label="Abrir WhatsApp de ${esc(q.nome)}">${WA}</a>`:''}<button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`};
  const at=inquilinos.filter(q=>contratos.some(x=>x.inquilino_id===q.id)),de=inquilinos.filter(q=>!at.includes(q));
  $('nAt').textContent=at.length;$('nDe').textContent=de.length;
- $('lInq').innerHTML=at.length?at.map(li).join(''):'<p class="empty">Nenhum inquilino com contrato ativo.</p>';
- $('lInqD').innerHTML=de.length?de.map(li).join(''):'<p class="empty">Nenhum.</p>';
+ $('lInq').innerHTML=at.length?at.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino com contrato ativo.</p>';
+ $('lInqD').innerHTML=de.length?de.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum.</p>';
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
  ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
