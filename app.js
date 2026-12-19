@@ -375,11 +375,11 @@ function fit(){if(track)track.style.height=$(atual()).offsetHeight+'px'}
 const show=()=>{const cur=atual(),ix=ids.indexOf(cur);
  ids.forEach(k=>{const on=k===cur,v=$(k);v.inert=!on;v.setAttribute('aria-hidden',!on);const t=$('t-'+k);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
  track.style.transform=`translateX(${-ix*100}%)`;fit();
- const t=$('t-'+cur);ind.style.width=t.offsetWidth+'px';ind.style.transform=`translateX(${t.offsetLeft}px)`;
+ const t=$('t-'+cur);ind.style.width=t.offsetWidth+'px';ind.style.height=t.offsetHeight+'px';ind.style.transform=`translate(${t.offsetLeft}px,${t.offsetTop}px)`;
  t.scrollIntoView({block:'nearest',inline:'nearest'})};
 addEventListener('hashchange',()=>{fechar();show();scrollTo({top:0})});
 const ro=new ResizeObserver(()=>{if(!$('app').hidden)show()});ro.observe(document.querySelector('.tabs'));
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const cur=ids.indexOf(atual());const n=ids[(cur+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];location.hash=n;$('t-'+n).focus()});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();const cur=ids.indexOf(atual());const n=ids[(cur+(/Right|Down/.test(e.key)?1:ids.length-1))%ids.length];location.hash=n;$('t-'+n).focus()});
 
 // ---------- login ----------
 let iniciado=false;
