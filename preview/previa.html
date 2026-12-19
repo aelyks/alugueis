@@ -391,6 +391,12 @@ html:root[data-modo=light]{color-scheme:light!important;--bg:#f8fafc;--surf:#fff
 html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b1222;--ink:#f1f5f9;--mut:#94a3b8;--line:#1e293b;--card:#111a2e;--pri:#818cf8;--pri2:#a5b4fc;--nav:#0b1222;--red:#f87171;--blue:#38bdf8;--ok:#34d399;--warn:#fbbf24;--prink:#0f172a}
 .bar.sb{justify-content:space-between}.bar.sb .gt{margin:0}
 .ch{border:0;border-radius:99px;padding:4px 10px;color:var(--ink)}
+/* inquilinos: um cartão por pessoa, compacto */
+#lInq,#lInqD{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}
+#lInq .it,#lInqD .it{background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:10px 14px;transition:border-color .15s}
+#lInq .it:last-child,#lInqD .it:last-child{border-bottom:1px solid var(--line)}
+@media(hover:hover){#lInq .it:hover,#lInqD .it:hover{border-color:color-mix(in srgb,var(--pri) 40%,var(--line))}}
+#lInq .chs,#lInqD .chs{margin-top:5px}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
