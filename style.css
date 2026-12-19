@@ -457,3 +457,13 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 @media(max-width:600px){#recebimentos .it>div>b{order:0}#recebimentos .ch{order:4}#recebimentos .ch[title="Inquilino"]{order:1}#recebimentos .ch.jr,#recebimentos .ch.rf{order:2}#recebimentos .br{order:3}#recebimentos .it .acts{order:5}}
 #hist .hl{display:flex;justify-content:space-between;gap:8px}#hist .hl span{font-size:12.5px;color:var(--mut)}
 [hidden]{display:none!important}
+.fora{background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut)}
+.seg[data-v=out] .sk{transform:translateX(100%)}
+#mform .lbl{display:block;font-size:13.5px;font-weight:500;margin:2px 0 6px}
+.pcs{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;margin-bottom:12px}
+.pcs .pc{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf);cursor:pointer;font-weight:400}
+.pcs .pc:has(input:checked){border-color:color-mix(in srgb,var(--pri) 55%,transparent);background:color-mix(in srgb,var(--pri) 7%,var(--surf))}
+.pcs .pc input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
+.pcs .pc>span:nth-of-type(1){flex:1;display:flex;flex-direction:column}
+.pcs .pc small{font-size:12px}
+.pcs .pc>span:last-child{font-weight:600;white-space:nowrap}
