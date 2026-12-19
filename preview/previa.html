@@ -10,7 +10,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f8fafc,#020817);--surf:light-dark(#fff,#0b1222);--ink:light-dark(#0f172a,#f1f5f9);--mut:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#1e293b);--card:light-dark(#f1f5f9,#111a2e);--pri:light-dark(#6366f1,#818cf8);--pri2:light-dark(#4f46e5,#a5b4fc);--nav:light-dark(#0f172a,#0b1222);--red:light-dark(#dc2626,#f87171);--blue:light-dark(#0284c7,#38bdf8);--ok:light-dark(#059669,#34d399);--warn:light-dark(#d97706,#fbbf24);--r:12px;--sh:0 1px 2px rgb(15 23 42/.05),0 1px 3px rgb(15 23 42/.04);--sh2:0 10px 30px -8px rgb(15 23 42/.18)}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mut:light-dark(#5b6170,#9aa1ae);--line:light-dark(#e3e5ea,#262b34);--card:light-dark(#f6f7f9,#161a21);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb0ee);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#a86a00,#f0b44c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -244,10 +243,8 @@ nav{background:var(--nav);border-bottom:0;box-shadow:0 4px 14px -6px rgb(2 6 23/
 button,.btn{min-height:40px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh);transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .1s;gap:6px}
 @media(hover:hover){button:hover,.btn:hover{background:var(--card)}}
 button:active{transform:translateY(1px)}
-.btn.pri,button.pri{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 1px 2px rgb(79 70 229/.3),inset 0 1px 0 rgb(255 255 255/.12)}
+.btn.pri,button.pri{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#0f172a);box-shadow:0 1px 2px rgb(79 70 229/.3),inset 0 1px 0 rgb(255 255 255/.12)}
 @media(hover:hover){.btn.pri:hover,button.pri:hover{background:var(--pri2);border-color:var(--pri2)}}
-@media (prefers-color-scheme:dark){button.pri,.btn.pri{color:#0f172a}}
-:root[data-theme=dark] button.pri{color:#0f172a}:root[data-theme=light] button.pri{color:#fff}
 button.dng{color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,var(--line))}
 @media(hover:hover){button.dng:hover{background:color-mix(in srgb,var(--red) 8%,var(--surf))}}
 .bar{margin:4px 0 22px;gap:10px}
@@ -342,9 +339,11 @@ nav{padding:0;gap:0}
 @media(max-width:600px){.um{padding:0 8px 0 2px}.av{width:34px;height:34px;min-height:34px;font-size:12.5px}#umenu{right:6px}}
 #umenu button{gap:10px}#umenu .ti{width:17px;height:17px;color:var(--mut)}#umenu .sai .ti{color:currentColor}
 #ind{background:#6366f1}
+/* escolha feita no menu vale sobre o sistema */
+html:root[data-modo=light]{color-scheme:light}html:root[data-modo=dark]{color-scheme:dark}
 
 </style>
-<script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
 </head>
 <body>
 <section id="login" hidden>
@@ -840,11 +839,11 @@ ub.onclick=e=>{e.stopPropagation();umAbre(um.hidden)};
 document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('.um'))umAbre(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!um.hidden){umAbre(false);ub.focus()}});
 $('sair').onclick=()=>{umAbre(false);sb.auth.signOut()};
-const escuro=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const escuro=()=>{const r=document.documentElement.dataset,t=r.modo||r.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const temaUI=()=>{const d=escuro();$('utemat').textContent=d?'Modo claro':'Modo escuro';
  $('utemai').setAttribute('d',d?'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z':'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z')};
-$('utema').onclick=()=>{const n=escuro()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('tema',n)}catch(e){}temaUI()};
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',temaUI);temaUI();
+$('utema').onclick=()=>{const n=escuro()?'light':'dark';document.documentElement.dataset.modo=n;try{localStorage.setItem('tema',n)}catch(e){}temaUI()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',temaUI);new MutationObserver(temaUI).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-modo']});temaUI();
 $('usenha').onclick=()=>{umAbre(false);const f=$('mform');
  f.innerHTML=`<h2>Trocar senha</h2><label>Nova senha<input id="s1" type="password" autocomplete="new-password" minlength="6" required></label><label>Repita a nova senha<input id="s2" type="password" autocomplete="new-password" required></label><p class="err" id="ferr" role="alert"></p><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
  $('modal').hidden=false;$('s1').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
