@@ -434,6 +434,38 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .bdg{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:2px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:1;box-shadow:0 0 0 2px var(--nav)}
 @media(max-width:600px){.bdg{position:absolute;top:4px;left:calc(50% + 6px);margin:0;min-width:17px;height:17px;font-size:10px}}
 .bdg{background:#b42323;color:#fde8e8}
+.br{display:none}
+@media(max-width:600px){
+/* cartões compactos: nome na 1ª linha, chips e botões juntos na 2ª */
+#lInq .it,#lInqD .it,#recebimentos .it{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#lInq .it>div:first-child,#lInqD .it>div:first-child,#recebimentos .it>div:first-child,#inquilinos .it .chs,#recebimentos .it .chs{display:contents}
+#lInq .it b,#lInqD .it b,#recebimentos .it>div>b{flex-basis:100%}
+#recebimentos .br{display:block;flex-basis:100%;height:0}
+.chs .ch{font-size:11.5px;padding:3px 7px;gap:4px}
+.chs .ch .ti{width:13px;height:13px}
+.chs .ch.wa svg{width:18px;height:18px}
+#lInq .it .acts,#lInqD .it .acts,#recebimentos .it .acts{margin-left:auto;flex-wrap:nowrap;gap:4px}
+#inquilinos .it .acts button,#recebimentos .it .acts button,#contratos .it .acts button{min-height:30px;padding:4px 9px;font-size:12.5px}
+#recebimentos .lg{display:none}
+.bwa svg{width:22px;height:22px}
+#contratos .it .acts{flex-wrap:nowrap;gap:4px;justify-content:flex-start}
+}
+@media(max-width:600px){
+#lInq .it,#lInqD .it,#recebimentos .it{gap:5px 4px;padding:10px 12px}
+.chs .ch{font-size:11px;padding:3px 6px;gap:3px}
+.chs .ch.wa{padding:0 2px}
+#inquilinos .it .acts button,#recebimentos .it .acts button,#contratos .it .acts button{padding:4px 8px;font-size:12px;min-height:28px}
+#contratos .it{padding:10px 12px}
+}
+@media(max-width:600px){
+#lInq .it .ch,#lInqD .it .ch,#recebimentos .it .ch{margin:0}
+#contratos .it .acts button{white-space:nowrap;padding:4px 7px}
+#contratos .it .acts{gap:4px}
+}
+.mo{display:none}
+@media(max-width:600px){#recebimentos .mo{display:inline-flex;align-items:center;gap:4px}#recebimentos .mo .ti{width:15px;height:15px}}
+@media(max-width:600px){#recebimentos .it .acts button{padding:4px 6px}#recebimentos .it .acts{gap:3px}#lInq .it,#lInqD .it,#recebimentos .it{gap:5px 3px}}
+@media(max-width:600px){#recebimentos .it>div>b{order:0}#recebimentos .ch{order:4}#recebimentos .ch[title="Inquilino"]{order:1}#recebimentos .ch.jr,#recebimentos .ch.rf{order:2}#recebimentos .br{order:3}#recebimentos .it .acts{order:5}}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -886,14 +918,14 @@ const renderRec=()=>{
   const loja=im?.tipo==='loja',cod=(im?.nome||'').replace(/^(apto|apartamento|loja)\s*/i,'');
   const dias=Math.round((hoje-venc)/864e5),ate=Math.round((venc-hoje)/864e5);
   const vm=valorMes(c,y,m),juros=p?Math.round((+p.valor-vm)*100)/100:0;
-  const ch=[`<span class="ch" title="Inquilino">${ig('pes')}${esc(q?.nome)}</span>`,
+  const ch=[`<span class="ch" title="Inquilino">${ig('pes')}${esc(q?.nome)}</span><i class="br"></i>`,
    `<span class="ch" title="Valor do aluguel">${ig('din')}${brl(vm)}</span>`,
-   ...(juros>0?[`<span class="ch" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
+   ...(juros>0?[`<span class="ch jr" title="Juros/multa por atraso">${ig('mais')}<span class="lg">juros </span>${brl(juros)}</span>`]:[]),
    p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
-  if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
+  if(y!==Y||m!==M)ch.push(`<span class="ch rf" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
-  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?(p.recibo_assinado?`<button type="button" data-rc class="pri">Ver recibo</button>`:`<button type="button" data-rc>Ver recibo</button><button type="button" data-up class="pri">Enviar comprovante</button>`):`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
+  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?(p.recibo_assinado?`<button type="button" data-rc class="pri">Ver recibo</button>`:`<button type="button" data-rc title="Ver recibo"><span class="lg">Ver recibo</span><span class="mo">${ig('doc')}</span></button><button type="button" data-up class="pri" title="Enviar comprovante"><span class="lg">Enviar comprovante</span><span class="mo">${ig('up')}Enviar</span></button>`):`<button type="button" data-pg class="pri"><span class="lg">Registrar pagamento</span><span class="mo">Registrar</span></button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
  $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;const lim=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-30),rec=pag.filter(e=>pd(e.p.pago_em)>=lim),ant=pag.length-rec.length;
  $('nRG').textContent=rec.length;$('nRE').textContent=emp.length;
