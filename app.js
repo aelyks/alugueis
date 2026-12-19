@@ -118,13 +118,36 @@ const renderCad=()=>{
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
  ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
-$('nCon2').onclick=()=>formContrato();$('nInq').onclick=()=>formInquilino();
+$('nCon2').onclick=()=>formContrato();
+// ---------- ficha de cadastro (para enviar ao interessado) ----------
+$('nFicha').onclick=()=>{const f=$('mform');
+ f.innerHTML=`<h2>Ficha de cadastro</h2><p class="mut sm">Gera uma ficha em PDF com os documentos e informações que o interessado precisa enviar.</p><label><span>Para</span><select id="fx_tipo"><option value="PF">Pessoa física</option><option value="PJ">Pessoa jurídica</option></select></label><label><span>Imóvel (opcional)</span><select id="fx_imo"><option value="">Não informar</option>${imoveis.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('')}</select></label><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri">Gerar ficha</button></div>`;
+ $('modal').hidden=false;$('fx_tipo').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
+ f.onsubmit=e=>{e.preventDefault();const pj=$('fx_tipo').value==='PJ',m=imoveis.find(x=>x.id===$('fx_imo').value);fecha();docFicha(pj,m)}};
+const docFicha=(pj,m)=>{
+ const L=(r,w)=>`<div class="fl${w?' '+w:''}"><span>${r}</span><i></i></div>`;
+ const docs=pj?['Contrato social e última alteração (ou certificado MEI)','Cartão CNPJ atualizado','RG e CPF (ou CNH) do sócio ou representante que vai assinar','Comprovante de endereço da empresa','Comprovante de faturamento (últimos 3 meses) ou declaração de Imposto de Renda']
+  :['RG e CPF (ou CNH)','Comprovante de residência atual','Comprovante de renda (3 últimos contracheques, extrato ou declaração de Imposto de Renda)','Certidão de casamento ou de união estável, se houver'];
+ const dados=pj?[L('Razão social','w2'),L('Nome fantasia'),L('CNPJ'),L('Ramo de atividade','w2'),L('Telefone / WhatsApp'),L('E-mail')]
+  :[L('Nome completo','w2'),L('CPF'),L('RG / órgão emissor'),L('Data de nascimento'),L('Nacionalidade'),L('Estado civil'),L('Profissão'),L('Telefone / WhatsApp'),L('E-mail')];
+ const end=[L('Logradouro (rua, avenida...)','w2'),L('Número'),L('Complemento'),L('Bairro'),L('Cidade / UF'),L('CEP')];
+ abrirDoc(`<div class="fc" contenteditable="true">
+ <h3>FICHA DE CADASTRO DE INQUILINO</h3><p class="sub">${pj?'Pessoa jurídica':'Pessoa física'}${m?' · Imóvel: '+esc(m.nome):''}</p>
+ <h4>1. Documentos para enviar (cópia ou foto legível)</h4><ul class="ck">${docs.map(d=>`<li>${d}</li>`).join('')}</ul>
+ <h4>2. ${pj?'Dados da empresa':'Dados pessoais'}</h4><div class="fg">${dados.join('')}</div>
+ <h4>3. ${pj?'Endereço da empresa':'Endereço atual'}</h4><div class="fg">${end.join('')}</div>
+ ${pj?`<h4>4. Representante que vai assinar o contrato</h4><div class="fg">${[L('Nome completo','w2'),L('CPF'),L('RG / órgão emissor'),L('Cargo'),L('Telefone / WhatsApp')].join('')}</div>`
+  :`<h4>4. Contato de emergência</h4><div class="fg">${[L('Nome'),L('Parentesco / relação'),L('Telefone')].join('')}</div>`}
+ <h4>5. Referências</h4><div class="fg">${[L('Nome'),L('Telefone'),L('Nome'),L('Telefone')].join('')}</div>
+ <p class="dec">Declaro que as informações acima são verdadeiras e autorizo sua verificação para fins de análise cadastral da locação.</p>
+ <div class="as"><div>Local e data</div><div>Assinatura</div></div></div>`);
+ $('dinfo').textContent='Imprima ou salve em PDF para enviar ao interessado.'};$('nInq').onclick=()=>formInquilino();
 
 // formulário genérico em janela
 const campo=(f,v)=>{const val=esc(v[f.k]??f.def??'');const req=f.req?' required':'';
- if(f.opts)return `<label>${f.l}<select id="f_${f.k}"${req}>${f.opts.map(([o,t])=>`<option value="${esc(o)}"${String(v[f.k]??f.def??'')===String(o)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+ if(f.opts)return `<label><span>${f.l}</span><select id="f_${f.k}"${req}>${f.opts.map(([o,t])=>`<option value="${esc(o)}"${String(v[f.k]??f.def??'')===String(o)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
  if(f.t==='area')return `<label>${f.l}<textarea id="f_${f.k}" rows="3">${val}</textarea></label>`;
- return `<label>${f.l}<input id="f_${f.k}" type="${f.t||'text'}" value="${val}"${req}${f.t==='number'?' step="0.01" min="0"':''}${f.attr||''}></label>`};
+ return `<label><span>${f.l}</span><input id="f_${f.k}" type="${f.t||'text'}" value="${val}"${req}${f.t==='number'?' step="0.01" min="0"':''}${f.attr||''}></label>`};
 const janela=({titulo,campos,v={},tabela,id,depois,antes,fixo})=>{
  const f=$('mform');
  f.innerHTML=`<h2>${esc(titulo)}</h2>${campos.map(g=>Array.isArray(g)?`<div class="row2">${g.map(x=>campo(x,v)).join('')}</div>`:campo(g,v)).join('')}
@@ -158,9 +181,17 @@ const formImovel=(m)=>janela({titulo:'Editar imóvel',fixo:true,tabela:'imoveis'
  [{k:'cidade',l:'Cidade',def:'Ananindeua'},{k:'uf',l:'UF',def:'PA'}],
  {k:'locador_nome',l:'Locador (proprietário) — nome completo'},[{k:'locador_cpf',l:'CPF do locador'},{k:'locador_nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
  [{k:'locador_endereco',l:'Endereço do locador'},{k:'locador_cep',l:'CEP do locador'}]]});
-const formInquilino=(q,depois)=>janela({titulo:q?'Editar inquilino':'Novo inquilino',tabela:'inquilinos',id:q?.id,v:q||{},depois,campos:[
- {k:'nome',l:'Nome completo ou razão social',req:1},[{k:'cpf_cnpj',l:'CPF ou CNPJ'},{k:'telefone',l:'Telefone / WhatsApp',t:'tel'}],
- [{k:'email',l:'E-mail',t:'email'},{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'}],[{k:'endereco',l:'Endereço do inquilino'},{k:'cep',l:'CEP'}],{k:'observacoes',l:'Observações',t:'area'}]});
+const formInquilino=(q,depois)=>{janela({titulo:q?'Editar inquilino':'Novo inquilino',tabela:'inquilinos',id:q?.id,v:q||{},depois,campos:[
+ {k:'tipo_pessoa',l:'Tipo',opts:[['PF','Pessoa física'],['PJ','Pessoa jurídica']],def:'PF'},
+ {k:'nome',l:'Nome completo',req:1},[{k:'cpf_cnpj',l:'CPF'},{k:'rg',l:'RG'}],
+ [{k:'telefone',l:'Telefone / WhatsApp',t:'tel'},{k:'email',l:'E-mail',t:'email'}],{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'},
+ [{k:'logradouro',l:'Logradouro (rua, avenida...)'},{k:'numero',l:'Número'}],[{k:'bairro',l:'Bairro'},{k:'cidade',l:'Cidade'}],[{k:'uf',l:'UF',def:'PA'},{k:'cep',l:'CEP'}],
+ {k:'observacoes',l:'Observações',t:'area'}]});
+ const tp=$('f_tipo_pessoa'),lb=k=>$('f_'+k).closest('label');
+ const aj=()=>{const pj=tp.value==='PJ';lb('nome').firstChild.textContent=pj?'Razão social':'Nome completo';lb('cpf_cnpj').firstChild.textContent=pj?'CNPJ':'CPF';lb('rg').hidden=pj;lb('nacionalidade').hidden=pj};
+ tp.onchange=aj;aj()};
+// endereço do inquilino montado das partes (ou o antigo, em uma linha)
+const endInq=q=>q.logradouro?[[q.logradouro,q.numero].filter(Boolean).join(', '),q.bairro,[q.cidade,q.uf].filter(Boolean).join('/')].filter(Boolean).join(', '):q.endereco;
 const formContrato=(c,pre={})=>{
  if(!c&&!inquilinos.length){toast('Cadastre o inquilino primeiro');return formInquilino(null,q=>formContrato(null,{...pre,inquilino_id:q.id}))}
  const ini=new Date(Y,M,D),fim=new Date(Y+1,M,D-1);
@@ -272,7 +303,9 @@ const docContrato=c=>{
  <p>Pelo presente instrumento, as partes contratantes abaixo designadas, têm entre si justo e contratado:</p>
  <h4>CLÁUSULA I - DAS PARTES CONTRATANTES:</h4>
  <ol><li><b>LOCADOR:</b> ${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}, ${nac(m.locador_nacionalidade,'brasileiro')}, inscrito sob o CPF nº ${F(m.locador_cpf,'CPF do locador')}, residente e domiciliado à ${F(m.locador_endereco,'endereço do locador')}. CEP ${F(m.locador_cep,'CEP')}.</li>
- <li><b>LOCATÁRIO:</b> ${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}, ${nac(q.nacionalidade,'brasileiro')}, inscrito sob o ${q.cpf_cnpj&&q.cpf_cnpj.replace(/\D/g,'').length>11?'CNPJ':'CPF'} nº ${F(q.cpf_cnpj,'CPF do locatário')}, residente e domiciliado à ${F(q.endereco,'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.</li></ol>
+ <li><b>LOCATÁRIO:</b> ${(q.tipo_pessoa==='PJ'||(!q.tipo_pessoa&&q.cpf_cnpj&&q.cpf_cnpj.replace(/\D/g,'').length>11))
+  ?`${F(q.nome&&q.nome.toUpperCase(),'razão social do locatário')}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${F(q.cpf_cnpj,'CNPJ do locatário')}, com sede à ${F(endInq(q),'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.`
+  :`${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}, ${nac(q.nacionalidade,'brasileiro')}, portador do RG nº ${F(q.rg,'RG do locatário')}, inscrito no CPF sob o nº ${F(q.cpf_cnpj,'CPF do locatário')}, residente e domiciliado à ${F(endInq(q),'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.`}</li></ol>
  <h4>CLÁUSULA II - DO IMÓVEL:</h4>
  <ol><li>O imóvel objeto da presente locação situa-se na ${F(endI,'endereço do imóvel')}.</li></ol>
  <h4>CLÁUSULA III - DA DESTINAÇÃO DO IMÓVEL:</h4>
