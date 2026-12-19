@@ -53,7 +53,7 @@ const montar=()=>{
  avisos=[
   ...ocup.filter(i=>i.st==='atr').map(i=>({k:'atr',i,c:'var(--red)',t:`Aluguel atrasado · ${i.n}`,d:`${i.inq}, venceu dia ${i.dv}`})),
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
-  ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
+  ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:i.diasFim<0?'var(--red)':'var(--warn)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
  renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();notificar();
 };
