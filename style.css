@@ -329,3 +329,5 @@ nav{padding:0;gap:0}
 #umenu .sai{color:var(--red)}
 #umenu .sai:hover,#umenu .sai:focus-visible{background:color-mix(in srgb,var(--red) 10%,transparent)}
 @media(max-width:600px){.um{padding:0 8px 0 2px}.av{width:34px;height:34px;min-height:34px;font-size:12.5px}#umenu{right:6px}}
+#umenu button{gap:10px}#umenu .ti{width:17px;height:17px;color:var(--mut)}#umenu .sai .ti{color:currentColor}
+#ind{background:#6366f1}
