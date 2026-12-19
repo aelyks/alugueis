@@ -386,7 +386,7 @@ let iniciado=false;
 const entrar=async s=>{
  $('login').hidden=!!s;$('app').hidden=!s;
  if(!s){iniciado=false;return}
- $('quem').textContent=s.user.email;
+ usuario(s.user.email);
  show();
  if(!iniciado){iniciado=true;await carregar();requestAnimationFrame(()=>requestAnimationFrame(()=>track.classList.add('anim')))}
 };
@@ -395,6 +395,24 @@ $('flogin').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lb
  $('lbtn').disabled=false;
  if(error)$('lerr').textContent=/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message;
 };
-$('sair').onclick=()=>sb.auth.signOut();
+// ---------- menu do usuário ----------
+const um=$('umenu'),ub=$('ubtn');
+const usuario=async email=>{$('quem').textContent=email;$('unome').textContent=email.split('@')[0];$('uini').textContent=email.slice(0,1).toUpperCase();
+ const r=await sb.from('usuarios_permitidos').select('nome').eq('email',email).maybeSingle();
+ const n=r.data?.nome;if(n){$('unome').textContent=n;$('uini').textContent=n.trim().split(/\s+/).map(p=>p[0]).filter(Boolean).slice(0,2).join('').toUpperCase()}};
+const umAbre=on=>{um.hidden=!on;ub.setAttribute('aria-expanded',on);if(on)um.querySelector('button').focus()};
+ub.onclick=e=>{e.stopPropagation();umAbre(um.hidden)};
+document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('.um'))umAbre(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!um.hidden){umAbre(false);ub.focus()}});
+$('sair').onclick=()=>{umAbre(false);sb.auth.signOut()};
+$('usenha').onclick=()=>{umAbre(false);const f=$('mform');
+ f.innerHTML=`<h2>Trocar senha</h2><label>Nova senha<input id="s1" type="password" autocomplete="new-password" minlength="6" required></label><label>Repita a nova senha<input id="s2" type="password" autocomplete="new-password" required></label><p class="err" id="ferr" role="alert"></p><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
+ $('modal').hidden=false;$('s1').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
+ f.onsubmit=async e=>{e.preventDefault();const a=$('s1').value,b=$('s2').value;
+  if(a.length<6){$('ferr').textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+  if(a!==b){$('ferr').textContent='As duas senhas não são iguais.';return}
+  $('fok').disabled=true;const {error}=await sb.auth.updateUser({password:a});$('fok').disabled=false;
+  if(error){$('ferr').textContent='Não foi possível trocar a senha: '+error.message;return}
+  fecha();toast('Senha alterada')}};
 sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>entrar(s),0)});
 }

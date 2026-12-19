@@ -324,6 +324,23 @@ nav{padding:0;gap:0}
 
 #cal{margin:28px 10px 10px}
 
+/* menu do usuário */
+.um{position:relative;flex:none;margin-left:auto;padding-left:12px}
+.av{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;justify-content:center;background:linear-gradient(135deg,#818cf8,#6366f1 55%,#4f46e5);border:2px solid rgb(255 255 255/.85);color:#fff;font-weight:700;font-size:13.5px;letter-spacing:.02em;box-shadow:0 2px 8px -2px rgb(0 0 0/.5)}
+@media(hover:hover){.av:hover{background:linear-gradient(135deg,#a5b4fc,#818cf8 55%,#6366f1)}}
+.av[aria-expanded=true]{box-shadow:0 0 0 3px rgb(129 140 248/.55)}
+#umenu{position:absolute;right:0;top:calc(100% + 10px);z-index:25;min-width:240px;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);padding:6px;display:flex;flex-direction:column;animation:mn .12s ease-out}
+#umenu[hidden]{display:none}
+#umenu .uh{padding:8px 10px 6px;display:flex;flex-direction:column;gap:1px}
+#umenu .uh b{font-size:15px}
+#umenu .uh span{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+#umenu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+#umenu button{border:0;background:none;box-shadow:none;justify-content:flex-start;min-height:40px;font-size:14.5px;border-radius:7px;padding:0 10px}
+#umenu button:hover,#umenu button:focus-visible{background:color-mix(in srgb,var(--pri) 12%,transparent);outline:none}
+#umenu .sai{color:var(--red)}
+#umenu .sai:hover,#umenu .sai:focus-visible{background:color-mix(in srgb,var(--red) 10%,transparent)}
+@media(max-width:600px){.um{padding:0 8px 0 2px}.av{width:34px;height:34px;min-height:34px;font-size:12.5px}#umenu{right:6px}}
+
 </style>
 </head>
 <body>
@@ -339,7 +356,7 @@ nav{padding:0;gap:0}
 </section>
 
 <div id="app" hidden>
-<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div></nav>
+<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div><div class="um"><button type="button" id="ubtn" class="av" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu" aria-label="Menu do usuário"><span id="uini"></span></button><div id="umenu" role="menu" hidden><div class="uh"><b id="unome"></b><span id="quem"></span></div><hr><button type="button" role="menuitem" id="usenha">Trocar senha</button><hr><button type="button" role="menuitem" id="sair" class="sai">Sair</button></div></div></nav>
 <div class="layout">
 <main>
 <div id="track">
@@ -365,7 +382,7 @@ nav{padding:0;gap:0}
 </div>
 </main>
 <aside id="avisos" aria-label="Avisos"><h2>Avisos</h2><ul id="alerts"></ul>
-<div class="who"><span class="mut sm" id="quem"></span><button type="button" id="sair">Sair</button></div></aside>
+</aside>
 </div>
 <div id="menu" role="menu" hidden></div>
 </div>
@@ -388,7 +405,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    .map((nome,i)=>({id:'q'+i,nome,cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,telefone:'(91) 90000-000'+i,nacionalidade:'brasileiro',endereco:'Rua Exemplo, '+(i+1)+', Ananindeua-PA',cep:'00000-000'})),
   contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
    .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true})),
-  pagamentos:[],lancamentos:[],usuarios_permitidos:[]
+  pagamentos:[],lancamentos:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
  };
  [['c0',4],['c1',10],['c4',6]].forEach(([c,d])=>{const v=db.contratos.find(x=>x.id===c).valor;db.pagamentos.push({id:id(),contrato_id:c,referencia:dm(0,0,1),pago_em:dm(0,0,d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX'})});
  const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[];
@@ -405,9 +422,9 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
     res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
  let cb;
  window.supabase={createClient:()=>({from:q,auth:{
-  onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'prévia (dados de exemplo)'}}),0)},
-  signInWithPassword:async()=>{cb('SIGNED_IN',{user:{email:'prévia (dados de exemplo)'}});return{}},
-  signOut:async()=>cb('SIGNED_OUT',null)}})};
+  onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
+  signInWithPassword:async()=>{cb('SIGNED_IN',{user:{email:'voce@exemplo.com'}});return{}},
+  signOut:async()=>cb('SIGNED_OUT',null),updateUser:async()=>({data:{},error:null})}})};
 })();
 
 window.confirm=()=>true;window.print=()=>{const t=document.getElementById('toast');t.textContent='Na prévia a impressão fica desativada. No site, este botão abre a impressão/PDF.';t.hidden=false;setTimeout(()=>t.hidden=true,3500)};
@@ -801,7 +818,7 @@ let iniciado=false;
 const entrar=async s=>{
  $('login').hidden=!!s;$('app').hidden=!s;
  if(!s){iniciado=false;return}
- $('quem').textContent=s.user.email;
+ usuario(s.user.email);
  show();
  if(!iniciado){iniciado=true;await carregar();requestAnimationFrame(()=>requestAnimationFrame(()=>track.classList.add('anim')))}
 };
@@ -810,7 +827,25 @@ $('flogin').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lb
  $('lbtn').disabled=false;
  if(error)$('lerr').textContent=/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message;
 };
-$('sair').onclick=()=>sb.auth.signOut();
+// ---------- menu do usuário ----------
+const um=$('umenu'),ub=$('ubtn');
+const usuario=async email=>{$('quem').textContent=email;$('unome').textContent=email.split('@')[0];$('uini').textContent=email.slice(0,1).toUpperCase();
+ const r=await sb.from('usuarios_permitidos').select('nome').eq('email',email).maybeSingle();
+ const n=r.data?.nome;if(n){$('unome').textContent=n;$('uini').textContent=n.trim().split(/\s+/).map(p=>p[0]).filter(Boolean).slice(0,2).join('').toUpperCase()}};
+const umAbre=on=>{um.hidden=!on;ub.setAttribute('aria-expanded',on);if(on)um.querySelector('button').focus()};
+ub.onclick=e=>{e.stopPropagation();umAbre(um.hidden)};
+document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('.um'))umAbre(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!um.hidden){umAbre(false);ub.focus()}});
+$('sair').onclick=()=>{umAbre(false);sb.auth.signOut()};
+$('usenha').onclick=()=>{umAbre(false);const f=$('mform');
+ f.innerHTML=`<h2>Trocar senha</h2><label>Nova senha<input id="s1" type="password" autocomplete="new-password" minlength="6" required></label><label>Repita a nova senha<input id="s2" type="password" autocomplete="new-password" required></label><p class="err" id="ferr" role="alert"></p><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
+ $('modal').hidden=false;$('s1').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
+ f.onsubmit=async e=>{e.preventDefault();const a=$('s1').value,b=$('s2').value;
+  if(a.length<6){$('ferr').textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+  if(a!==b){$('ferr').textContent='As duas senhas não são iguais.';return}
+  $('fok').disabled=true;const {error}=await sb.auth.updateUser({password:a});$('fok').disabled=false;
+  if(error){$('ferr').textContent='Não foi possível trocar a senha: '+error.message;return}
+  fecha();toast('Senha alterada')}};
 sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>entrar(s),0)});
 }
 

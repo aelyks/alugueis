@@ -13,7 +13,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    .map((nome,i)=>({id:'q'+i,nome,cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,telefone:'(91) 90000-000'+i,nacionalidade:'brasileiro',endereco:'Rua Exemplo, '+(i+1)+', Ananindeua-PA',cep:'00000-000'})),
   contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
    .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true})),
-  pagamentos:[],lancamentos:[],usuarios_permitidos:[]
+  pagamentos:[],lancamentos:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
  };
  [['c0',4],['c1',10],['c4',6]].forEach(([c,d])=>{const v=db.contratos.find(x=>x.id===c).valor;db.pagamentos.push({id:id(),contrato_id:c,referencia:dm(0,0,1),pago_em:dm(0,0,d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX'})});
  const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[];
@@ -30,7 +30,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
     res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
  let cb;
  window.supabase={createClient:()=>({from:q,auth:{
-  onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'prévia (dados de exemplo)'}}),0)},
-  signInWithPassword:async()=>{cb('SIGNED_IN',{user:{email:'prévia (dados de exemplo)'}});return{}},
-  signOut:async()=>cb('SIGNED_OUT',null)}})};
+  onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
+  signInWithPassword:async()=>{cb('SIGNED_IN',{user:{email:'voce@exemplo.com'}});return{}},
+  signOut:async()=>cb('SIGNED_OUT',null),updateUser:async()=>({data:{},error:null})}})};
 })();
