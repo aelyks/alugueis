@@ -379,3 +379,4 @@ nav{padding:0;gap:0}
 html:root[data-modo=light]{color-scheme:light!important;--bg:#f8fafc;--surf:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--card:#f1f5f9;--pri:#6366f1;--pri2:#4f46e5;--nav:#0f172a;--red:#dc2626;--blue:#0284c7;--ok:#059669;--warn:#d97706;--prink:#fff}
 html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b1222;--ink:#f1f5f9;--mut:#94a3b8;--line:#1e293b;--card:#111a2e;--pri:#818cf8;--pri2:#a5b4fc;--nav:#0b1222;--red:#f87171;--blue:#38bdf8;--ok:#34d399;--warn:#fbbf24;--prink:#0f172a}
 .bar.sb{justify-content:space-between}.bar.sb .gt{margin:0}
+.ch{border:0;border-radius:99px;padding:4px 10px;color:var(--ink)}
