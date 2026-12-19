@@ -34,7 +34,7 @@ const carregar=async()=>{
  ]);
  const e=a.error||b.error||c.error||d.error;
  if(e){$('units').innerHTML=`<p class="err">Não foi possível carregar os dados: ${esc(e.message)}</p>`;fit();return}
- imoveis=a.data;inquilinos=b.data;contratosTodos=c.data;contratos=c.data.filter(x=>x.ativo);pagamentos=d.data;
+ imoveis=a.data;inquilinos=b.data;contratosTodos=c.data;contratos=c.data.filter(x=>x.ativo&&!x.assinatura_pendente);pagamentos=d.data;
  montar();
 };
 
@@ -128,7 +128,7 @@ const renderCad=()=>{
  const at=inquilinos.filter(q=>contratos.some(x=>x.inquilino_id===q.id)),de=inquilinos.filter(q=>!at.includes(q));
  $('nAt').textContent=at.length;$('nDe').textContent=de.length;
  $('lInq').innerHTML=at.length?at.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino com contrato ativo.</p>';
- $('lInqD').innerHTML=de.length?de.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum.</p>';
+ $('lInqD').innerHTML=de.length?de.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato encerrado.</p>';
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
  ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
@@ -254,7 +254,8 @@ const formContrato=(c,pre={})=>{
   [{k:'imovel_id',l:'Imóvel',req:1,opts:imoveis.map(m=>[m.id,m.nome])},{k:'inquilino_id',l:'Inquilino',req:1,opts:inquilinos.map(q=>[q.id,q.nome])}],
   [{k:'inicio',l:'Início',t:'date',req:1},{k:'fim',l:'Fim',t:'date',req:1}],
   [{k:'valor',l:'Aluguel (R$)',t:'number',req:1},{k:'dia_vencimento',l:'Dia do vencimento',t:'number',req:1,attr:' max="31" step="1"'}],
-  {k:'ativo',l:'Situação',opts:[['true','Ativo'],['false','Encerrado']]}]});
+  {k:'ativo',l:'Situação',opts:[['true','Ativo'],['false','Encerrado']]}],
+  antes:d=>{if(!c)d.assinatura_pendente=true},depois:x=>{if(!c){ir('contratos');toast('Contrato criado. Aguardando assinaturas.')}}});
 };
 
 // ---------- valores por extenso ----------
@@ -381,30 +382,46 @@ const recibo=(c,p,vias=2,apos)=>{
  </div>`;
  abrirDoc(vias===1?via(1):via(1)+via(2));docDepois=apos||null;
 };
+const escolheArquivo=(pasta,id,coluna,tabela,extra,ok)=>{const i=document.createElement('input');i.type='file';
+ i.onchange=async()=>{const a=i.files[0];if(!a)return;if(a.size>10*1024*1024)return toast('Arquivo muito grande (máximo 10 MB).');
+  const ext=(a.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf',cam=`${pasta}/${id}/${Date.now()}.${ext}`;
+  toast('Enviando arquivo...');
+  const u=await sb.storage.from('documentos').upload(cam,a,{contentType:a.type||undefined});
+  if(u.error)return toast('Não foi possível enviar: '+u.error.message);
+  const r=await sb.from(tabela).update({[coluna]:cam,...extra}).eq('id',id);
+  if(r.error)return toast('Arquivo enviado, mas não foi possível vincular: '+r.error.message);
+  ok(cam)};
+ i.click()};
+const abreArquivo=async cam=>{const r=await sb.storage.from('documentos').createSignedUrl(cam,300);
+ if(r.error||!r.data?.signedUrl)return toast('Não foi possível abrir o arquivo.');window.open(r.data.signedUrl,'_blank','noopener')};
+const enviarContrato=c=>escolheArquivo('contratos',c.id,'contrato_assinado','contratos',{assinatura_pendente:false},async()=>{toast('Contrato assinado salvo. Agora está ativo.');await carregar()});
 const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';
  i.onchange=async()=>{const a=i.files[0];if(!a)return;if(a.size>10*1024*1024)return toast('Arquivo muito grande (máximo 10 MB).');
   const ext=(a.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf',cam=`${p.id}/${Date.now()}.${ext}`;
   toast('Enviando comprovante...');
-  const u=await sb.storage.from('recibos').upload(cam,a,{contentType:a.type||undefined});
+  const u=await sb.storage.from('documentos').upload(cam,a,{contentType:a.type||undefined});
   if(u.error)return toast('Não foi possível enviar: '+u.error.message);
   const r=await sb.from('pagamentos').update({recibo_assinado:cam}).eq('id',p.id);
   if(r.error)return toast('Arquivo enviado, mas não foi possível vincular: '+r.error.message);
   p.recibo_assinado=cam;toast('Comprovante salvo. Pagamento concluído.');carregarRec()};
  i.click()};
-const verAssinado=async p=>{const r=await sb.storage.from('recibos').createSignedUrl(p.recibo_assinado,300);
+const verAssinado=async p=>{const r=await sb.storage.from('documentos').createSignedUrl(p.recibo_assinado,300);
  if(r.error||!r.data?.signedUrl)return toast('Não foi possível abrir o comprovante.');window.open(r.data.signedUrl,'_blank','noopener')};
 
 // ---------- contratos ----------
 const renderContratos=()=>{
  const li=c=>{const m=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
-  return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(c.valor)} · dia ${c.dia_vencimento}</div></div><div class="acts"><button type="button" class="pri" data-gc="${c.id}">Ver contrato</button><button type="button" data-ec="${c.id}">Editar</button></div></div>`};
- const a=contratosTodos.filter(c=>c.ativo),e=contratosTodos.filter(c=>!c.ativo);
+  return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(c.valor)} · dia ${c.dia_vencimento}</div></div><div class="acts">${c.ativo&&c.assinatura_pendente?`<button type="button" data-gc="${c.id}">Salvar / imprimir</button><button type="button" data-ec="${c.id}">Editar</button><button type="button" class="pri" data-uc="${c.id}">Enviar contrato assinado</button>`:`<button type="button" class="pri" data-gc="${c.id}">Ver contrato</button><button type="button" data-ec="${c.id}">Editar</button>`}</div></div>`};
+ const w=contratosTodos.filter(c=>c.ativo&&c.assinatura_pendente),a=contratosTodos.filter(c=>c.ativo&&!c.assinatura_pendente),e=contratosTodos.filter(c=>!c.ativo);
+ $('nConW').textContent=w.length;$('lConW').innerHTML=w.length?w.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato aguardando assinaturas.</p>';
  $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
- $('lConE').innerHTML=e.length?e.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum.</p>';
+ $('lConE').innerHTML=e.length?e.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato encerrado.</p>';
 };
-$('contratos').addEventListener('click',e=>{const b=e.target.closest('button[data-gc],button[data-ec]');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.gc||b.dataset.ec));b.dataset.gc?docContrato(c):formContrato(c)});
+$('contratos').addEventListener('click',e=>{const b=e.target.closest('button[data-gc],button[data-ec],button[data-uc]');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.gc||b.dataset.ec||b.dataset.uc));
+ if(b.dataset.uc)return enviarContrato(c);if(b.dataset.ec)return formContrato(c);
+ docContrato(c)});
 const mesesEntre=(a,b)=>{const x=pd(a),y=pd(b);let n=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()>=x.getDate()-1)n+=0;const fimEsperado=new Date(x.getFullYear(),x.getMonth()+n,x.getDate()-1);if(y>fimEsperado)n++;return Math.max(n,1)};
-const docContrato=c=>{
+const docContrato=c=>{if(c.contrato_assinado&&!c.assinatura_pendente)return abreArquivo(c.contrato_assinado);
  const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
  const com=m.tipo==='loja',fin=com?'comerciais':'residenciais',dest=com?'comercial':'residencial';
  const n=mesesEntre(c.inicio,c.fim);

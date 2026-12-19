@@ -16,6 +16,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
   pagamentos:[],lancamentos:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
  };
  for(const k of [-2,-1])db.contratos.forEach(c=>db.pagamentos.push({id:id(),contrato_id:c.id,referencia:dm(0,k,1),pago_em:dm(0,k,Math.max(1,c.dia_vencimento-1)),valor:c.valor,valor_pix:c.valor,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:'exemplo.pdf'}));
+ db.contratos.push({id:'c6',imovel_id:'l4',inquilino_id:'q6',inicio:dm(0,1,1),fim:dm(1,1,0),valor:1900,dia_vencimento:10,ativo:true,assinatura_pendente:true});
  [['c0',4],['c1',10],['c4',6]].forEach(([c,d])=>{const v=db.contratos.find(x=>x.id===c).valor+(c==='c1'?45:0);db.pagamentos.push({id:id(),contrato_id:c,referencia:dm(0,0,1),pago_em:dm(0,0,d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:c==='c0'?'exemplo.pdf':null})});
  const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[];
   const o={select(){return o},order(k,a){ord.push([k,a?.ascending!==false]);return o},eq(k,v){f.push(r=>String(r[k])===String(v));return o},

@@ -1,24 +1,31 @@
--- Passo 3c: comprovante do pagamento (recibo assinado enviado do computador) e vias do recibo
+-- Passo 3c: comprovantes de pagamento e contratos assinados (arquivos enviados do computador)
 -- (pode rodar de novo sem problema; não apaga nada)
 
--- 1) colunas: onde está o comprovante (recibo assinado) e quantas vias o recibo tem
+-- 1) pagamentos: onde está o comprovante (recibo assinado) e quantas vias o recibo tem
 alter table pagamentos add column if not exists recibo_assinado text;
 alter table pagamentos add column if not exists recibo_vias smallint default 2;
 
--- 2) pasta privada "recibos" no Storage do Supabase (não é pública: só abre com login)
+-- 2) contratos: novo contrato fica "aguardando assinaturas" até o arquivo assinado ser enviado
+--    (os contratos que já existem continuam ativos normalmente)
+alter table contratos add column if not exists assinatura_pendente boolean not null default false;
+alter table contratos add column if not exists contrato_assinado text;
+
+-- 3) pasta privada "documentos" no Storage do Supabase (não é pública: só abre com login)
 insert into storage.buckets (id, name, public)
-values ('recibos', 'recibos', false)
+values ('documentos', 'documentos', false)
 on conflict (id) do nothing;
 
--- 3) só os usuários permitidos enviam e abrem os recibos
-drop policy if exists recibos_familia on storage.objects;
-create policy recibos_familia on storage.objects
+-- 4) só os usuários permitidos enviam e abrem os arquivos
+drop policy if exists documentos_familia on storage.objects;
+create policy documentos_familia on storage.objects
   for all to authenticated
-  using (bucket_id = 'recibos' and public.eh_permitido())
-  with check (bucket_id = 'recibos' and public.eh_permitido());
+  using (bucket_id = 'documentos' and public.eh_permitido())
+  with check (bucket_id = 'documentos' and public.eh_permitido());
 
--- Conferência: deve mostrar 2 | 1 | 1
+-- Conferência: deve mostrar 4 | 1 | 1
 select
-  (select count(*) from information_schema.columns where table_schema='public' and table_name='pagamentos' and column_name in ('recibo_assinado','recibo_vias')) as colunas,
-  (select count(*) from storage.buckets where id='recibos') as pasta,
-  (select count(*) from pg_policies where schemaname='storage' and tablename='objects' and policyname='recibos_familia') as regra;
+  (select count(*) from information_schema.columns where table_schema='public'
+     and ((table_name='pagamentos' and column_name in ('recibo_assinado','recibo_vias'))
+       or (table_name='contratos' and column_name in ('assinatura_pendente','contrato_assinado')))) as colunas,
+  (select count(*) from storage.buckets where id='documentos') as pasta,
+  (select count(*) from pg_policies where schemaname='storage' and tablename='objects' and policyname='documentos_familia') as regra;
