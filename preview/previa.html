@@ -1044,12 +1044,14 @@ const recibo=(c,p,vias=2,apos)=>{
  const ref=pd(p.referencia),pago=pd(p.pago_em);
  const nP=parcelas(c),kP=parcelaDe(c,ref.getFullYear(),ref.getMonth()),kP2=p._ate?parcelaDe(c,pd(p._ate).getFullYear(),pd(p._ate).getMonth()):kP;
  const parc=!p.avulso&&kP>=1&&kP2<=nP?`<span class="parc">Mensalidade ${kP2>kP?`${kP} a ${kP2}`:kP} de ${nP}</span>`:'';
+ const vD=(y,m)=>fmtD(iso(new Date(y,m,diaNoMes(c.dia_vencimento,y,m)))),r2=p._ate?pd(p._ate):ref;
+ const venc=p.avulso?'':`<span class="lab">VENCIMENTO:</span> ${vD(ref.getFullYear(),ref.getMonth())}${p._ate?' a '+vD(r2.getFullYear(),r2.getMonth()):''}`;
  const mesRef=p.avulso?(p.descricao||'pagamento avulso'):p._meses||mesesL[ref.getMonth()]+' de '+ref.getFullYear();
  const end=[m.endereco,m.cidade&&m.uf?`${m.cidade}-${m.uf}`:m.cidade,m.cep].filter(Boolean).join(', ');
  const linhas=[[ 'Dinheiro',p.valor_dinheiro],['Pix',p.valor_pix]].filter(x=>+x[1]>0);
  const via=n=>`<div class="rc" contenteditable="true">
   <div class="t"><h3>RECIBO DE ALUGUEL</h3><div class="tot">Total recebido<b>${brl(p.valor)}</b></div></div>
-  <div class="g3"><div>${p.avulso?'REFERENTE A':'MÊS DE REFERÊNCIA'}:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b>${parc?'<br>'+parc:''}</div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
+  <div class="g3"><div>${p.avulso?'REFERENTE A':'MÊS DE REFERÊNCIA'}:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b>${venc?'<br>'+venc:''}${parc?'<br>'+parc:''}</div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
   <div class="ln"><span class="lab">ENDEREÇO DO IMÓVEL LOCADO:</span><br>${F(end,'endereço do imóvel')}</div>
   <div class="ln">Recebi(emos) de <b>${F(q.nome&&q.nome.toUpperCase(),'locatário')}</b> a quantia de <b>${esc(extensoReais(p.valor))}</b> ${p.avulso?`referente a <b>${esc(mesRef)}</b>, relativo ao imóvel mencionado acima`:`como pagamento do aluguel do imóvel mencionado acima, referente ao mês de <b>${esc(mesRef)}</b>`}${p.observacao?'. '+esc(p.observacao):''}</div>
   <div class="small">PAGAMENTOS RECEBIDOS</div>
