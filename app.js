@@ -55,7 +55,7 @@ const montar=()=>{
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
   ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
- renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();
+ renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();notificar();
 };
 
 
@@ -89,7 +89,7 @@ const registrar=async acao=>{try{await sb.from('historico').insert({acao,usuario
 const carregarHist=async()=>{const r=await sb.from('historico').select('*').order('quando',{ascending:false}).limit(50);hist=r.error?[]:r.data;renderHist()};
 const quandoTxt=q=>new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','');
 const renderHist=()=>{const l=histTodos?hist:hist.slice(0,6);
- $('hist').innerHTML=(l.length?l.map(h=>`<li><b>${esc(h.acao)}</b><span>${esc(h.usuario||'')} · ${esc(quandoTxt(h.quando))}</span></li>`).join(''):'<li class="mut">Nenhuma ação registrada ainda.</li>')
+ $('hist').innerHTML=(l.length?l.map(h=>`<li><b>${esc(h.acao)}</b><span class="hl"><span>${esc(h.usuario||'')}</span><span>${esc(quandoTxt(h.quando))}</span></span></li>`).join(''):'<li class="mut">Nenhuma ação registrada ainda.</li>')
   +(hist.length>6?`<li class="hm"><button type="button" class="vmais" id="hMais">${histTodos?'Ver menos':`+ Ver mais (${hist.length-6})`}</button></li>`:'');
  if($('hMais'))$('hMais').onclick=()=>{histTodos=!histTodos;renderHist();fit()}};
 const badge=(id,n)=>{const t=$('t-'+id);if(!t)return;let b=t.querySelector('.bdg');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';t.appendChild(b)}b.textContent=n>99?'99+':n;t.setAttribute('aria-label',t.textContent.replace(/\d+\+?$/,'').trim()+` (${n} pendente${n>1?'s':''})`)};
@@ -451,6 +451,7 @@ const renderContratos=()=>{
  const v=at.filter(c=>diasFim(c)<=35).sort((a,b)=>a.fim<b.fim?-1:1),w=contratosTodos.filter(c=>c.ativo&&c.assinatura_pendente),a=at.filter(c=>!v.includes(c)),e=contratosTodos.filter(c=>!c.ativo);
  badge('contratos',v.length+w.length);
  $('secV').hidden=!v.length;$('nConV').textContent=v.length;$('lConV').innerHTML=v.map(li).join('');
+ const sec=(id,n)=>{const l=$(id),h=l.previousElementSibling;l.hidden=!n;if(h)h.hidden=!n};sec('lConW',w.length);sec('lConA',a.length);sec('lConE',e.length);
  $('nConW').textContent=w.length;$('lConW').innerHTML=w.length?w.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato aguardando assinaturas.</p>';
  $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
  $('lConE').innerHTML=e.length?e.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato encerrado.</p>';
@@ -668,6 +669,17 @@ document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('.um'))um
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!um.hidden){umAbre(false);ub.focus()}});
 $('sair').onclick=()=>{umAbre(false);sb.auth.signOut()};
 const escuro=()=>{const r=document.documentElement.dataset,t=r.modo||r.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+// ---------- notificações (avisos do dia, enquanto o site estiver aberto em alguma aba) ----------
+const notifOk=()=>'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('notif')==='1';
+const notifUI=()=>{const b=$('unotif');if(!b)return;if(!('Notification' in window)){b.hidden=true;return}$('unotift').textContent=notifOk()?'Desativar notificações':'Ativar notificações'};
+const notificar=()=>{if(!notifOk())return;const k='notificados-'+iso(hoje);let ja=[];try{ja=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
+ for(const a of avisos){if(ja.includes(a.id)||(a.k==='fim'&&a.i.diasFim>35))continue;try{new Notification(a.t,{body:a.d,tag:a.id})}catch(e){}ja.push(a.id)}
+ try{localStorage.setItem(k,JSON.stringify(ja))}catch(e){}};
+$('unotif').onclick=async()=>{if(notifOk()){localStorage.setItem('notif','0');notifUI();return toast('Notificações desativadas neste aparelho.')}
+ const r=await Notification.requestPermission();if(r!=='granted'){notifUI();return toast('O navegador bloqueou as notificações. Libere nas configurações do site.')}
+ localStorage.setItem('notif','1');notifUI();toast('Notificações ativadas neste aparelho.');notificar()};
+setInterval(()=>{if(notifOk()&&!$('app').hidden)carregar()},30*60*1000);
+notifUI();
 const temaUI=()=>{const d=escuro();$('utemat').textContent=d?'Modo claro':'Modo escuro';
  $('utemai').setAttribute('d',d?'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z':'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z')};
 $('utema').onclick=()=>{const n=escuro()?'light':'dark';document.documentElement.dataset.modo=n;try{localStorage.setItem('tema',n)}catch(e){}temaUI()};

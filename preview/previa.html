@@ -466,6 +466,7 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 @media(max-width:600px){#recebimentos .mo{display:inline-flex;align-items:center;gap:4px}#recebimentos .mo .ti{width:15px;height:15px}}
 @media(max-width:600px){#recebimentos .it .acts button{padding:4px 6px}#recebimentos .it .acts{gap:3px}#lInq .it,#lInqD .it,#recebimentos .it{gap:5px 3px}}
 @media(max-width:600px){#recebimentos .it>div>b{order:0}#recebimentos .ch{order:4}#recebimentos .ch[title="Inquilino"]{order:1}#recebimentos .ch.jr,#recebimentos .ch.rf{order:2}#recebimentos .br{order:3}#recebimentos .it .acts{order:5}}
+#hist .hl{display:flex;justify-content:space-between;gap:8px}#hist .hl span{font-size:12.5px;color:var(--mut)}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -483,7 +484,7 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 </section>
 
 <div id="app" hidden>
-<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div><div class="um"><button type="button" id="ubtn" class="av" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu" aria-label="Menu do usuário"><span id="uini"></span></button><div id="umenu" role="menu" hidden><div class="uh"><b id="unome"></b><span id="quem"></span></div><hr><button type="button" role="menuitem" id="utema"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path id="utemai" d=""/></svg><span id="utemat">Modo escuro</span></button><button type="button" role="menuitem" id="usenha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Trocar senha</button><hr><button type="button" role="menuitem" id="sair" class="sai"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sair</button></div></div></nav>
+<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div><div class="um"><button type="button" id="ubtn" class="av" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu" aria-label="Menu do usuário"><span id="uini"></span></button><div id="umenu" role="menu" hidden><div class="uh"><b id="unome"></b><span id="quem"></span></div><hr><button type="button" role="menuitem" id="utema"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path id="utemai" d=""/></svg><span id="utemat">Modo escuro</span></button><button type="button" role="menuitem" id="unotif"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="unotift">Ativar notificações</span></button><button type="button" role="menuitem" id="usenha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Trocar senha</button><hr><button type="button" role="menuitem" id="sair" class="sai"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sair</button></div></div></nav>
 <div class="layout">
 <main>
 <div id="track">
@@ -631,7 +632,7 @@ const montar=()=>{
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
   ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
- renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();
+ renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();notificar();
 };
 
 
@@ -665,7 +666,7 @@ const registrar=async acao=>{try{await sb.from('historico').insert({acao,usuario
 const carregarHist=async()=>{const r=await sb.from('historico').select('*').order('quando',{ascending:false}).limit(50);hist=r.error?[]:r.data;renderHist()};
 const quandoTxt=q=>new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','');
 const renderHist=()=>{const l=histTodos?hist:hist.slice(0,6);
- $('hist').innerHTML=(l.length?l.map(h=>`<li><b>${esc(h.acao)}</b><span>${esc(h.usuario||'')} · ${esc(quandoTxt(h.quando))}</span></li>`).join(''):'<li class="mut">Nenhuma ação registrada ainda.</li>')
+ $('hist').innerHTML=(l.length?l.map(h=>`<li><b>${esc(h.acao)}</b><span class="hl"><span>${esc(h.usuario||'')}</span><span>${esc(quandoTxt(h.quando))}</span></span></li>`).join(''):'<li class="mut">Nenhuma ação registrada ainda.</li>')
   +(hist.length>6?`<li class="hm"><button type="button" class="vmais" id="hMais">${histTodos?'Ver menos':`+ Ver mais (${hist.length-6})`}</button></li>`:'');
  if($('hMais'))$('hMais').onclick=()=>{histTodos=!histTodos;renderHist();fit()}};
 const badge=(id,n)=>{const t=$('t-'+id);if(!t)return;let b=t.querySelector('.bdg');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';t.appendChild(b)}b.textContent=n>99?'99+':n;t.setAttribute('aria-label',t.textContent.replace(/\d+\+?$/,'').trim()+` (${n} pendente${n>1?'s':''})`)};
@@ -1027,6 +1028,7 @@ const renderContratos=()=>{
  const v=at.filter(c=>diasFim(c)<=35).sort((a,b)=>a.fim<b.fim?-1:1),w=contratosTodos.filter(c=>c.ativo&&c.assinatura_pendente),a=at.filter(c=>!v.includes(c)),e=contratosTodos.filter(c=>!c.ativo);
  badge('contratos',v.length+w.length);
  $('secV').hidden=!v.length;$('nConV').textContent=v.length;$('lConV').innerHTML=v.map(li).join('');
+ const sec=(id,n)=>{const l=$(id),h=l.previousElementSibling;l.hidden=!n;if(h)h.hidden=!n};sec('lConW',w.length);sec('lConA',a.length);sec('lConE',e.length);
  $('nConW').textContent=w.length;$('lConW').innerHTML=w.length?w.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato aguardando assinaturas.</p>';
  $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
  $('lConE').innerHTML=e.length?e.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato encerrado.</p>';
@@ -1244,6 +1246,17 @@ document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('.um'))um
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!um.hidden){umAbre(false);ub.focus()}});
 $('sair').onclick=()=>{umAbre(false);sb.auth.signOut()};
 const escuro=()=>{const r=document.documentElement.dataset,t=r.modo||r.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+// ---------- notificações (avisos do dia, enquanto o site estiver aberto em alguma aba) ----------
+const notifOk=()=>'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('notif')==='1';
+const notifUI=()=>{const b=$('unotif');if(!b)return;if(!('Notification' in window)){b.hidden=true;return}$('unotift').textContent=notifOk()?'Desativar notificações':'Ativar notificações'};
+const notificar=()=>{if(!notifOk())return;const k='notificados-'+iso(hoje);let ja=[];try{ja=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
+ for(const a of avisos){if(ja.includes(a.id)||(a.k==='fim'&&a.i.diasFim>35))continue;try{new Notification(a.t,{body:a.d,tag:a.id})}catch(e){}ja.push(a.id)}
+ try{localStorage.setItem(k,JSON.stringify(ja))}catch(e){}};
+$('unotif').onclick=async()=>{if(notifOk()){localStorage.setItem('notif','0');notifUI();return toast('Notificações desativadas neste aparelho.')}
+ const r=await Notification.requestPermission();if(r!=='granted'){notifUI();return toast('O navegador bloqueou as notificações. Libere nas configurações do site.')}
+ localStorage.setItem('notif','1');notifUI();toast('Notificações ativadas neste aparelho.');notificar()};
+setInterval(()=>{if(notifOk()&&!$('app').hidden)carregar()},30*60*1000);
+notifUI();
 const temaUI=()=>{const d=escuro();$('utemat').textContent=d?'Modo claro':'Modo escuro';
  $('utemai').setAttribute('d',d?'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z':'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z')};
 $('utema').onclick=()=>{const n=escuro()?'light':'dark';document.documentElement.dataset.modo=n;try{localStorage.setItem('tema',n)}catch(e){}temaUI()};
