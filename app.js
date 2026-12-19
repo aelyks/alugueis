@@ -158,8 +158,7 @@ const validaCampos=()=>{for(const el of document.querySelectorAll('#mform input[
   const el=$('f_'+k);if(!el||!el.value)continue;const d=so(el.value).length;
   const ok=k==='cpf_cnpj'?(d===11||d===14):k==='telefone'?(d===10||d===11):el.value.length===n;if(!ok)return `${txt} incompleto.`}
  return ''};
-const aplicaMascaras=()=>{['cep','locador_cep'].forEach(k=>mascarar($('f_'+k),'cep'));['representante_cpf','locador_cpf'].forEach(k=>mascarar($('f_'+k),'cpf'));mascarar($('f_telefone'),'tel');
- const c=$('f_cidade');if(c){c.setAttribute('list','cidadesPA');c.autocomplete='off';if(!$('cidadesPA')){const dl=document.createElement('datalist');dl.id='cidadesPA';dl.innerHTML=CIDADES_PA.map(n=>`<option value="${esc(n)}">`).join('');document.body.append(dl)}}};
+const aplicaMascaras=()=>{['cep','locador_cep'].forEach(k=>mascarar($('f_'+k),'cep'));['representante_cpf','locador_cpf'].forEach(k=>mascarar($('f_'+k),'cpf'));mascarar($('f_telefone'),'tel');};
 
 // formulário genérico em janela
 const campo=(f,v)=>{const val=esc(v[f.k]??f.def??'');const req=f.req?' required':'';
@@ -220,7 +219,7 @@ const formInquilino=(q,depois)=>{janela({titulo:q?'Editar inquilino':'Novo inqui
  {k:'nome',l:'Nome completo',req:1},{k:'cpf_cnpj',l:'CPF'},[{k:'rg',l:'RG'},{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
  [{k:'representante_nome',l:'Representante legal (quem assina)'},{k:'representante_cpf',l:'CPF do representante'}],
  [{k:'telefone',l:'Telefone / WhatsApp',t:'tel'},{k:'email',l:'E-mail',t:'email'}],
- [{k:'logradouro',l:'Logradouro (rua, avenida...)'},{k:'numero',l:'Número'}],[{k:'bairro',l:'Bairro'},{k:'cidade',l:'Cidade'}],[{k:'uf',l:'UF',def:'PA'},{k:'cep',l:'CEP'}],
+ [{k:'logradouro',l:'Logradouro (rua, avenida...)'},{k:'numero',l:'Número'}],[{k:'bairro',l:'Bairro'},{k:'cidade',l:'Cidade',def:'Ananindeua',opts:[...(q?.cidade&&!CIDADES_PA.includes(q.cidade)?[q.cidade]:[]),...CIDADES_PA].map(n=>[n,n])}],[{k:'uf',l:'UF',def:'PA'},{k:'cep',l:'CEP'}],
  {k:'observacoes',l:'Observações',t:'area'}]});
  const f=$('mform');f.classList.add('larg');const tp=$('f_tipo_pessoa'),lb=k=>$('f_'+k).closest('label');
  [...OBR.comum,...OBR.PF,...OBR.PJ].forEach(k=>lb(k).classList.add('ob'));f.addEventListener('input',e=>e.target.closest('label')?.classList.remove('erro'));
