@@ -143,6 +143,24 @@ const docFicha=(pj,m)=>{
  <div class="as"><div>Local e data</div><div>Assinatura</div></div></div>`);
  $('dinfo').textContent='Imprima ou salve em PDF para enviar ao interessado.'};$('nInq').onclick=()=>formInquilino();
 
+// ---------- máscaras de digitação ----------
+const CIDADES_PA=["Abaetetuba", "Abel Figueiredo", "Acará", "Afuá", "Água Azul do Norte", "Alenquer", "Almeirim", "Altamira", "Anajás", "Ananindeua", "Anapu", "Augusto Corrêa", "Aurora do Pará", "Aveiro", "Bagre", "Baião", "Bannach", "Barcarena", "Belém", "Belterra", "Benevides", "Bom Jesus do Tocantins", "Bonito", "Bragança", "Brasil Novo", "Brejo Grande do Araguaia", "Breu Branco", "Breves", "Bujaru", "Cachoeira do Arari", "Cachoeira do Piriá", "Cametá", "Canaã dos Carajás", "Capanema", "Capitão Poço", "Castanhal", "Chaves", "Colares", "Conceição do Araguaia", "Concórdia do Pará", "Cumaru do Norte", "Curionópolis", "Curralinho", "Curuá", "Curuçá", "Dom Eliseu", "Eldorado do Carajás", "Faro", "Floresta do Araguaia", "Garrafão do Norte", "Goianésia do Pará", "Gurupá", "Igarapé-Açu", "Igarapé-Miri", "Inhangapi", "Ipixuna do Pará", "Irituia", "Itaituba", "Itupiranga", "Jacareacanga", "Jacundá", "Juruti", "Limoeiro do Ajuru", "Mãe do Rio", "Magalhães Barata", "Marabá", "Maracanã", "Marapanim", "Marituba", "Medicilândia", "Melgaço", "Mocajuba", "Moju", "Mojuí dos Campos", "Monte Alegre", "Muaná", "Nova Esperança do Piriá", "Nova Ipixuna", "Nova Timboteua", "Novo Progresso", "Novo Repartimento", "Óbidos", "Oeiras do Pará", "Oriximiná", "Ourém", "Ourilândia do Norte", "Pacajá", "Palestina do Pará", "Paragominas", "Parauapebas", "Pau d'Arco", "Peixe-Boi", "Piçarra", "Placas", "Ponta de Pedras", "Portel", "Porto de Moz", "Prainha", "Primavera", "Quatipuru", "Redenção", "Rio Maria", "Rondon do Pará", "Rurópolis", "Salinópolis", "Salvaterra", "Santa Bárbara do Pará", "Santa Cruz do Arari", "Santa Izabel do Pará", "Santa Luzia do Pará", "Santa Maria das Barreiras", "Santa Maria do Pará", "Santana do Araguaia", "Santarém", "Santarém Novo", "Santo Antônio do Tauá", "São Caetano de Odivelas", "São Domingos do Araguaia", "São Domingos do Capim", "São Félix do Xingu", "São Francisco do Pará", "São Geraldo do Araguaia", "São João da Ponta", "São João de Pirabas", "São João do Araguaia", "São Miguel do Guamá", "São Sebastião da Boa Vista", "Sapucaia", "Senador José Porfírio", "Soure", "Tailândia", "Terra Alta", "Terra Santa", "Tomé-Açu", "Tracuateua", "Trairão", "Tucumã", "Tucuruí", "Ulianópolis", "Uruará", "Vigia", "Viseu", "Vitória do Xingu", "Xinguara"];
+const so=v=>v.replace(/\D/g,'');
+const fmt=(v,m)=>{const d=so(v);let r='',i=0;for(const c of m){if(i>=d.length)break;if(c==='0')r+=d[i++];else r+=c}return r};
+const MASK={cpf:v=>fmt(v,'000.000.000-00'),cnpj:v=>fmt(v,'00.000.000/0000-00'),cep:v=>fmt(v,'00000-000'),
+ tel:v=>{const d=so(v).slice(0,11);return d.length>10?fmt(d,'(00) 00000-0000'):fmt(d,'(00) 0000-0000')}};
+const LIM={cpf:14,cnpj:18,cep:9,tel:15};
+const mascarar=(el,tipo)=>{if(!el)return;const ap=()=>{const t=typeof tipo==='function'?tipo():tipo;el.maxLength=LIM[t];el.inputMode='numeric';const v=MASK[t](el.value);if(v!==el.value)el.value=v};
+ el.addEventListener('input',ap);ap();return ap};
+const emailOk=v=>/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v);
+const validaCampos=()=>{for(const el of document.querySelectorAll('#mform input[type=email]'))if(el.value.trim()&&!emailOk(el.value.trim()))return 'E-mail inválido. Use o formato nome@exemplo.com.';
+ for(const [k,n,txt] of [['cpf_cnpj',null,'CPF/CNPJ'],['cep',9,'CEP'],['telefone',null,'Telefone'],['representante_cpf',14,'CPF do representante'],['locador_cpf',14,'CPF do locador'],['locador_cep',9,'CEP do locador']]){
+  const el=$('f_'+k);if(!el||!el.value)continue;const d=so(el.value).length;
+  const ok=k==='cpf_cnpj'?(d===11||d===14):k==='telefone'?(d===10||d===11):el.value.length===n;if(!ok)return `${txt} incompleto.`}
+ return ''};
+const aplicaMascaras=()=>{['cep','locador_cep'].forEach(k=>mascarar($('f_'+k),'cep'));['representante_cpf','locador_cpf'].forEach(k=>mascarar($('f_'+k),'cpf'));mascarar($('f_telefone'),'tel');
+ const c=$('f_cidade');if(c){c.setAttribute('list','cidadesPA');c.autocomplete='off';if(!$('cidadesPA')){const dl=document.createElement('datalist');dl.id='cidadesPA';dl.innerHTML=CIDADES_PA.map(n=>`<option value="${esc(n)}">`).join('');document.body.append(dl)}}};
+
 // formulário genérico em janela
 const campo=(f,v)=>{const val=esc(v[f.k]??f.def??'');const req=f.req?' required':'';
  if(f.opts)return `<label><span>${f.l}</span><select id="f_${f.k}"${req}>${f.opts.map(([o,t])=>`<option value="${esc(o)}"${String(v[f.k]??f.def??'')===String(o)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
@@ -153,13 +171,14 @@ const janela=({titulo,campos,v={},tabela,id,depois,antes,fixo})=>{
  f.innerHTML=`<h2>${esc(titulo)}</h2>${campos.map(g=>Array.isArray(g)?`<div class="row2">${g.map(x=>campo(x,v)).join('')}</div>`:campo(g,v)).join('')}
   <p class="err" id="ferr" role="alert"></p>
   <div class="ft">${id&&!fixo?'<button type="button" class="dng" id="fdel">Excluir</button>':''}<button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
- $('modal').hidden=false;f.querySelector('input,select,textarea')?.focus();
+ aplicaMascaras();$('modal').hidden=false;f.querySelector('input,select,textarea')?.focus();
  const fechaJ=()=>{$('modal').hidden=true;f.onsubmit=null};
  $('fcan').onclick=fechaJ;
  f.onsubmit=async e=>{e.preventDefault();
   const dados={};let falta=null;
   campos.flat().forEach(c=>{let x=$('f_'+c.k).value.trim();if(c.t==='number')x=x===''?null:Number(x.replace(',','.'));if(c.k==='ativo')x=x==='true';if(x==='')x=null;if(c.req&&x==null)falta=falta||c.l;dados[c.k]=x});
   if(falta){$('ferr').textContent=`Preencha: ${falta}.`;return}
+  {const m=validaCampos();if(m){$('ferr').textContent=m;return}}
   if(antes){const m=antes(dados);if(m){$('ferr').textContent=m;return}}
   if(tabela==='contratos'&&dados.fim<dados.inicio){$('ferr').textContent='O fim do contrato precisa ser depois do início.';return}
   $('fok').disabled=true;
@@ -199,10 +218,11 @@ const formInquilino=(q,depois)=>{janela({titulo:q?'Editar inquilino':'Novo inqui
  [{k:'logradouro',l:'Logradouro (rua, avenida...)'},{k:'numero',l:'Número'}],[{k:'bairro',l:'Bairro'},{k:'cidade',l:'Cidade'}],[{k:'uf',l:'UF',def:'PA'},{k:'cep',l:'CEP'}],
  {k:'observacoes',l:'Observações',t:'area'}]});
  const f=$('mform');f.classList.add('larg');const tp=$('f_tipo_pessoa'),lb=k=>$('f_'+k).closest('label');
+ const doc=mascarar($('f_cpf_cnpj'),()=>tp.value==='PJ'?'cnpj':'cpf');$('f_telefone').placeholder='(91) 90000-0000';$('f_cep').placeholder='00000-000';$('f_email').placeholder='nome@exemplo.com';$('f_representante_cpf').placeholder='000.000.000-00';
  const pf=dobra($('f_rg').closest('.row2')),pj=dobra($('f_representante_nome').closest('.row2'));
  const troca=(k,txt)=>{const s=lb(k).firstChild;if(s.textContent===txt)return;s.textContent=txt;s.classList.remove('fx');void s.offsetWidth;s.classList.add('fx')};
  const aj=()=>{const j=tp.value==='PJ';troca('nome',j?'Razão social':'Nome completo');troca('cpf_cnpj',j?'CNPJ':'CPF');
-  $('f_cpf_cnpj').placeholder=j?'00.000.000/0000-00':'000.000.000-00';
+  $('f_cpf_cnpj').placeholder=j?'00.000.000/0000-00':'000.000.000-00';doc();
   pf.classList.toggle('off',j);pf.inert=j;pj.classList.toggle('off',!j);pj.inert=!j};
  seletorPessoa(tp,aj);aj();f.querySelector('.seg button[aria-checked=true]').focus()};
 // endereço do inquilino montado das partes (ou o antigo, em uma linha)
