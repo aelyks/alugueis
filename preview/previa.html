@@ -234,10 +234,10 @@ label.erro input,label.erro select{border-color:var(--red);box-shadow:0 0 0 3px 
 .gt .cnt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--card);color:var(--mut);font-size:11.5px;letter-spacing:0;border:1px solid var(--line)}
 /* inquilinos: etiquetas compactas */
 .it .chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.ch{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--card);color:var(--mut);border:1px solid var(--line)}
-.ch .ti{width:14px;height:14px}
-.ch.pend{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
-.ch.atr{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border-color:color-mix(in srgb,var(--red) 25%,transparent)}
+.chs .ch{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.chs .ch .ti{width:14px;height:14px}
+.chs .ch.pend{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.chs .ch.atr{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border-color:color-mix(in srgb,var(--red) 25%,transparent)}
 .it .acts{align-items:center}
 .wa{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 1px 2px rgb(0 0 0/.15);transition:background .15s,transform .1s}
 .wa svg{width:19px;height:19px}
@@ -390,7 +390,7 @@ nav{padding:0;gap:0}
 html:root[data-modo=light]{color-scheme:light!important;--bg:#f8fafc;--surf:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--card:#f1f5f9;--pri:#6366f1;--pri2:#4f46e5;--nav:#0f172a;--red:#dc2626;--blue:#0284c7;--ok:#059669;--warn:#d97706;--prink:#fff}
 html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b1222;--ink:#f1f5f9;--mut:#94a3b8;--line:#1e293b;--card:#111a2e;--pri:#818cf8;--pri2:#a5b4fc;--nav:#0b1222;--red:#f87171;--blue:#38bdf8;--ok:#34d399;--warn:#fbbf24;--prink:#0f172a}
 .bar.sb{justify-content:space-between}.bar.sb .gt{margin:0}
-.ch{border:0;border-radius:99px;padding:4px 10px;color:var(--ink)}
+.chs .ch{border:0;border-radius:99px;padding:4px 10px;color:var(--ink)}
 /* inquilinos: um cartão por pessoa, compacto */
 #lInq,#lInqD{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}
 #lInq .it,#lInqD .it{background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:10px 14px;transition:border-color .15s}
@@ -399,6 +399,10 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 #lInq .chs,#lInqD .chs{margin-top:5px}
 #lInq .it.sel,#lInqD .it.sel{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
 #lInq .it,#lInqD .it{cursor:pointer}
+/* títulos das seções do painel */
+.st{font-size:clamp(20px,2.4vw,24px);margin:0;padding:10px 10px 4px}
+#units+.st{margin-top:22px}
+#cal{margin-top:8px}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -421,7 +425,9 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 <main>
 <div id="track">
 <div class="view" id="painel" role="tabpanel">
+<h2 class="st">Imóveis</h2>
 <section class="pg" id="units"><p class="load">Carregando…</p></section>
+<h2 class="st">Calendário</h2>
 <section class="pg" id="cal"><div class="ch"><h2 class="gt" id="calt">Calendário</h2><div class="cn"><button type="button" id="cprev" aria-label="Mês anterior">‹</button><button type="button" id="choje">Hoje</button><button type="button" id="cnext" aria-label="Próximo mês">›</button></div></div><div class="cw" id="cgrid"></div><div id="cday"></div></section>
 </div>
 <div class="view" id="inquilinos" role="tabpanel"><section class="pg">
