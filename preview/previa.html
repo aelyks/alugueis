@@ -834,7 +834,7 @@ const renderRec=()=>{
    ...(juros>0?[`<span class="ch" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
    p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
-  if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">ref. ${mesesL[m]}/${String(y).slice(2)}</span>`);
+  if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
   <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
