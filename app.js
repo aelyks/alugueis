@@ -126,7 +126,7 @@ const renderCad=()=>{
    ch.push(`<span class="ch ${i.st==='atr'?'atr':i.st==='pend'&&i.dv-D<=5?'pend':''}" title="${i.st==='atr'?'Aluguel em atraso':i.st==='pago'?'Aluguel do mês pago':'Aluguel a vencer'}">${ic('din')}dia ${i.dia}</span>`)}
   else if(ult)ch.push(`<span class="ch" title="Contrato encerrado">${ic('doc')}${fmtD(ult.fim)}</span>`);
   const w=wa(q.telefone);
-  return `<div class="it"><div><b>${esc(q.nome)}</b>${ch.length?`<div class="chs">${ch.join('')}</div>`:'<div class="mut sm">Sem contrato</div>'}</div>
+  return `<div class="it" data-q="${q.id}"><div><b>${esc(q.nome)}</b>${ch.length?`<div class="chs">${ch.join('')}</div>`:'<div class="mut sm">Sem contrato</div>'}</div>
   <div class="acts">${w?`<a class="wa" href="${w}" target="_blank" rel="noopener" title="WhatsApp" aria-label="Abrir WhatsApp de ${esc(q.nome)}">${WA}</a>`:''}<button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`};
  const at=inquilinos.filter(q=>contratos.some(x=>x.inquilino_id===q.id)),de=inquilinos.filter(q=>!at.includes(q));
  $('nAt').textContent=at.length;$('nDe').textContent=de.length;
@@ -442,6 +442,15 @@ const abrir=(el,items,x,y,titulo)=>{
  menu.querySelector('button').focus();
 };
 const alvo=e=>e.target.closest&&e.target.closest('#app .unit,#app .ev,#alerts li[data-a]');
+const waLink=t=>{const d=(t||'').replace(/\D/g,'');return d.length>=10?'https://wa.me/'+(d.length<=11?'55'+d:d):''};
+const abreLink=u=>{const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';document.body.append(l);l.click();l.remove()};
+const acoesInquilino=q=>{const i=imv.find(x=>x.q&&x.q.id===q.id),w=waLink(q.telefone);
+ return [['Editar inquilino',()=>formInquilino(q)],...(w?[['Abrir WhatsApp',()=>abreLink(w)]]:[]),null,
+  ...(i?[['Registrar pagamento',()=>pagar(i.c)],['Gerar recibo',()=>reciboDe(i.c)],null,['Ver contrato',()=>formContrato(i.c)],['Gerar contrato',()=>docContrato(i.c)],['Ver no calendário',()=>verCal(i)]]
+   :[['Novo contrato para este inquilino',()=>formContrato(null,{inquilino_id:q.id})]])]};
+// botão direito nos inquilinos
+document.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest('#inquilinos .it[data-q]');if(!el||e.target.closest('a,button'))return;
+ const q=inquilinos.find(x=>x.id===el.dataset.q);if(!q)return;e.preventDefault();e.stopPropagation();abrir(el,acoesInquilino(q),e.clientX,e.clientY,q.nome)},true);
 const abrirPara=(el,x,y)=>{
  if(el.classList.contains('ev')){const i=imv[el.dataset.i];abrir(el,acoesImovel(i),x,y,el.title||el.textContent)}
  else if(el.classList.contains('unit')){const i=imv[el.dataset.i];if(!el.classList.contains('open'))tog(el);abrir(el,acoesImovel(i),x,y,i.n+(i.inq?' · '+i.inq:''))}
