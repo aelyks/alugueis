@@ -214,6 +214,21 @@ label[hidden]{display:none}
 .fc .dec{margin-top:18px;font-size:12px}
 .fc .as{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px}
 .fc .as div{border-top:1px solid #111;padding-top:4px;text-align:center;font-size:12px}
+/* janela larga e seletor PF/PJ */
+#modal form.larg{width:min(680px,100%);padding:28px}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.seg .sk{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--surf);box-shadow:0 1px 3px rgb(15 23 42/.12),0 0 0 1px color-mix(in srgb,var(--pri) 35%,transparent);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.seg[data-v=PJ] .sk{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;border:0;background:none;box-shadow:none;min-height:50px;flex-direction:column;justify-content:center;gap:0;font-weight:600;font-size:14.5px;color:var(--mut);transition:color .25s}
+.seg button small{font-size:11.5px;font-weight:500;opacity:.8}
+.seg button[aria-checked=true]{color:var(--pri2)}
+@media(hover:hover){.seg button:hover{background:none;color:var(--ink)}.seg button[aria-checked=true]:hover{color:var(--pri2)}}
+.cl{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s cubic-bezier(.4,0,.2,1),opacity .25s,margin .32s}
+.cl>.in{overflow:hidden;min-height:0;padding:3px;margin:-3px}
+.cl.off{grid-template-rows:0fr;opacity:0;margin-top:-14px}
+label span.fx{animation:fx .3s ease-out}
+@keyframes fx{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.seg .sk,.cl{transition:none}label span.fx{animation:none}}
 @media print{
  @page{size:A4;margin:12mm}
  body>*:not(#doc){display:none!important}
@@ -422,7 +437,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
   imoveis:[['a','Apto A','apartamento',1],['b','Apto B','apartamento',2],['c','Apto C','apartamento',3],['l1','Loja 1','loja',1],['l2','Loja 2','loja',2],['l3','Loja 3','loja',3],['l4','Loja 4','loja',4]]
    .map(([i,nome,tipo,ordem])=>({id:i,nome,tipo,ordem,endereco:`Travessa Exemplo, 100, ${nome}`,cep:'00000-000',...L})),
   inquilinos:['Mariana Souza','Carlos Mendes','Juliana Lima','Padaria Bom Grão','Ótica Visão','Farmácia Central']
-   .map((nome,i)=>({id:'q'+i,nome,tipo_pessoa:i<3?'PF':'PJ',cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,rg:i<3?'000000'+i:null,telefone:'(91) 90000-000'+i,email:'contato'+i+'@exemplo.com',nacionalidade:'brasileiro',logradouro:'Rua Exemplo',numero:String(i+1),bairro:'Centro',cidade:'Ananindeua',uf:'PA',cep:'00000-000'})),
+   .map((nome,i)=>({id:'q'+i,nome,tipo_pessoa:i<3?'PF':'PJ',cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,rg:i<3?'000000'+i:null,representante_nome:i<3?null:'Representante Exemplo',representante_cpf:i<3?null:'000.000.000-1'+i,telefone:'(91) 90000-000'+i,email:'contato'+i+'@exemplo.com',nacionalidade:'brasileiro',logradouro:'Rua Exemplo',numero:String(i+1),bairro:'Centro',cidade:'Ananindeua',uf:'PA',cep:'00000-000'})),
   contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
    .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true})),
   pagamentos:[],lancamentos:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
@@ -574,7 +589,7 @@ $('nCon2').onclick=()=>formContrato();
 // ---------- ficha de cadastro (para enviar ao interessado) ----------
 $('nFicha').onclick=()=>{const f=$('mform');
  f.innerHTML=`<h2>Ficha de cadastro</h2><p class="mut sm">Gera uma ficha em PDF com os documentos e informações que o interessado precisa enviar.</p><label><span>Para</span><select id="fx_tipo"><option value="PF">Pessoa física</option><option value="PJ">Pessoa jurídica</option></select></label><label><span>Imóvel (opcional)</span><select id="fx_imo"><option value="">Não informar</option>${imoveis.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('')}</select></label><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri">Gerar ficha</button></div>`;
- $('modal').hidden=false;$('fx_tipo').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
+ f.className='larg';$('modal').hidden=false;seletorPessoa($('fx_tipo'),()=>{});f.querySelector('.seg button[aria-checked=true]').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
  f.onsubmit=e=>{e.preventDefault();const pj=$('fx_tipo').value==='PJ',m=imoveis.find(x=>x.id===$('fx_imo').value);fecha();docFicha(pj,m)}};
 const docFicha=(pj,m)=>{
  const L=(r,w)=>`<div class="fl${w?' '+w:''}"><span>${r}</span><i></i></div>`;
@@ -601,7 +616,7 @@ const campo=(f,v)=>{const val=esc(v[f.k]??f.def??'');const req=f.req?' required'
  if(f.t==='area')return `<label>${f.l}<textarea id="f_${f.k}" rows="3">${val}</textarea></label>`;
  return `<label><span>${f.l}</span><input id="f_${f.k}" type="${f.t||'text'}" value="${val}"${req}${f.t==='number'?' step="0.01" min="0"':''}${f.attr||''}></label>`};
 const janela=({titulo,campos,v={},tabela,id,depois,antes,fixo})=>{
- const f=$('mform');
+ const f=$('mform');f.className='';
  f.innerHTML=`<h2>${esc(titulo)}</h2>${campos.map(g=>Array.isArray(g)?`<div class="row2">${g.map(x=>campo(x,v)).join('')}</div>`:campo(g,v)).join('')}
   <p class="err" id="ferr" role="alert"></p>
   <div class="ft">${id&&!fixo?'<button type="button" class="dng" id="fdel">Excluir</button>':''}<button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
@@ -633,15 +648,30 @@ const formImovel=(m)=>janela({titulo:'Editar imóvel',fixo:true,tabela:'imoveis'
  [{k:'cidade',l:'Cidade',def:'Ananindeua'},{k:'uf',l:'UF',def:'PA'}],
  {k:'locador_nome',l:'Locador (proprietário) — nome completo'},[{k:'locador_cpf',l:'CPF do locador'},{k:'locador_nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
  [{k:'locador_endereco',l:'Endereço do locador'},{k:'locador_cep',l:'CEP do locador'}]]});
+// botão alternável PF/PJ (substitui o select, que continua guardando o valor)
+const seletorPessoa=(sel,ao)=>{const s=document.createElement('div');s.className='seg';s.setAttribute('role','radiogroup');s.setAttribute('aria-label','Tipo de pessoa');
+ s.innerHTML='<span class="sk" aria-hidden="true"></span><button type="button" role="radio" data-v="PF">Pessoa física<small>CPF</small></button><button type="button" role="radio" data-v="PJ">Pessoa jurídica<small>CNPJ</small></button>';
+ const lab=sel.closest('label');lab.hidden=true;lab.after(s);
+ const marca=()=>{s.dataset.v=sel.value;s.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===sel.value;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1})};
+ s.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===sel.value)return;sel.value=b.dataset.v;marca();ao()};
+ s.onkeydown=e=>{if(!/Arrow/.test(e.key))return;e.preventDefault();sel.value=sel.value==='PF'?'PJ':'PF';marca();ao();s.querySelector(`[data-v="${sel.value}"]`).focus()};
+ marca();return s};
+// envolve um bloco para abrir e fechar com animação
+const dobra=el=>{const w=document.createElement('div'),i=document.createElement('div');w.className='cl';i.className='in';el.replaceWith(w);w.append(i);i.append(el);return w};
 const formInquilino=(q,depois)=>{janela({titulo:q?'Editar inquilino':'Novo inquilino',tabela:'inquilinos',id:q?.id,v:q||{},depois,campos:[
  {k:'tipo_pessoa',l:'Tipo',opts:[['PF','Pessoa física'],['PJ','Pessoa jurídica']],def:'PF'},
- {k:'nome',l:'Nome completo',req:1},[{k:'cpf_cnpj',l:'CPF'},{k:'rg',l:'RG'}],
- [{k:'telefone',l:'Telefone / WhatsApp',t:'tel'},{k:'email',l:'E-mail',t:'email'}],{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'},
+ {k:'nome',l:'Nome completo',req:1},{k:'cpf_cnpj',l:'CPF'},[{k:'rg',l:'RG'},{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
+ [{k:'representante_nome',l:'Representante legal (quem assina)'},{k:'representante_cpf',l:'CPF do representante'}],
+ [{k:'telefone',l:'Telefone / WhatsApp',t:'tel'},{k:'email',l:'E-mail',t:'email'}],
  [{k:'logradouro',l:'Logradouro (rua, avenida...)'},{k:'numero',l:'Número'}],[{k:'bairro',l:'Bairro'},{k:'cidade',l:'Cidade'}],[{k:'uf',l:'UF',def:'PA'},{k:'cep',l:'CEP'}],
  {k:'observacoes',l:'Observações',t:'area'}]});
- const tp=$('f_tipo_pessoa'),lb=k=>$('f_'+k).closest('label');
- const aj=()=>{const pj=tp.value==='PJ';lb('nome').firstChild.textContent=pj?'Razão social':'Nome completo';lb('cpf_cnpj').firstChild.textContent=pj?'CNPJ':'CPF';lb('rg').hidden=pj;lb('nacionalidade').hidden=pj};
- tp.onchange=aj;aj()};
+ const f=$('mform');f.classList.add('larg');const tp=$('f_tipo_pessoa'),lb=k=>$('f_'+k).closest('label');
+ const pf=dobra($('f_rg').closest('.row2')),pj=dobra($('f_representante_nome').closest('.row2'));
+ const troca=(k,txt)=>{const s=lb(k).firstChild;if(s.textContent===txt)return;s.textContent=txt;s.classList.remove('fx');void s.offsetWidth;s.classList.add('fx')};
+ const aj=()=>{const j=tp.value==='PJ';troca('nome',j?'Razão social':'Nome completo');troca('cpf_cnpj',j?'CNPJ':'CPF');
+  $('f_cpf_cnpj').placeholder=j?'00.000.000/0000-00':'000.000.000-00';
+  pf.classList.toggle('off',j);pf.inert=j;pj.classList.toggle('off',!j);pj.inert=!j};
+ seletorPessoa(tp,aj);aj();f.querySelector('.seg button[aria-checked=true]').focus()};
 // endereço do inquilino montado das partes (ou o antigo, em uma linha)
 const endInq=q=>q.logradouro?[[q.logradouro,q.numero].filter(Boolean).join(', '),q.bairro,[q.cidade,q.uf].filter(Boolean).join('/')].filter(Boolean).join(', '):q.endereco;
 const formContrato=(c,pre={})=>{
@@ -756,7 +786,7 @@ const docContrato=c=>{
  <h4>CLÁUSULA I - DAS PARTES CONTRATANTES:</h4>
  <ol><li><b>LOCADOR:</b> ${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}, ${nac(m.locador_nacionalidade,'brasileiro')}, inscrito sob o CPF nº ${F(m.locador_cpf,'CPF do locador')}, residente e domiciliado à ${F(m.locador_endereco,'endereço do locador')}. CEP ${F(m.locador_cep,'CEP')}.</li>
  <li><b>LOCATÁRIO:</b> ${(q.tipo_pessoa==='PJ'||(!q.tipo_pessoa&&q.cpf_cnpj&&q.cpf_cnpj.replace(/\D/g,'').length>11))
-  ?`${F(q.nome&&q.nome.toUpperCase(),'razão social do locatário')}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${F(q.cpf_cnpj,'CNPJ do locatário')}, com sede à ${F(endInq(q),'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.`
+  ?`${F(q.nome&&q.nome.toUpperCase(),'razão social do locatário')}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${F(q.cpf_cnpj,'CNPJ do locatário')}, com sede à ${F(endInq(q),'endereço do locatário')}. CEP ${F(q.cep,'CEP')}, neste ato representada por ${F(q.representante_nome&&q.representante_nome.toUpperCase(),'representante legal')}, inscrito no CPF sob o nº ${F(q.representante_cpf,'CPF do representante')}.`
   :`${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}, ${nac(q.nacionalidade,'brasileiro')}, portador do RG nº ${F(q.rg,'RG do locatário')}, inscrito no CPF sob o nº ${F(q.cpf_cnpj,'CPF do locatário')}, residente e domiciliado à ${F(endInq(q),'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.`}</li></ol>
  <h4>CLÁUSULA II - DO IMÓVEL:</h4>
  <ol><li>O imóvel objeto da presente locação situa-se na ${F(endI,'endereço do imóvel')}.</li></ol>

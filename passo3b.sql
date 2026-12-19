@@ -7,9 +7,11 @@ alter table inquilinos
   add column if not exists numero text,
   add column if not exists bairro text,
   add column if not exists cidade text,
-  add column if not exists uf text default 'PA';
+  add column if not exists uf text default 'PA',
+  add column if not exists representante_nome text,
+  add column if not exists representante_cpf text;
 
--- Conferência: deve mostrar 7
+-- Conferência: deve mostrar 9
 select count(*) as colunas_novas from information_schema.columns
 where table_schema='public' and table_name='inquilinos'
-  and column_name in ('tipo_pessoa','rg','logradouro','numero','bairro','cidade','uf');
+  and column_name in ('tipo_pessoa','rg','logradouro','numero','bairro','cidade','uf','representante_nome','representante_cpf');
