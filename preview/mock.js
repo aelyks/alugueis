@@ -12,7 +12,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
   inquilinos:['Mariana Souza','Carlos Mendes','Juliana Lima','Padaria Bom Grão','Ótica Visão','Farmácia Central','Pedro Antigo']
    .map((nome,i)=>({id:'q'+i,nome,tipo_pessoa:i<3?'PF':'PJ',cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,rg:i<3?'000000'+i:null,representante_nome:i<3?null:'Representante Exemplo',representante_cpf:i<3?null:'000.000.000-1'+i,telefone:'(91) 90000-000'+i,email:'contato'+i+'@exemplo.com',nacionalidade:'brasileiro',logradouro:'Rua Exemplo',numero:String(i+1),bairro:'Centro',cidade:'Ananindeua',uf:'PA',cep:'00000-000'})),
   contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
-   .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true,contrato_assinado:'exemplo.pdf'})),
+   .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true,contrato_assinado:'exemplo.pdf',aditivos:[]})),
   pagamentos:[],lancamentos:[],historico:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
  };
  for(const k of [-2,-1])db.contratos.forEach(c=>db.pagamentos.push({id:id(),contrato_id:c.id,referencia:dm(0,k,1),pago_em:dm(0,k,Math.max(1,c.dia_vencimento-1)),valor:c.valor,valor_pix:c.valor,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:'exemplo.pdf'}));
