@@ -201,11 +201,11 @@ body{font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased
 ::selection{background:color-mix(in srgb,var(--pri) 25%,transparent)}
 :focus-visible{outline-color:var(--pri)!important}
 /* barra superior */
-nav{background:var(--nav);border-bottom:0;box-shadow:0 1px 0 rgb(255 255 255/.04),0 4px 14px -6px rgb(2 6 23/.5);display:flex;align-items:center;gap:20px;padding-top:8px;padding-bottom:8px}
+nav{background:var(--nav);border-bottom:0;box-shadow:0 4px 14px -6px rgb(2 6 23/.5);display:flex;align-items:center;padding-top:8px;padding-bottom:8px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px;letter-spacing:-.01em;white-space:nowrap;flex:none}
 .brand i{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#818cf8,#6366f1 55%,#4f46e5);display:grid;place-items:center;box-shadow:0 4px 12px -2px rgb(99 102 241/.6)}
 .brand svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tabs{margin:0;flex:1;gap:2px}
+.tabs{margin:0 auto;flex:1;gap:2px}
 .tabs a{position:relative;z-index:1;min-height:40px;padding:0 14px;border-radius:9px;color:rgb(226 232 240/.72);font-size:14.5px}
 .tabs a[aria-selected=true]{color:#fff}
 @media(hover:hover){.tabs a:not([aria-selected=true]):hover{color:#fff;background:rgb(255 255 255/.06)}}
@@ -311,16 +311,4 @@ nav{padding:0;gap:0}
 }
 @media(prefers-reduced-motion:reduce){#modal form{animation:none}button{transition:none}}
 
-/* computador: menu lateral escuro, como no CRM */
-@media(min-width:1024px){
-#app{padding-left:248px}
-nav{position:fixed;inset:0 auto 0 0;width:248px;flex-direction:column;align-items:stretch;gap:0;padding:22px 14px;box-shadow:none;z-index:6}
-.brand{padding:0 8px 26px;font-size:18px}
-.brand i{width:36px;height:36px;border-radius:10px}
-.tabs{flex:none;flex-direction:column;overflow:visible;max-width:none;gap:4px}
-.tabs::before{content:"Menu";font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgb(148 163 184/.75);padding:0 12px 10px}
-.tabs a{min-height:42px;padding:0 12px;gap:12px;font-size:14.5px;font-weight:600}
-.layout{max-width:1320px;padding:32px 32px 48px}
-aside{top:32px}
-}
 #cal{margin:28px 10px 10px}
