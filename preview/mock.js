@@ -33,5 +33,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
  window.supabase={createClient:()=>({from:q,auth:{
   onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
   signInWithPassword:async()=>{cb('SIGNED_IN',{user:{email:'voce@exemplo.com'}});return{}},
-  signOut:async()=>cb('SIGNED_OUT',null),updateUser:async()=>({data:{},error:null})}})};
+  signOut:async()=>cb('SIGNED_OUT',null),updateUser:async()=>({data:{},error:null})},
+  storage:{from:()=>({upload:async(path,file)=>{arq[path]=URL.createObjectURL(file);return{data:{path},error:null}},createSignedUrl:async path=>arq[path]?{data:{signedUrl:arq[path]},error:null}:{data:null,error:{message:'não encontrado'}}})}})};
+ const arq={};
 })();
