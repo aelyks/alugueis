@@ -448,15 +448,19 @@ const reciboDe=async(c,y=Y,m=M)=>{
 };
 const recibo=(c,p,vias=2,apos)=>{
  if(p.grupo){const gs=pagsTodos.filter(x=>x.grupo===p.grupo).sort((a,b)=>a.referencia<b.referencia?-1:1);if(gs.length>1){const s2=k=>Math.round(gs.reduce((t,x)=>t+(+x[k]||0),0)*100)/100;
-  const r1=pd(gs[0].referencia),r2=pd(gs.at(-1).referencia);p={...p,valor:s2('valor'),valor_pix:s2('valor_pix'),valor_dinheiro:s2('valor_dinheiro'),_meses:`${mesesL[r1.getMonth()]} de ${r1.getFullYear()} a ${mesesL[r2.getMonth()]} de ${r2.getFullYear()} (${gs.length} mensalidades)`}}}
+  const r1=pd(gs[0].referencia),r2=pd(gs.at(-1).referencia);p={...p,_ate:gs.at(-1).referencia,valor:s2('valor'),valor_pix:s2('valor_pix'),valor_dinheiro:s2('valor_dinheiro'),_meses:`${mesesL[r1.getMonth()]} de ${r1.getFullYear()} a ${mesesL[r2.getMonth()]} de ${r2.getFullYear()} (${gs.length} mensalidades)`}}}
  const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
  const ref=pd(p.referencia),pago=pd(p.pago_em);
+ const nP=parcelas(c),kP=parcelaDe(c,ref.getFullYear(),ref.getMonth()),kP2=p._ate?parcelaDe(c,pd(p._ate).getFullYear(),pd(p._ate).getMonth()):kP;
+ const parc=!p.avulso&&kP>=1&&kP2<=nP?`<span class="parc">Mensalidade ${kP2>kP?`${kP} a ${kP2}`:kP} de ${nP}</span>`:'';
+ const vD=(y,m)=>fmtD(iso(new Date(y,m,diaNoMes(c.dia_vencimento,y,m)))),r2=p._ate?pd(p._ate):ref;
+ const venc=p.avulso?'':`<span class="lab">VENCIMENTO:</span> ${vD(ref.getFullYear(),ref.getMonth())}${p._ate?' a '+vD(r2.getFullYear(),r2.getMonth()):''}`;
  const mesRef=p.avulso?(p.descricao||'pagamento avulso'):p._meses||mesesL[ref.getMonth()]+' de '+ref.getFullYear();
  const end=[m.endereco,m.cidade&&m.uf?`${m.cidade}-${m.uf}`:m.cidade,m.cep].filter(Boolean).join(', ');
  const linhas=[[ 'Dinheiro',p.valor_dinheiro],['Pix',p.valor_pix]].filter(x=>+x[1]>0);
  const via=n=>`<div class="rc" contenteditable="true">
   <div class="t"><h3>RECIBO DE ALUGUEL</h3><div class="tot">Total recebido<b>${brl(p.valor)}</b></div></div>
-  <div class="g3"><div>${p.avulso?'REFERENTE A':'MÊS DE REFERÊNCIA'}:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b></div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
+  <div class="g3"><div>${p.avulso?'REFERENTE A':'MÊS DE REFERÊNCIA'}:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b>${venc?'<br>'+venc:''}${parc?'<br>'+parc:''}</div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
   <div class="ln"><span class="lab">ENDEREÇO DO IMÓVEL LOCADO:</span><br>${F(end,'endereço do imóvel')}</div>
   <div class="ln">Recebi(emos) de <b>${F(q.nome&&q.nome.toUpperCase(),'locatário')}</b> a quantia de <b>${esc(extensoReais(p.valor))}</b> ${p.avulso?`referente a <b>${esc(mesRef)}</b>, relativo ao imóvel mencionado acima`:`como pagamento do aluguel do imóvel mencionado acima, referente ao mês de <b>${esc(mesRef)}</b>`}${p.observacao?'. '+esc(p.observacao):''}</div>
   <div class="small">PAGAMENTOS RECEBIDOS</div>
