@@ -429,6 +429,7 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 #avisos h2.hh{margin-top:20px}#hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}#hist li{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35}#hist li b{display:block;font-weight:600}#hist li span{color:var(--mut);font-size:12.5px}#hist li.hm{border:0;text-align:center;padding:4px 0 0}
 #lConV{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}#lConV .it{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;box-shadow:var(--sh);padding:10px 14px}.gt.gv{color:var(--red)}.vtxt{color:var(--red);font-weight:600}
 .docs{display:flex;flex-direction:column;gap:8px;margin:8px 0}.docs .dl{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.docs .dl>div{flex:1;display:flex;flex-direction:column}.docs .dl span{font-size:13px;color:var(--mut)}
+.bwa,.chs .ch.wa{background:none!important;box-shadow:none;color:#25d366;padding:0 4px;width:auto;height:auto;border-radius:6px}.bwa{align-self:center}.bwa svg{width:26px;height:26px}.chs .ch.wa svg{width:20px;height:20px}@media(hover:hover){.bwa:hover,.chs .ch.wa:hover{background:none!important;color:#1ebe5b;transform:scale(1.08)}}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -854,7 +855,7 @@ const cobranca=(c,q,im,y,m,venc)=>{const w=waLink(q?.telefone);if(!w)return'';
  if(!atras)t=`Olá, ${nome}! Passando para lembrar que o aluguel ${imv} referente a ${ref}, no valor de ${brl(v)}, vence em ${fmtD(iso(venc))}. Obrigado!`;
  else{const mu=Math.round(v*MULTA*100)/100,ju=Math.round(v*JUROS_MES/30*dias*100)/100;
   t=`Olá, ${nome}. O aluguel ${imv} referente a ${ref}, no valor de ${brl(v)}, venceu em ${fmtD(iso(venc))} e está em atraso há ${dias} dia${dias>1?'s':''}. Conforme o contrato, há multa de ${Math.round(MULTA*100)}% (${brl(mu)}) e juros de mora de ${Math.round(JUROS_MES*100)}% ao mês (${brl(ju)} até hoje), totalizando ${brl(v+mu+ju)}. Por favor, regularize o pagamento assim que possível. Obrigado.`}
- return `<a class="bwa" href="${w}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener" title="${atras?'Enviar cobrança pelo WhatsApp':'Enviar lembrete de vencimento pelo WhatsApp'}">${WA_ICON}Cobrar</a>`};
+ return `<a class="bwa" href="${w}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener" title="${atras?'Enviar cobrança pelo WhatsApp':'Enviar lembrete de vencimento pelo WhatsApp'}" aria-label="Cobrar pelo WhatsApp">${WA_ICON}</a>`};
 const renderRec=()=>{
  // meses em aberto contam a partir do 1º mês com algum pagamento registrado na plataforma (evita cobrar histórico antigo)
  const refs=pagsTodos.map(p=>p.referencia).sort(),base=refs.length?pd(refs[0]):new Date(Y,M,1);
