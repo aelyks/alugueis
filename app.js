@@ -303,17 +303,19 @@ const renderRec=()=>{
    if(p){if(y===Y&&m===M)pag.push(e)}else if(venc<hoje)atr.push(e);else pend.push(e)}}
  atr.sort((a,b)=>a.venc-b.venc);pend.sort((a,b)=>a.venc-b.venc);pag.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
  const IG={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
-  din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>'};
+  din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>',pes:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',mais:'<path d="M12 5v14M5 12h14"/>'};
  const ig=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IG[k]}</svg>`;
  const li=({c,y,m,p,venc})=>{const im=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
   const loja=im?.tipo==='loja',cod=(im?.nome||'').replace(/^(apto|apartamento|loja)\s*/i,'');
   const dias=Math.round((hoje-venc)/864e5),ate=Math.round((venc-hoje)/864e5);
-  const ch=[`<span class="ch" title="${esc(im?.nome)}">${ig(loja?'loja':'casa')}${esc(cod)}</span>`,
-   `<span class="ch" title="Valor do aluguel">${ig('din')}${brl(p?p.valor:c.valor)}</span>`,
-   p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}pago ${fmtD(p.pago_em)}</span>`
-    :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}${venc<hoje?` · ${dias}d`:''}</span>`];
+  const juros=p?Math.round((+p.valor-+c.valor)*100)/100:0;
+  const ch=[`<span class="ch" title="Inquilino">${ig('pes')}${esc(q?.nome)}</span>`,
+   `<span class="ch" title="Valor do aluguel">${ig('din')}${brl(c.valor)}</span>`,
+   ...(juros>0?[`<span class="ch pend" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
+   p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
+    :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
   if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">ref. ${mesesL[m]}/${String(y).slice(2)}</span>`);
-  return `<div class="it"><div><b>${esc(q?.nome)}</b><div class="chs">${ch.join('')}</div></div>
+  return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
   <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
  $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;$('nRG').textContent=pag.length;
