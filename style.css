@@ -411,3 +411,4 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 .opc{display:grid;gap:8px;margin:6px 0 4px}.opc button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surf);cursor:pointer}.opc button b{font-size:15px;color:var(--ink)}.opc button span{font-size:13px;color:var(--mut)}@media(hover:hover){.opc button:hover{border-color:var(--pri);background:var(--card)}}.okmsg{color:var(--ok);font-weight:600;margin:0 0 4px}
 button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .chs button.ch{padding:4px 10px;line-height:inherit;min-height:0;height:auto;box-shadow:none;border:0}
+.chs .ch.up{background:none;border:1px dashed var(--line);color:var(--mut)}@media(hover:hover){.chs .ch.up:hover{border-color:var(--pri);color:var(--pri)}}

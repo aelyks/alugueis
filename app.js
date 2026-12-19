@@ -275,7 +275,7 @@ const dataExt=d=>`${d.getDate()} de ${mesesL[d.getMonth()]} de ${d.getFullYear()
 const F=(v,rot)=>v?esc(v):`<span class="falta">[${esc(rot)}]</span>`;
 
 // ---------- documento (recibo/contrato) ----------
-const abrirDoc=(html,o={})=>{$('dup').hidden=!o.envio;$('dup').onclick=o.envio||null;$('dpage').innerHTML=html;$('doc').hidden=false;$('doc').scrollTop=0};
+const abrirDoc=html=>{$('dpage').innerHTML=html;$('doc').hidden=false;$('doc').scrollTop=0};
 $('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML=''};
 $('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!confirm(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`))return;window.print()};
 
@@ -314,7 +314,7 @@ const renderRec=()=>{
   pag.push({c,y,m,p,venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}
  atr.sort((a,b)=>a.venc-b.venc);pend.sort((a,b)=>a.venc-b.venc);pag.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
  const IG={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
-  din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="m9 14 2 2 4-4"/>',pes:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',mais:'<path d="M12 5v14M5 12h14"/>'};
+  din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>',up:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="m9 14 2 2 4-4"/>',pes:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',mais:'<path d="M12 5v14M5 12h14"/>'};
  const ig=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IG[k]}</svg>`;
  const li=({c,y,m,p,venc})=>{const im=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
   const loja=im?.tipo==='loja',cod=(im?.nome||'').replace(/^(apto|apartamento|loja)\s*/i,'');
@@ -325,7 +325,8 @@ const renderRec=()=>{
    ...(juros>0?[`<span class="ch" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
    p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
-  if(p?.recibo_assinado)ch.push(`<button type="button" class="ch ok" data-ass title="Ver recibo assinado">${ig('doc')}assinado</button>`);
+  if(p)ch.push(p.recibo_assinado?`<button type="button" class="ch ok" data-ass title="Ver recibo assinado">${ig('doc')}assinado</button>`
+   :`<button type="button" class="ch up" data-ass title="Enviar o recibo assinado (PDF ou foto)">${ig('up')}enviar assinado</button>`);
   if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
   <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
@@ -339,7 +340,7 @@ const renderRec=()=>{
  if($('vMais'))$('vMais').onclick=()=>{pagTodos=!pagTodos;renderRec()};
  fit();
 };
-$('recebimentos').addEventListener('click',e=>{const sa=e.target.closest('[data-ass]');if(sa){const a=sa.closest('.it').querySelector('.acts'),c=contratosTodos.find(x=>x.id===a.dataset.c),p=pagsTodos.find(x=>x.contrato_id===c.id&&x.referencia===refDe(+a.dataset.y,+a.dataset.m));return p&&verAssinado(p)}
+$('recebimentos').addEventListener('click',e=>{const sa=e.target.closest('[data-ass]');if(sa){const a=sa.closest('.it').querySelector('.acts'),c=contratosTodos.find(x=>x.id===a.dataset.c),p=pagsTodos.find(x=>x.contrato_id===c.id&&x.referencia===refDe(+a.dataset.y,+a.dataset.m));return p&&(p.recibo_assinado?verAssinado(p):enviarAssinado(p))}
  const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;
  if(b.hasAttribute('data-pg'))pagar(c,y,m);else reciboDe(c,y,m)});
 
@@ -375,7 +376,7 @@ const recibo=(c,p,vias=2)=>{
   <div class="ass"><div>Pago por:</div><div>Recebido por:</div></div>
   <div class="rod"><span class="via">${vias===1?'Via única':`${n}ª via - ${n===1?'Locatário(a)':'Locador(a)'}`}</span><span>${esc(m.cidade||'')}${m.uf?'/'+esc(m.uf):''}, ${esc(dataExt(pago))}</span></div>
  </div>`;
- abrirDoc(vias===1?via(1):via(1)+via(2),{envio:()=>enviarAssinado(p)});
+ abrirDoc(vias===1?via(1):via(1)+via(2));
 };
 // escolha do recibo: 2 vias para imprimir, 1 via para assinatura online, ou enviar/ver o assinado
 const opcoesRecibo=(c,p,aviso)=>{const f=$('mform'),ref=pd(p.referencia);
@@ -399,7 +400,7 @@ const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';i
   if(u.error)return toast('Não foi possível enviar: '+u.error.message);
   const r=await sb.from('pagamentos').update({recibo_assinado:cam}).eq('id',p.id);
   if(r.error)return toast('Arquivo enviado, mas não foi possível vincular: '+r.error.message);
-  p.recibo_assinado=cam;toast('Recibo assinado salvo.');if(!$('doc').hidden)$('dclose').click();carregarRec()};
+  p.recibo_assinado=cam;toast('Recibo assinado salvo.');carregarRec()};
  i.click()};
 const verAssinado=async p=>{const r=await sb.storage.from('recibos').createSignedUrl(p.recibo_assinado,300);
  if(r.error||!r.data?.signedUrl)return toast('Não foi possível abrir o recibo assinado.');window.open(r.data.signedUrl,'_blank','noopener')};
