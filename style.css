@@ -387,3 +387,4 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 @media(hover:hover){#lInq .it:hover,#lInqD .it:hover{border-color:color-mix(in srgb,var(--pri) 40%,var(--line))}}
 #lInq .chs,#lInqD .chs{margin-top:5px}
 #lInq .it.sel,#lInqD .it.sel{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+#lInq .it,#lInqD .it{cursor:pointer}

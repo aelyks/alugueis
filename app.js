@@ -449,7 +449,7 @@ const acoesInquilino=q=>{const i=imv.find(x=>x.q&&x.q.id===q.id),w=waLink(q.tele
   ...(i?[['Registrar pagamento',()=>pagar(i.c)],['Gerar recibo',()=>reciboDe(i.c)],null,['Ver contrato',()=>formContrato(i.c)],['Gerar contrato',()=>docContrato(i.c)],['Ver no calendário',()=>verCal(i)]]
    :[['Novo contrato para este inquilino',()=>formContrato(null,{inquilino_id:q.id})]])]};
 // botão direito nos inquilinos
-document.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest('#inquilinos .it[data-q]');if(!el||e.target.closest('a,button'))return;
+for(const ev of ['click','contextmenu'])document.addEventListener(ev,e=>{if(!menu.hidden&&menu.contains(e.target))return;const el=e.target.closest&&e.target.closest('#inquilinos .it[data-q]');if(!el||e.target.closest('a,button'))return;
  const q=inquilinos.find(x=>x.id===el.dataset.q);if(!q)return;e.preventDefault();e.stopPropagation();abrir(el,acoesInquilino(q),e.clientX,e.clientY,q.nome)},true);
 const abrirPara=(el,x,y)=>{
  if(el.classList.contains('ev')){const i=imv[el.dataset.i];abrir(el,acoesImovel(i),x,y,el.title||el.textContent)}
