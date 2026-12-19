@@ -218,6 +218,8 @@ label[hidden]{display:none}
 label span.fx{animation:fx .3s ease-out}
 @keyframes fx{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.seg .sk,.cl{transition:none}label span.fx{animation:none}}
+label.ob>span:first-child::after{content:" *";color:var(--red)}
+label.erro input,label.erro select{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 15%,transparent)}
 @media print{
  @page{size:A4;margin:12mm}
  body>*:not(#doc){display:none!important}

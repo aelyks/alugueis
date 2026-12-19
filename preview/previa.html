@@ -229,6 +229,8 @@ label[hidden]{display:none}
 label span.fx{animation:fx .3s ease-out}
 @keyframes fx{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.seg .sk,.cl{transition:none}label span.fx{animation:none}}
+label.ob>span:first-child::after{content:" *";color:var(--red)}
+label.erro input,label.erro select{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 15%,transparent)}
 @media print{
  @page{size:A4;margin:12mm}
  body>*:not(#doc){display:none!important}
@@ -677,7 +679,12 @@ const seletorPessoa=(sel,ao)=>{const s=document.createElement('div');s.className
  marca();return s};
 // envolve um bloco para abrir e fechar com animação
 const dobra=el=>{const w=document.createElement('div'),i=document.createElement('div');w.className='cl';i.className='in';el.replaceWith(w);w.append(i);i.append(el);return w};
-const formInquilino=(q,depois)=>{janela({titulo:q?'Editar inquilino':'Novo inquilino',tabela:'inquilinos',id:q?.id,v:q||{},depois,campos:[
+const OBR={comum:['nome','cpf_cnpj','telefone','logradouro','numero','bairro','cidade','uf','cep'],PF:['rg','nacionalidade'],PJ:['representante_nome','representante_cpf']};
+const formInquilino=(q,depois)=>{janela({titulo:q?'Editar inquilino':'Novo inquilino',tabela:'inquilinos',id:q?.id,v:q||{},depois,
+ antes:d=>{const f=[...OBR.comum,...OBR[d.tipo_pessoa==='PJ'?'PJ':'PF']].filter(k=>d[k]==null);
+  document.querySelectorAll('#mform label.erro').forEach(l=>l.classList.remove('erro'));f.forEach(k=>$('f_'+k).closest('label').classList.add('erro'));
+  if(f.length){$('f_'+f[0]).focus();return `Preencha os campos obrigatórios (${f.length} em vermelho).`}
+  if(d.tipo_pessoa==='PJ'){d.rg=null;d.nacionalidade=null}else{d.representante_nome=null;d.representante_cpf=null}},campos:[
  {k:'tipo_pessoa',l:'Tipo',opts:[['PF','Pessoa física'],['PJ','Pessoa jurídica']],def:'PF'},
  {k:'nome',l:'Nome completo',req:1},{k:'cpf_cnpj',l:'CPF'},[{k:'rg',l:'RG'},{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
  [{k:'representante_nome',l:'Representante legal (quem assina)'},{k:'representante_cpf',l:'CPF do representante'}],
@@ -685,6 +692,8 @@ const formInquilino=(q,depois)=>{janela({titulo:q?'Editar inquilino':'Novo inqui
  [{k:'logradouro',l:'Logradouro (rua, avenida...)'},{k:'numero',l:'Número'}],[{k:'bairro',l:'Bairro'},{k:'cidade',l:'Cidade'}],[{k:'uf',l:'UF',def:'PA'},{k:'cep',l:'CEP'}],
  {k:'observacoes',l:'Observações',t:'area'}]});
  const f=$('mform');f.classList.add('larg');const tp=$('f_tipo_pessoa'),lb=k=>$('f_'+k).closest('label');
+ [...OBR.comum,...OBR.PF,...OBR.PJ].forEach(k=>lb(k).classList.add('ob'));f.addEventListener('input',e=>e.target.closest('label')?.classList.remove('erro'));
+ $('f_email').closest('label').firstChild.textContent='E-mail (opcional)';$('f_observacoes').closest('label').firstChild.textContent='Observações (opcional)';
  const doc=mascarar($('f_cpf_cnpj'),()=>tp.value==='PJ'?'cnpj':'cpf');$('f_telefone').placeholder='(91) 90000-0000';$('f_cep').placeholder='00000-000';$('f_email').placeholder='nome@exemplo.com';$('f_representante_cpf').placeholder='000.000.000-00';
  const pf=dobra($('f_rg').closest('.row2')),pj=dobra($('f_representante_nome').closest('.row2'));
  const troca=(k,txt)=>{const s=lb(k).firstChild;if(s.textContent===txt)return;s.textContent=txt;s.classList.remove('fx');void s.offsetWidth;s.classList.add('fx')};
