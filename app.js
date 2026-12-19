@@ -111,7 +111,7 @@ const renderCad=()=>{
  // ativo = vinculado a um contrato ativo (automático)
  const IC={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',tel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'};
  const ic=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
- const WA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+ const WA=WA_ICON;
  const wa=t=>{const d=so(t||'');return d.length>=10?'https://wa.me/'+(d.length<=11?'55'+d:d):''};
  const li=q=>{const i=imv.find(x=>x.q&&x.q.id===q.id),ult=contratosTodos.filter(x=>x.inquilino_id===q.id).sort((a,b)=>a.fim<b.fim?1:-1)[0];
   const ch=[];
@@ -267,6 +267,9 @@ const inteiro=n=>{if(n===0)return'zero';const mi=Math.floor(n/1e6),mil=Math.floo
  if(p.length>1&&r&&(r<100||r%100===0))return p.slice(0,-1).join(' ')+' e '+p[p.length-1];return p.join(' ')};
 const extensoReais=v=>{v=Math.round((+v||0)*100);const r=Math.floor(v/100),c=v%100;const p=[];
  if(r)p.push(inteiro(r)+(r%1e6===0&&r>=1e6?' de reais':r===1?' real':' reais'));if(c)p.push(inteiro(c)+(c===1?' centavo':' centavos'));return p.join(' e ')||'zero reais'};
+const WA_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+// multa e juros de mora para a mensagem de cobrança (multa conforme o contrato; juros 1% ao mês, pro rata die)
+const MULTA=0.10,JUROS_MES=0.01;
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dataExt=d=>`${d.getDate()} de ${mesesL[d.getMonth()]} de ${d.getFullYear()}`;
 const F=(v,rot)=>v?esc(v):`<span class="falta">[${esc(rot)}]</span>`;
@@ -285,6 +288,14 @@ const carregarRec=async()=>{
  if(r.error){$('lRecA').innerHTML=`<p class="err">${esc(r.error.message)}</p>`;return}
  pagsTodos=r.data;pagsMes=pagsTodos.filter(p=>p.referencia===refDe(Y,M));renderRec();
 };
+// botão de WhatsApp com mensagem pronta: lembrete de vencimento (a pagar) ou cobrança com multa e juros (atrasado)
+const cobranca=(c,q,im,y,m,venc)=>{const w=waLink(q?.telefone);if(!w)return'';
+ const nome=(q?.tipo_pessoa==='PJ'?q?.representante_nome||q?.nome:q?.nome||'').split(' ')[0],ref=`${mesesL[m]}/${y}`,imv=(im?.tipo==='loja'?'da ':'do ')+(im?.nome||'imóvel');
+ const atras=venc<hoje,dias=Math.floor((hoje-venc)/864e5),v=+c.valor;let t;
+ if(!atras)t=`Olá, ${nome}! Passando para lembrar que o aluguel ${imv} referente a ${ref}, no valor de ${brl(v)}, vence em ${fmtD(iso(venc))}. Obrigado!`;
+ else{const mu=Math.round(v*MULTA*100)/100,ju=Math.round(v*JUROS_MES/30*dias*100)/100;
+  t=`Olá, ${nome}. O aluguel ${imv} referente a ${ref}, no valor de ${brl(v)}, venceu em ${fmtD(iso(venc))} e está em atraso há ${dias} dia${dias>1?'s':''}. Conforme o contrato, há multa de ${Math.round(MULTA*100)}% (${brl(mu)}) e juros de mora de ${Math.round(JUROS_MES*100)}% ao mês (${brl(ju)} até hoje), totalizando ${brl(v+mu+ju)}. Por favor, regularize o pagamento assim que possível. Obrigado.`}
+ return `<a class="bwa" href="${w}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener" title="${atras?'Enviar cobrança pelo WhatsApp':'Enviar lembrete de vencimento pelo WhatsApp'}">${WA_ICON}${atras?'Cobrar atraso':'Avisar vencimento'}</a>`};
 const renderRec=()=>{
  // meses em aberto contam a partir do 1º mês com algum pagamento registrado na plataforma (evita cobrar histórico antigo)
  const refs=pagsTodos.map(p=>p.referencia).sort(),base=refs.length?pd(refs[0]):new Date(Y,M,1);
@@ -316,7 +327,7 @@ const renderRec=()=>{
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
   if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
-  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
+  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
  $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;const lim=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-30),rec=pag.filter(e=>pd(e.p.pago_em)>=lim),ant=pag.length-rec.length;
  $('nRG').textContent=rec.length;
