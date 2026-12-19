@@ -404,3 +404,5 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 #lRecP .it{border-left:3px solid var(--warn)}#lRecG .it{border-left:3px solid var(--ok)}
 #lInq .it{border-left:3px solid var(--ok)}#lInqD .it{border-left:3px solid var(--mut)}
 .vmais{align-self:center;background:none;border:0;box-shadow:none;color:var(--pri);font-weight:600;padding:6px 12px;cursor:pointer}.vmais:hover{text-decoration:underline}
+.chs .ch.wa{width:auto;height:auto;padding:4px 12px;background:#25d366;color:#fff;box-shadow:none}.chs .ch.wa svg{width:14px;height:14px}@media(hover:hover){.chs .ch.wa:hover{background:#1ebe5b}}
+.chs .ch.wa{display:inline-flex;padding:0 12px;align-self:stretch}

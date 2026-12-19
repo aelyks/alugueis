@@ -126,8 +126,10 @@ const renderCad=()=>{
    ch.push(`<span class="ch ${i.st==='atr'?'atr':i.st==='pend'&&i.dv-D<=5?'pend':''}" title="${i.st==='atr'?'Aluguel em atraso':i.st==='pago'?'Aluguel do mês pago':'Aluguel a vencer'}">${ic('din')}dia ${i.dia}</span>`)}
   else if(ult)ch.push(`<span class="ch" title="Contrato encerrado">${ic('doc')}${fmtD(ult.fim)}</span>`);
   const w=wa(q.telefone);
-  return `<div class="it" data-q="${q.id}"><div><b>${esc(q.nome)}</b>${ch.length?`<div class="chs">${ch.join('')}</div>`:'<div class="mut sm">Sem contrato</div>'}</div>
-  <div class="acts">${w?`<a class="wa" href="${w}" target="_blank" rel="noopener" title="WhatsApp" aria-label="Abrir WhatsApp de ${esc(q.nome)}">${WA}</a>`:''}<button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`};
+  if(!ch.length)ch.push('<span class="ch" title="Sem contrato">Sem contrato</span>');
+  if(w)ch.push(`<a class="ch wa" href="${w}" target="_blank" rel="noopener" title="WhatsApp" aria-label="Abrir WhatsApp de ${esc(q.nome)}">${WA}</a>`);
+  return `<div class="it" data-q="${q.id}"><div><b>${esc(q.nome)}</b><div class="chs">${ch.join('')}</div></div>
+  <div class="acts"><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`};
  const at=inquilinos.filter(q=>contratos.some(x=>x.inquilino_id===q.id)),de=inquilinos.filter(q=>!at.includes(q));
  $('nAt').textContent=at.length;$('nDe').textContent=de.length;
  $('lInq').innerHTML=at.length?at.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino com contrato ativo.</p>';
