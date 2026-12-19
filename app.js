@@ -280,7 +280,7 @@ $('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML=''};
 $('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!confirm(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`))return;window.print()};
 
 // ---------- recebimentos ----------
-let ry=Y,rm=M,pagsMes=[],pagsTodos=[];
+let ry=Y,rm=M,pagsMes=[],pagsTodos=[],pagTodos=false;
 const refDe=(y,m)=>iso(new Date(y,m,1));
 // Recebimentos em três grupos: atrasados, a pagar e pagos (mês atual)
 const carregarRec=async()=>{
@@ -300,7 +300,10 @@ const renderRec=()=>{
    const p=pagsTodos.find(x=>x.contrato_id===c.id&&x.referencia===refDe(y,m));
    const venc=new Date(y,m,diaNoMes(c.dia_vencimento,y,m));
    const e={c,y,m,p,venc};
-   if(p){if(y===Y&&m===M)pag.push(e)}else if(venc<hoje)atr.push(e);else pend.push(e)}}
+   if(!p){if(venc<hoje)atr.push(e);else pend.push(e)}}}
+ // pagos: todos os registrados; só os dos últimos 30 dias ficam à mostra
+ for(const p of pagsTodos){const c=contratosTodos.find(x=>x.id===p.contrato_id);if(!c)continue;const r=pd(p.referencia),y=r.getFullYear(),m=r.getMonth();
+  pag.push({c,y,m,p,venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}
  atr.sort((a,b)=>a.venc-b.venc);pend.sort((a,b)=>a.venc-b.venc);pag.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
  const IG={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
   din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>',pes:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',mais:'<path d="M12 5v14M5 12h14"/>'};
@@ -318,10 +321,13 @@ const renderRec=()=>{
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
   <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
- $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;$('nRG').textContent=pag.length;
+ $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;const lim=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-30),rec=pag.filter(e=>pd(e.p.pago_em)>=lim),ant=pag.length-rec.length;
+ $('nRG').textContent=rec.length;
  $('lRecA').innerHTML=atr.length?atr.map(li).join(''):vazio('Nenhum aluguel atrasado.');
  $('lRecP').innerHTML=pend.length?pend.map(li).join(''):vazio('Nada a pagar por enquanto.');
- $('lRecG').innerHTML=pag.length?pag.map(li).join(''):vazio(`Nenhum pagamento registrado em ${mesesL[M]}.`);
+ $('lRecG').innerHTML=((pagTodos?pag:rec).length?(pagTodos?pag:rec).map(li).join(''):vazio('Nenhum pagamento nos últimos 30 dias.'))
+  +(ant?`<button type="button" class="vmais" id="vMais">${pagTodos?'Ver menos':`+ Ver mais (${ant})`}</button>`:'');
+ if($('vMais'))$('vMais').onclick=()=>{pagTodos=!pagTodos;renderRec()};
  fit();
 };
 $('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;

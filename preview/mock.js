@@ -15,6 +15,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true})),
   pagamentos:[],lancamentos:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
  };
+ for(const k of [-2,-1])db.contratos.forEach(c=>db.pagamentos.push({id:id(),contrato_id:c.id,referencia:dm(0,k,1),pago_em:dm(0,k,Math.max(1,c.dia_vencimento-1)),valor:c.valor,valor_pix:c.valor,valor_dinheiro:0,forma:'PIX'}));
  [['c0',4],['c1',10],['c4',6]].forEach(([c,d])=>{const v=db.contratos.find(x=>x.id===c).valor+(c==='c1'?45:0);db.pagamentos.push({id:id(),contrato_id:c,referencia:dm(0,0,1),pago_em:dm(0,0,d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX'})});
  const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[];
   const o={select(){return o},order(k,a){ord.push([k,a?.ascending!==false]);return o},eq(k,v){f.push(r=>String(r[k])===String(v));return o},
