@@ -1,8 +1,9 @@
--- Passo 5: pagamentos avulsos (fora das parcelas automáticas do contrato).
+-- Passo 5: + Pagamento (mensalidades adiantadas ou várias de uma vez, e pagamentos avulsos).
 -- Rodar no SQL Editor do Supabase. Pode rodar mais de uma vez.
 
 alter table pagamentos add column if not exists avulso boolean not null default false;
 alter table pagamentos add column if not exists descricao text;
+alter table pagamentos add column if not exists grupo uuid; -- várias mensalidades pagas de uma vez
 
 -- Antes: um pagamento por contrato e mês. Agora isso vale só para as parcelas; avulsos podem repetir o mês.
 do $$ declare r record; begin
@@ -34,6 +35,6 @@ end $$;
 
 notify pgrst, 'reload schema';
 
--- Conferência: deve mostrar 2
+-- Conferência: deve mostrar 3
 select count(*) from information_schema.columns
- where table_name = 'pagamentos' and column_name in ('avulso','descricao');
+ where table_name = 'pagamentos' and column_name in ('avulso','descricao','grupo');

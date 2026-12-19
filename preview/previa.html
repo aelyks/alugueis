@@ -471,6 +471,15 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 #hist .hl{display:flex;justify-content:space-between;gap:8px}#hist .hl span{font-size:12.5px;color:var(--mut)}
 [hidden]{display:none!important}
 .fora{background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut)}
+.seg[data-v=out] .sk{transform:translateX(100%)}
+#mform .lbl{display:block;font-size:13.5px;font-weight:500;margin:2px 0 6px}
+.pcs{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;margin-bottom:12px}
+.pcs .pc{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf);cursor:pointer;font-weight:400}
+.pcs .pc:has(input:checked){border-color:color-mix(in srgb,var(--pri) 55%,transparent);background:color-mix(in srgb,var(--pri) 7%,var(--surf))}
+.pcs .pc input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
+.pcs .pc>span:nth-of-type(1){flex:1;display:flex;flex-direction:column}
+.pcs .pc small{font-size:12px}
+.pcs .pc>span:last-child{font-weight:600;white-space:nowrap}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -560,7 +569,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    single(){one='one';return o},limit(n){lim=n;return o},maybeSingle(){one='maybe';return o},
    insert(d){op='insert';payload=d;return o},update(d){op='update';payload=d;return o},delete(){op='delete';return o},
    then(res,rej){try{const T=db[t];let out;
-    if(op==='insert'){const r={id:id(),...(t==='historico'?{quando:new Date().toISOString()}:{}),...payload};T.push(r);out=[r]}
+    if(op==='insert'){out=(Array.isArray(payload)?payload:[payload]).map(x=>({id:id(),...(t==='historico'?{quando:new Date().toISOString()}:{}),...x}));T.push(...out)}
     else if(op==='update'){out=T.filter(r=>f.every(g=>g(r)));out.forEach(r=>Object.assign(r,payload))}
     else if(op==='delete'){const del=T.filter(r=>f.every(g=>g(r)));if(t==='imoveis'||t==='inquilinos'){const k=t==='imoveis'?'imovel_id':'inquilino_id';if(del.some(r=>db.contratos.some(c=>c[k]===r.id)))return res({data:null,error:{message:'violates foreign key constraint'}})}
      db[t]=T.filter(r=>!del.includes(r));out=del}
@@ -924,21 +933,24 @@ const renderRec=()=>{
  // pagos: todos os registrados; só os dos últimos 30 dias ficam à mostra
  for(const p of pagsTodos){const c=contratosTodos.find(x=>x.id===p.contrato_id);if(!c)continue;const r=pd(p.referencia),y=r.getFullYear(),m=r.getMonth();
   pag.push({c,y,m,p,venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}
+ {const gs={};pag=pag.filter(e=>{const g=e.p.grupo;if(!g)return true;if(gs[g]){gs[g].ult.push(e);return false}gs[g]=e;e.ult=[];return true});
+  for(const e of pag)if(e.ult&&e.ult.length){const t=[e,...e.ult].sort((a,b)=>a.p.referencia<b.p.referencia?-1:1);Object.assign(e,{y:t[0].y,m:t[0].m,p:{...t[0].p,valor:t.reduce((a,x)=>a+ +x.p.valor,0)},venc:t[0].venc,ate:t.at(-1),soma:t.reduce((a,x)=>a+valorMes(x.c,x.y,x.m),0)})}}
  const emp=pag.filter(e=>!e.p.recibo_assinado);pag=pag.filter(e=>e.p.recibo_assinado);emp.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
  atr.sort((a,b)=>a.venc-b.venc);pend.sort((a,b)=>a.venc-b.venc);pag.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
  const IG={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
   din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>',up:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="m9 14 2 2 4-4"/>',pes:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',mais:'<path d="M12 5v14M5 12h14"/>'};
  const ig=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IG[k]}</svg>`;
- const li=({c,y,m,p,venc})=>{const im=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
+ const li=({c,y,m,p,venc,ate:fimG,soma})=>{const im=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
   const loja=im?.tipo==='loja',cod=(im?.nome||'').replace(/^(apto|apartamento|loja)\s*/i,'');
   const dias=Math.round((hoje-venc)/864e5),ate=Math.round((venc-hoje)/864e5);
-  const av=p?.avulso,vm=av?+p.valor:valorMes(c,y,m),juros=p&&!av?Math.round((+p.valor-vm)*100)/100:0,k=parcelaDe(c,y,m),n=parcelas(c);
+  const av=p?.avulso,vm=av?+p.valor:fimG?soma:valorMes(c,y,m),juros=p&&!av?Math.round((+p.valor-vm)*100)/100:0,k=parcelaDe(c,y,m),n=parcelas(c);
   const ch=[`<span class="ch" title="Inquilino">${ig('pes')}${esc(q?.nome)}</span><i class="br"></i>`,
    `<span class="ch" title="Valor do aluguel">${ig('din')}${brl(vm)}</span>`,
    ...(juros>0?[`<span class="ch jr" title="Juros/multa por atraso">${ig('mais')}<span class="lg">juros </span>${brl(juros)}</span>`]:[]),
    p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
   if(av)ch.push(`<span class="ch rf" title="Pagamento avulso">${esc(p.descricao||'Avulso')}</span>`);
+  else if(fimG){const k2=parcelaDe(c,fimG.y,fimG.m);ch.push(`<span class="ch rf" title="Mensalidades pagas juntas">${k} a ${k2} de ${n}</span>`,`<span class="ch rf" title="Meses de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}–${mesesL[fimG.m].slice(0,3)}/${String(fimG.y).slice(2)}</span>`)}
   else{if(k>=1&&k<=n)ch.push(`<span class="ch rf" title="Parcela do contrato">${k} de ${n}</span>`);
    if(y!==Y||m!==M)ch.push(`<span class="ch rf" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`)}
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
@@ -972,15 +984,52 @@ const pagar=(c,y=Y,m=M)=>{
  if(existente)return go(existente);
  sb.from('pagamentos').select('*').eq('contrato_id',c.id).eq('referencia',ref).then(r=>go((r.data||[]).find(x=>!x.avulso)));
 };
-// pagamento fora do calendário automático (caução, acerto, parcela extra...)
-const pagarAvulso=()=>{const cs=contratosTodos.filter(c=>c.ativo);if(!cs.length)return toast('Não há contratos ativos.');
- janela({titulo:'Adicionar pagamento',tabela:'pagamentos',v:{pago_em:iso(hoje),valor_pix:0,valor_dinheiro:0},
-  campos:[{k:'contrato_id',l:'Contrato',req:1,opts:cs.map(c=>[c.id,rotuloCon(c)])},{k:'descricao',l:'Referente a',req:1,attr:' placeholder="Ex.: caução, acerto de dias, conta de água"'},{k:'pago_em',l:'Data do pagamento',t:'date',req:1},
-   [{k:'valor_pix',l:'Valor em Pix (R$)',t:'number'},{k:'valor_dinheiro',l:'Valor em dinheiro (R$)',t:'number'}],{k:'observacao',l:'Observação',t:'area'},
-   {k:'recibo_vias',l:'Recibo',opts:[['2','2 vias (para imprimir e assinar no papel)'],['1','1 via (para assinatura online)']],def:'2'}],
-  antes:d=>{d.recibo_vias=+d.recibo_vias||2;d.valor_pix=d.valor_pix||0;d.valor_dinheiro=d.valor_dinheiro||0;d.valor=d.valor_pix+d.valor_dinheiro;if(!d.valor)return'Informe o valor recebido.';
-   d.avulso=true;d.referencia=d.pago_em.slice(0,8)+'01';d.forma=[d.valor_pix?'PIX':'',d.valor_dinheiro?'Espécie':''].filter(Boolean).join(' + ')},
-  depois:async x=>{await carregarRec();recibo(contratosTodos.find(c=>c.id===x.contrato_id),x,+x.recibo_vias||2)}})};
+// + Pagamento: mensalidades (do mês ou adiantadas, uma ou várias) ou outro pagamento avulso (caução, acerto...)
+const parcelasAbertas=c=>{const n=parcelas(c),ini=pd(c.inicio),r=[];
+ for(let k=1;k<=n;k++){const d=new Date(ini.getFullYear(),ini.getMonth()+k-1,1),y=d.getFullYear(),m=d.getMonth();if(!pagDoMes(c.id,refDe(y,m)))r.push({k,n,y,m,v:valorMes(c,y,m),venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}return r};
+const pagarAvulso=()=>{const cs=contratos;if(!cs.length)return toast('Não há contratos ativos.');
+ const f=$('mform');f.className='';let tipo='mes',abertas=[];
+ f.innerHTML=`<h2>Adicionar pagamento</h2>
+  <div class="seg" role="radiogroup" aria-label="Tipo de pagamento" data-v="mes"><span class="sk" aria-hidden="true"></span><button type="button" role="radio" data-t="mes" aria-checked="true">Mensalidade<small>do mês ou adiantada</small></button><button type="button" role="radio" data-t="out" aria-checked="false">Outro<small>caução, acerto, conta...</small></button></div>
+  <label><span>Contrato</span><select id="ap_c">${cs.map(c=>`<option value="${c.id}">${esc(rotuloCon(c))}</option>`).join('')}</select></label>
+  <div id="ap_mes"><span class="lbl">Mensalidades pagas</span><div class="pcs" id="ap_lista"></div></div>
+  <label id="ap_outw" hidden><span>Referente a</span><input id="ap_desc" placeholder="Ex.: caução, acerto de dias, conta de água"></label>
+  <label><span>Data do pagamento</span><input id="ap_data" type="date" value="${iso(hoje)}" required></label>
+  <div class="row2"><label><span>Valor em Pix (R$)</span><input id="ap_pix" type="number" step="0.01" min="0" value="0"></label><label><span>Valor em dinheiro (R$)</span><input id="ap_din" type="number" step="0.01" min="0" value="0"></label></div>
+  <label>Observação<textarea id="ap_obs" rows="2"></textarea></label>
+  <label><span>Recibo</span><select id="ap_vias"><option value="2">2 vias (para imprimir e assinar no papel)</option><option value="1">1 via (para assinatura online)</option></select></label>
+  <p class="err" id="ferr" role="alert"></p>
+  <div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
+ $('modal').hidden=false;const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
+ const con=()=>cs.find(c=>c.id===$('ap_c').value);
+ const marcadas=()=>[...f.querySelectorAll('#ap_lista input:checked')].map(i=>abertas[+i.value]);
+ const soma=()=>{if(tipo!=='mes')return;const t=marcadas().reduce((a,x)=>a+x.v,0);$('ap_pix').value=Math.round(t*100)/100;$('ap_din').value=0};
+ const lista=()=>{abertas=parcelasAbertas(con());
+  $('ap_lista').innerHTML=abertas.length?abertas.map((x,i)=>`<label class="pc"><input type="checkbox" value="${i}"${i===0?' checked':''}><span><span><b>${x.k} de ${x.n}</b> · ${mesesL[x.m]}/${x.y}</span><small class="mut">vence ${fmtD(iso(x.venc))}${x.venc>hoje?' · adiantada':''}</small></span><span>${brl(x.v)}</span></label>`).join('')
+   :'<p class="mut sm">Todas as mensalidades deste contrato já foram pagas.</p>';
+  f.querySelectorAll('#ap_lista input').forEach(i=>i.onchange=soma);soma()};
+ const setTipo=t=>{tipo=t;const sg=f.querySelector('.seg');sg.dataset.v=t;sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===t));
+  $('ap_mes').hidden=t!=='mes';$('ap_outw').hidden=t==='mes';if(t==='mes')soma();else $('ap_desc').focus()};
+ f.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setTipo(b.dataset.t));
+ $('ap_c').onchange=lista;lista();
+ f.onsubmit=async e=>{e.preventDefault();const c=con(),pix=+$('ap_pix').value||0,din=+$('ap_din').value||0,tot=Math.round((pix+din)*100)/100,data=$('ap_data').value,obs=$('ap_obs').value.trim()||null,vias=+$('ap_vias').value;
+  const forma=[pix?'PIX':'',din?'Espécie':''].filter(Boolean).join(' + ');
+  if(!data){$('ferr').textContent='Informe a data do pagamento.';return}
+  if(!tot){$('ferr').textContent='Informe o valor recebido.';return}
+  let linhas;
+  if(tipo==='out'){const ds=$('ap_desc').value.trim();if(!ds){$('ferr').textContent='Diga a que se refere o pagamento.';return}
+   linhas=[{contrato_id:c.id,avulso:true,descricao:ds,referencia:data.slice(0,8)+'01',pago_em:data,valor:tot,valor_pix:pix,valor_dinheiro:din,forma,observacao:obs,recibo_vias:vias}]}
+  else{const ms=marcadas();if(!ms.length){$('ferr').textContent='Marque ao menos uma mensalidade.';return}
+   // várias parcelas num pagamento só: divide o valor proporcionalmente e liga as linhas pelo mesmo grupo
+   const base=ms.reduce((a,x)=>a+x.v,0),g=ms.length>1?crypto.randomUUID():null,fp=pix/tot;let resto=tot,restoPix=pix;
+   linhas=ms.map((x,i)=>{const ult=i===ms.length-1,v=ult?Math.round(resto*100)/100:Math.round(x.v*tot/base*100)/100,vp=ult?Math.round(restoPix*100)/100:Math.round(v*fp*100)/100;resto-=v;restoPix-=vp;
+    return {contrato_id:c.id,referencia:refDe(x.y,x.m),pago_em:data,valor:v,valor_pix:vp,valor_dinheiro:Math.round((v-vp)*100)/100,forma,observacao:obs,recibo_vias:vias,...(g?{grupo:g}:{})}})}
+  $('fok').disabled=true;const r=await sb.from('pagamentos').insert(linhas).select();$('fok').disabled=false;
+  if(r.error){$('ferr').textContent='Não foi possível salvar: '+r.error.message;return}
+  fecha();toast('Pagamento registrado');
+  registrar(tipo==='out'?descreve('pagamentos',r.data[0],true):`Registrou pagamento · ${rotuloCon(c)} · ${linhas.length>1?`${linhas.length} mensalidades (${refCurta(linhas[0].referencia)} a ${refCurta(linhas.at(-1).referencia)})`:refCurta(linhas[0].referencia)} · ${brl(tot)}`);
+  await carregar();await carregarRec();const p0=[...r.data].sort((a,b)=>a.referencia<b.referencia?-1:1)[0];recibo(c,p0,vias)};
+};
 $('nPag').onclick=pagarAvulso;
 const reciboDe=async(c,y=Y,m=M)=>{
  const r=await sb.from('pagamentos').select('*').eq('contrato_id',c.id).eq('referencia',refDe(y,m));const x=(r.data||[]).find(p=>!p.avulso);
@@ -988,9 +1037,11 @@ const reciboDe=async(c,y=Y,m=M)=>{
  toast(`Sem pagamento registrado em ${mesesL[m]}. Registre primeiro.`);pagar(c,y,m);
 };
 const recibo=(c,p,vias=2,apos)=>{
+ if(p.grupo){const gs=pagsTodos.filter(x=>x.grupo===p.grupo).sort((a,b)=>a.referencia<b.referencia?-1:1);if(gs.length>1){const s2=k=>Math.round(gs.reduce((t,x)=>t+(+x[k]||0),0)*100)/100;
+  const r1=pd(gs[0].referencia),r2=pd(gs.at(-1).referencia);p={...p,valor:s2('valor'),valor_pix:s2('valor_pix'),valor_dinheiro:s2('valor_dinheiro'),_meses:`${mesesL[r1.getMonth()]} de ${r1.getFullYear()} a ${mesesL[r2.getMonth()]} de ${r2.getFullYear()} (${gs.length} mensalidades)`}}}
  const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
  const ref=pd(p.referencia),pago=pd(p.pago_em);
- const mesRef=p.avulso?(p.descricao||'pagamento avulso'):mesesL[ref.getMonth()]+' de '+ref.getFullYear();
+ const mesRef=p.avulso?(p.descricao||'pagamento avulso'):p._meses||mesesL[ref.getMonth()]+' de '+ref.getFullYear();
  const end=[m.endereco,m.cidade&&m.uf?`${m.cidade}-${m.uf}`:m.cidade,m.cep].filter(Boolean).join(', ');
  const linhas=[[ 'Dinheiro',p.valor_dinheiro],['Pix',p.valor_pix]].filter(x=>+x[1]>0);
  const via=n=>`<div class="rc" contenteditable="true">
@@ -1030,7 +1081,7 @@ const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';
   toast('Enviando comprovante...');
   const u=await sb.storage.from('documentos').upload(cam,a,{contentType:a.type||undefined});
   if(u.error)return toast('Não foi possível enviar: '+u.error.message);
-  const r=await sb.from('pagamentos').update({recibo_assinado:cam}).eq('id',p.id);
+  const r=p.grupo?await sb.from('pagamentos').update({recibo_assinado:cam}).eq('grupo',p.grupo):await sb.from('pagamentos').update({recibo_assinado:cam}).eq('id',p.id);
   if(r.error)return toast('Arquivo enviado, mas não foi possível vincular: '+r.error.message);
   registrar(`Enviou comprovante · ${rotuloCon(contratosTodos.find(x=>x.id===p.contrato_id))} · ${refCurta(p.referencia)}`);p.recibo_assinado=cam;toast('Comprovante salvo. Pagamento concluído.');carregarRec()};
  i.click()};

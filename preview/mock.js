@@ -29,7 +29,7 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    single(){one='one';return o},limit(n){lim=n;return o},maybeSingle(){one='maybe';return o},
    insert(d){op='insert';payload=d;return o},update(d){op='update';payload=d;return o},delete(){op='delete';return o},
    then(res,rej){try{const T=db[t];let out;
-    if(op==='insert'){const r={id:id(),...(t==='historico'?{quando:new Date().toISOString()}:{}),...payload};T.push(r);out=[r]}
+    if(op==='insert'){out=(Array.isArray(payload)?payload:[payload]).map(x=>({id:id(),...(t==='historico'?{quando:new Date().toISOString()}:{}),...x}));T.push(...out)}
     else if(op==='update'){out=T.filter(r=>f.every(g=>g(r)));out.forEach(r=>Object.assign(r,payload))}
     else if(op==='delete'){const del=T.filter(r=>f.every(g=>g(r)));if(t==='imoveis'||t==='inquilinos'){const k=t==='imoveis'?'imovel_id':'inquilino_id';if(del.some(r=>db.contratos.some(c=>c[k]===r.id)))return res({data:null,error:{message:'violates foreign key constraint'}})}
      db[t]=T.filter(r=>!del.includes(r));out=del}
