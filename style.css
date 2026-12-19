@@ -394,9 +394,9 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 #cal{margin-top:8px}
 .gt.ga{color:var(--red)}
 /* recebimentos: um cartão por pagamento, como inquilinos */
-#lRecA,#lRecP,#lRecG{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}
-#lRecA .it,#lRecP .it,#lRecG .it{background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:10px 14px}
-#lRecA .it:last-child,#lRecP .it:last-child,#lRecG .it:last-child{border-bottom:1px solid var(--line)}
+#lRecA,#lRecP,#lRecE,#lRecG{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}
+#lRecA .it,#lRecP .it,#lRecE .it,#lRecG .it{background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:10px 14px}
+#lRecA .it:last-child,#lRecP .it:last-child,#lRecE .it:last-child,#lRecG .it:last-child{border-bottom:1px solid var(--line)}
 #lRecA .it{border-left:3px solid var(--red)}
 #recebimentos .chs{margin-top:5px}
 .chs .ch.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
@@ -412,3 +412,4 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .chs button.ch{padding:4px 10px;line-height:inherit;min-height:0;height:auto;box-shadow:none;border:0}
 .chs .ch.up{background:none;border:1px dashed var(--line);color:var(--mut)}@media(hover:hover){.chs .ch.up:hover{border-color:var(--pri);color:var(--pri)}}
+#lRecE .it{border-left:3px solid var(--blue)}
