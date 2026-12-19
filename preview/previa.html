@@ -431,6 +431,8 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .docs{display:flex;flex-direction:column;gap:8px;margin:8px 0}.docs .dl{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.docs .dl>div{flex:1;display:flex;flex-direction:column}.docs .dl span{font-size:13px;color:var(--mut)}
 .bwa,.chs .ch.wa{background:none!important;box-shadow:none;color:#25d366;padding:0 4px;width:auto;height:auto;border-radius:6px}.bwa{align-self:center}.bwa svg{width:26px;height:26px}.chs .ch.wa svg{width:20px;height:20px}@media(hover:hover){.bwa:hover,.chs .ch.wa:hover{background:none!important;color:#1ebe5b;transform:scale(1.08)}}
 @media(min-width:601px){.tabs{justify-content:center}.um{position:absolute;right:max(5vw,16px);top:50%;transform:translateY(-50%);margin:0}}
+.bdg{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:2px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:1;box-shadow:0 0 0 2px var(--nav)}
+@media(max-width:600px){.bdg{position:absolute;top:4px;left:calc(50% + 6px);margin:0;min-width:17px;height:17px;font-size:10px}}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -448,7 +450,7 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 </section>
 
 <div id="app" hidden>
-<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div><div class="um"><button type="button" id="ubtn" class="av" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu" aria-label="Menu do usuário"><span id="uini"></span></button><div id="umenu" role="menu" hidden><div class="uh"><b id="unome"></b><span id="quem"></span></div><hr><button type="button" role="menuitem" id="utema"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path id="utemai" d=""/></svg><span id="utemat">Modo escuro</span></button><button type="button" role="menuitem" id="usenha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Trocar senha</button><hr><button type="button" role="menuitem" id="sair" class="sai"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sair</button></div></div></nav>
+<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div><div class="um"><button type="button" id="ubtn" class="av" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu" aria-label="Menu do usuário"><span id="uini"></span></button><div id="umenu" role="menu" hidden><div class="uh"><b id="unome"></b><span id="quem"></span></div><hr><button type="button" role="menuitem" id="utema"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path id="utemai" d=""/></svg><span id="utemat">Modo escuro</span></button><button type="button" role="menuitem" id="usenha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Trocar senha</button><hr><button type="button" role="menuitem" id="sair" class="sai"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sair</button></div></div></nav>
 <div class="layout">
 <main>
 <div id="track">
@@ -458,11 +460,6 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 <h2 class="st">Calendário</h2>
 <section class="pg" id="cal"><div class="ch"><h2 class="gt" id="calt">Calendário</h2><div class="cn"><button type="button" id="cprev" aria-label="Mês anterior">‹</button><button type="button" id="choje">Hoje</button><button type="button" id="cnext" aria-label="Próximo mês">›</button></div></div><div class="cw" id="cgrid"></div><div id="cday"></div></section>
 </div>
-<div class="view" id="inquilinos" role="tabpanel"><section class="pg">
-  <div class="bar sb"><h1>Inquilinos</h1><span class="acts2"><button type="button" id="nFicha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3 3 3-3"/></svg>Ficha de cadastro</button><button type="button" id="nInq" class="pri">+ Inquilino</button></span></div>
-  <h2 class="gt">Ativos <span class="cnt" id="nAt"></span></h2><div class="lst" id="lInq"></div>
-  <h2 class="gt">Desativados <span class="cnt" id="nDe"></span></h2><div class="lst" id="lInqD"></div>
-</section></div>
 <div class="view" id="recebimentos" role="tabpanel"><section class="pg">
   <div class="bar"><h1>Recebimentos</h1></div>
   <h2 class="gt ga">Atrasados <span class="cnt" id="nRA"></span></h2><div class="lst" id="lRecA"></div>
@@ -476,6 +473,11 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   <h2 class="gt gw">Aguardando assinaturas <span class="cnt" id="nConW"></span></h2><div class="lst" id="lConW"></div>
   <h2 class="gt">Ativos</h2><div class="lst" id="lConA"></div>
   <h2 class="gt">Encerrados</h2><div class="lst" id="lConE"></div>
+</section></div>
+<div class="view" id="inquilinos" role="tabpanel"><section class="pg">
+  <div class="bar sb"><h1>Inquilinos</h1><span class="acts2"><button type="button" id="nFicha"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3 3 3-3"/></svg>Ficha de cadastro</button><button type="button" id="nInq" class="pri">+ Inquilino</button></span></div>
+  <h2 class="gt">Ativos <span class="cnt" id="nAt"></span></h2><div class="lst" id="lInq"></div>
+  <h2 class="gt">Desativados <span class="cnt" id="nDe"></span></h2><div class="lst" id="lInqD"></div>
 </section></div>
 <div class="view" id="financeiro" role="tabpanel"><section class="pg"><h1>Financeiro</h1><p class="empty">Entradas, saídas e saldos.<br>Esta aba será construída no passo 4.</p></section></div>
 </div>
@@ -633,6 +635,7 @@ const renderHist=()=>{const l=histTodos?hist:hist.slice(0,6);
  $('hist').innerHTML=(l.length?l.map(h=>`<li><b>${esc(h.acao)}</b><span>${esc(h.usuario||'')} · ${esc(quandoTxt(h.quando))}</span></li>`).join(''):'<li class="mut">Nenhuma ação registrada ainda.</li>')
   +(hist.length>6?`<li class="hm"><button type="button" class="vmais" id="hMais">${histTodos?'Ver menos':`+ Ver mais (${hist.length-6})`}</button></li>`:'');
  if($('hMais'))$('hMais').onclick=()=>{histTodos=!histTodos;renderHist();fit()}};
+const badge=(id,n)=>{const t=$('t-'+id);if(!t)return;let b=t.querySelector('.bdg');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';t.appendChild(b)}b.textContent=n>99?'99+':n;t.setAttribute('aria-label',t.textContent.replace(/\d+\+?$/,'').trim()+` (${n} pendente${n>1?'s':''})`)};
 const renderAvisos=()=>{
  $('alerts').innerHTML=avisos.length?avisos.map((a,ax)=>`<li style="--c:${a.c}" data-a="${ax}" tabindex="0" role="button" aria-haspopup="menu"><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join(''):'<li style="--c:var(--ok)">Nenhum aviso hoje.</li>';
 };
@@ -899,6 +902,7 @@ const renderRec=()=>{
  $('lRecG').innerHTML=((pagTodos?pag:rec).length?(pagTodos?pag:rec).map(li).join(''):vazio('Nenhum pagamento nos últimos 30 dias.'))
   +(ant?`<button type="button" class="vmais" id="vMais">${pagTodos?'Ver menos':`+ Ver mais (${ant})`}</button>`:'');
  if($('vMais'))$('vMais').onclick=()=>{pagTodos=!pagTodos;renderRec()};
+ badge('recebimentos',atr.length+emp.length);
  fit();
 };
 $('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;
@@ -988,6 +992,7 @@ const renderContratos=()=>{
   return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(valorMes(c))} · dia ${c.dia_vencimento}${adit}${extra}</div></div><div class="acts">${acts}</div></div>`};
  const at=contratosTodos.filter(c=>c.ativo&&!c.assinatura_pendente);
  const v=at.filter(c=>diasFim(c)<=35).sort((a,b)=>a.fim<b.fim?-1:1),w=contratosTodos.filter(c=>c.ativo&&c.assinatura_pendente),a=at.filter(c=>!v.includes(c)),e=contratosTodos.filter(c=>!c.ativo);
+ badge('contratos',v.length+w.length);
  $('secV').hidden=!v.length;$('nConV').textContent=v.length;$('lConV').innerHTML=v.map(li).join('');
  $('nConW').textContent=w.length;$('lConW').innerHTML=w.length?w.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato aguardando assinaturas.</p>';
  $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
@@ -1168,7 +1173,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize',()=>fechar());
 
 // ---------- abas ----------
-const ids=['painel','inquilinos','recebimentos','contratos','financeiro'];
+const ids=['painel','recebimentos','contratos','inquilinos','financeiro'];
 const ind=$('ind'),track=$('track');
 const atual=()=>{const h=location.hash.slice(1);return ids.includes(h)?h:'painel'};
 function fit(){if(track)track.style.height=$(atual()).offsetHeight+'px'}
