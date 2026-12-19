@@ -6,7 +6,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Aluguéis', {
     body: d.body || '', tag: d.tag || 'avisos', renotify: true,
-    icon: 'icone-192.png', badge: 'icone-192.png', data: { url: './' }
+    icon: 'icone-192.png', badge: 'icone-badge.png', data: { url: './' }
   }));
 });
 self.addEventListener('notificationclick', e => {

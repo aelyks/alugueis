@@ -36,7 +36,7 @@ export const montarAvisos = (dados, { y, m, d }) => {
     if (!im) continue;
     const dv = Math.min(c.dia_vencimento, diasMes);
     if (!pagos.has(c.id)) {
-      if (dv < d) avisos.push(`Aluguel atrasado · ${im.nome} (venceu dia ${dv})`);
+      if (dv < d) avisos.push(`Aluguel atrasado · ${im.nome}`);
       else if (dv - d <= 5) avisos.push(dv === d ? `Vence hoje · ${im.nome}` : `Vence em ${dv - d} dia${dv - d > 1 ? 's' : ''} · ${im.nome}`);
     }
     const [fy, fm, fd] = c.fim.split('-').map(Number);
