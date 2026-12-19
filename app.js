@@ -92,6 +92,7 @@ const renderHist=()=>{const l=histTodos?hist:hist.slice(0,6);
  $('hist').innerHTML=(l.length?l.map(h=>`<li><b>${esc(h.acao)}</b><span>${esc(h.usuario||'')} · ${esc(quandoTxt(h.quando))}</span></li>`).join(''):'<li class="mut">Nenhuma ação registrada ainda.</li>')
   +(hist.length>6?`<li class="hm"><button type="button" class="vmais" id="hMais">${histTodos?'Ver menos':`+ Ver mais (${hist.length-6})`}</button></li>`:'');
  if($('hMais'))$('hMais').onclick=()=>{histTodos=!histTodos;renderHist();fit()}};
+const badge=(id,n)=>{const t=$('t-'+id);if(!t)return;let b=t.querySelector('.bdg');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';t.appendChild(b)}b.textContent=n>99?'99+':n;t.setAttribute('aria-label',t.textContent.replace(/\d+\+?$/,'').trim()+` (${n} pendente${n>1?'s':''})`)};
 const renderAvisos=()=>{
  $('alerts').innerHTML=avisos.length?avisos.map((a,ax)=>`<li style="--c:${a.c}" data-a="${ax}" tabindex="0" role="button" aria-haspopup="menu"><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join(''):'<li style="--c:var(--ok)">Nenhum aviso hoje.</li>';
 };
@@ -358,6 +359,7 @@ const renderRec=()=>{
  $('lRecG').innerHTML=((pagTodos?pag:rec).length?(pagTodos?pag:rec).map(li).join(''):vazio('Nenhum pagamento nos últimos 30 dias.'))
   +(ant?`<button type="button" class="vmais" id="vMais">${pagTodos?'Ver menos':`+ Ver mais (${ant})`}</button>`:'');
  if($('vMais'))$('vMais').onclick=()=>{pagTodos=!pagTodos;renderRec()};
+ badge('recebimentos',atr.length+emp.length);
  fit();
 };
 $('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;
@@ -447,6 +449,7 @@ const renderContratos=()=>{
   return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(valorMes(c))} · dia ${c.dia_vencimento}${adit}${extra}</div></div><div class="acts">${acts}</div></div>`};
  const at=contratosTodos.filter(c=>c.ativo&&!c.assinatura_pendente);
  const v=at.filter(c=>diasFim(c)<=35).sort((a,b)=>a.fim<b.fim?-1:1),w=contratosTodos.filter(c=>c.ativo&&c.assinatura_pendente),a=at.filter(c=>!v.includes(c)),e=contratosTodos.filter(c=>!c.ativo);
+ badge('contratos',v.length+w.length);
  $('secV').hidden=!v.length;$('nConV').textContent=v.length;$('lConV').innerHTML=v.map(li).join('');
  $('nConW').textContent=w.length;$('lConW').innerHTML=w.length?w.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato aguardando assinaturas.</p>';
  $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
@@ -627,7 +630,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize',()=>fechar());
 
 // ---------- abas ----------
-const ids=['painel','inquilinos','recebimentos','contratos','financeiro'];
+const ids=['painel','recebimentos','contratos','inquilinos','financeiro'];
 const ind=$('ind'),track=$('track');
 const atual=()=>{const h=location.hash.slice(1);return ids.includes(h)?h:'painel'};
 function fit(){if(track)track.style.height=$(atual()).offsetHeight+'px'}

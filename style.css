@@ -420,3 +420,6 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .docs{display:flex;flex-direction:column;gap:8px;margin:8px 0}.docs .dl{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.docs .dl>div{flex:1;display:flex;flex-direction:column}.docs .dl span{font-size:13px;color:var(--mut)}
 .bwa,.chs .ch.wa{background:none!important;box-shadow:none;color:#25d366;padding:0 4px;width:auto;height:auto;border-radius:6px}.bwa{align-self:center}.bwa svg{width:26px;height:26px}.chs .ch.wa svg{width:20px;height:20px}@media(hover:hover){.bwa:hover,.chs .ch.wa:hover{background:none!important;color:#1ebe5b;transform:scale(1.08)}}
 @media(min-width:601px){.tabs{justify-content:center}.um{position:absolute;right:max(5vw,16px);top:50%;transform:translateY(-50%);margin:0}}
+.bdg{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:2px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:1;box-shadow:0 0 0 2px var(--nav)}
+@media(max-width:600px){.bdg{position:absolute;top:4px;left:calc(50% + 6px);margin:0;min-width:17px;height:17px;font-size:10px}}
+.bdg{background:#b42323;color:#fde8e8}
