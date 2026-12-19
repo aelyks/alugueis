@@ -50,19 +50,14 @@ const montar=()=>{
   o.dv=dv;o.diasFim=Math.round((o.fim-hoje)/864e5);
   return o});
  const ocup=imv.filter(i=>i.c);
- const vistos=lerVistos();
  avisos=[
   ...ocup.filter(i=>i.st==='atr').map(i=>({k:'atr',i,c:'var(--red)',t:`Aluguel atrasado · ${i.n}`,d:`${i.inq}, venceu dia ${i.dv}`})),
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
   ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
- ].map(a=>({...a,id:a.k+':'+a.i.m.id})).filter(a=>!vistos.includes(a.id));
+ ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
  renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();fit();
 };
 
-// "marcar como visto" vale só para hoje, neste aparelho
-const VK='vistos-'+iso(hoje);
-const lerVistos=()=>{try{return JSON.parse(localStorage.getItem(VK)||'[]')}catch(e){return[]}};
-const marcarVisto=id=>{try{const v=lerVistos();v.push(id);localStorage.setItem(VK,JSON.stringify(v))}catch(e){}};
 
 // ---------- painel ----------
 const card=(i,ix)=>{
@@ -456,9 +451,7 @@ const acoesImovel=i=>i.c?[
 ];
 const acoesAviso=(a,li)=>[
  ...(a.k==='fim'?[['Ver contrato',()=>formContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
- ['Ver imóvel',()=>verImovel(a.i)],
- null,
- ['Marcar como visto',()=>{marcarVisto(a.id);li.remove();if(!$('alerts').children.length)$('alerts').innerHTML='<li style="--c:var(--ok)">Nenhum aviso pendente.</li>'}]
+ ['Ver imóvel',()=>verImovel(a.i)]
 ];
 const tog=u=>{if(!mob.matches)return;const was=u.classList.contains('open');document.querySelectorAll('.unit.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});if(!was){u.classList.add('open');u.setAttribute('aria-expanded','true')}fit()};
 const fechar=foco=>{if(menu.hidden)return;menu.hidden=true;opener&&opener.classList.remove('sel');foco&&opener&&opener.focus();opener=null};
