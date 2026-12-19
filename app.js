@@ -280,39 +280,59 @@ $('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML=''};
 $('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!confirm(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`))return;window.print()};
 
 // ---------- recebimentos ----------
-let ry=Y,rm=M,pagsMes=[];
+let ry=Y,rm=M,pagsMes=[],pagsTodos=[];
 const refDe=(y,m)=>iso(new Date(y,m,1));
+// Recebimentos em três grupos: atrasados, a pagar e pagos (mês atual)
 const carregarRec=async()=>{
- $('rmes').textContent=mesesL[rm][0].toUpperCase()+mesesL[rm].slice(1)+' '+ry;
- const r=await sb.from('pagamentos').select('*').eq('referencia',refDe(ry,rm));
- if(r.error){$('lRec').innerHTML=`<p class="err">${esc(r.error.message)}</p>`;return}
- pagsMes=r.data;renderRec();
+ const r=await sb.from('pagamentos').select('*');
+ if(r.error){$('lRecA').innerHTML=`<p class="err">${esc(r.error.message)}</p>`;return}
+ pagsTodos=r.data;pagsMes=pagsTodos.filter(p=>p.referencia===refDe(Y,M));renderRec();
 };
-const vigentes=(y,m)=>{const ini=new Date(y,m,1),fim=new Date(y,m+1,0);return contratosTodos.filter(c=>pd(c.inicio)<=fim&&pd(c.fim)>=ini&&(c.ativo||pagsMes.some(p=>p.contrato_id===c.id)))};
 const renderRec=()=>{
- const cs=vigentes(ry,rm);
- $('lRec').innerHTML=cs.length?cs.map(c=>{
-  const m=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id),p=pagsMes.find(x=>x.contrato_id===c.id);
-  const dv=diaNoMes(c.dia_vencimento,ry,rm),venc=new Date(ry,rm,dv);
-  const st=p?'pago':(venc<hoje?'atr':'pend');
-  return `<div class="it"><div><b>${esc(m?.nome)}</b> <span class="tag ${st}">${rot[st]}</span><div class="mut sm">${esc(q?.nome)} · vence dia ${dv} · <span class="val">${brl(c.valor)}</span>${p?` · pago em ${fmtD(p.pago_em)} (${brl(p.valor)})`:''}</div></div>
-  <div class="acts">${p?`<button type="button" data-rc="${c.id}" class="pri">Recibo</button><button type="button" data-pg="${c.id}">Editar</button>`:`<button type="button" data-pg="${c.id}" class="pri">Registrar pagamento</button>`}</div></div>`}).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato vigente neste mês.</p>';
+ // meses em aberto contam a partir do 1º mês com algum pagamento registrado na plataforma (evita cobrar histórico antigo)
+ const refs=pagsTodos.map(p=>p.referencia).sort(),base=refs.length?pd(refs[0]):new Date(Y,M,1);
+ const atr=[],pend=[],pag=[];
+ for(const c of contratos){
+  const ini=pd(c.inicio),fimC=pd(c.fim);
+  let d=new Date(Math.max(new Date(ini.getFullYear(),ini.getMonth(),1),new Date(base.getFullYear(),base.getMonth(),1)));
+  for(;d<=new Date(Y,M,1);d=new Date(d.getFullYear(),d.getMonth()+1,1)){
+   const y=d.getFullYear(),m=d.getMonth();if(new Date(y,m,1)>fimC)break;
+   const p=pagsTodos.find(x=>x.contrato_id===c.id&&x.referencia===refDe(y,m));
+   const venc=new Date(y,m,diaNoMes(c.dia_vencimento,y,m));
+   const e={c,y,m,p,venc};
+   if(p){if(y===Y&&m===M)pag.push(e)}else if(venc<hoje)atr.push(e);else pend.push(e)}}
+ atr.sort((a,b)=>a.venc-b.venc);pend.sort((a,b)=>a.venc-b.venc);pag.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
+ const IG={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
+  din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>'};
+ const ig=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IG[k]}</svg>`;
+ const li=({c,y,m,p,venc})=>{const im=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
+  const loja=im?.tipo==='loja',cod=(im?.nome||'').replace(/^(apto|apartamento|loja)\s*/i,'');
+  const dias=Math.round((hoje-venc)/864e5),ate=Math.round((venc-hoje)/864e5);
+  const ch=[`<span class="ch" title="${esc(im?.nome)}">${ig(loja?'loja':'casa')}${esc(cod)}</span>`,
+   `<span class="ch" title="Valor do aluguel">${ig('din')}${brl(p?p.valor:c.valor)}</span>`,
+   p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}pago ${fmtD(p.pago_em)}</span>`
+    :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}${venc<hoje?` · ${dias}d`:''}</span>`];
+  if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">ref. ${mesesL[m]}/${String(y).slice(2)}</span>`);
+  return `<div class="it"><div><b>${esc(q?.nome)}</b><div class="chs">${ch.join('')}</div></div>
+  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
+ const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
+ $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;$('nRG').textContent=pag.length;
+ $('lRecA').innerHTML=atr.length?atr.map(li).join(''):vazio('Nenhum aluguel atrasado.');
+ $('lRecP').innerHTML=pend.length?pend.map(li).join(''):vazio('Nada a pagar por enquanto.');
+ $('lRecG').innerHTML=pag.length?pag.map(li).join(''):vazio(`Nenhum pagamento registrado em ${mesesL[M]}.`);
  fit();
 };
-$('rprev').onclick=()=>{const d=new Date(ry,rm-1,1);ry=d.getFullYear();rm=d.getMonth();carregarRec()};
-$('rnext').onclick=()=>{const d=new Date(ry,rm+1,1);ry=d.getFullYear();rm=d.getMonth();carregarRec()};
-$('rmes').onclick=()=>{ry=Y;rm=M;carregarRec()};
-$('lRec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.pg||b.dataset.rc));
- if(b.dataset.pg)pagar(c,ry,rm);else reciboDe(c,ry,rm)});
+$('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;
+ if(b.hasAttribute('data-pg'))pagar(c,y,m);else reciboDe(c,y,m)});
 
 const pagar=(c,y=Y,m=M)=>{
  const ref=refDe(y,m);
- const existente=(y===ry&&m===rm?pagsMes:[]).find(p=>p.contrato_id===c.id)||(y===Y&&m===M?null:null);
+ const existente=pagsTodos.find(p=>p.contrato_id===c.id&&p.referencia===ref);
  const go=p=>janela({titulo:`Pagamento · ${mesesL[m]} de ${y}`,tabela:'pagamentos',id:p?.id,
   v:p||{pago_em:iso(hoje),valor_pix:c.valor,valor_dinheiro:0},
   campos:[{k:'pago_em',l:'Data do pagamento',t:'date',req:1},[{k:'valor_pix',l:'Valor em Pix (R$)',t:'number'},{k:'valor_dinheiro',l:'Valor em dinheiro (R$)',t:'number'}],{k:'observacao',l:'Observação',t:'area'}],
   antes:d=>{d.valor_pix=d.valor_pix||0;d.valor_dinheiro=d.valor_dinheiro||0;d.valor=d.valor_pix+d.valor_dinheiro;if(!d.valor)return'Informe o valor recebido.';d.contrato_id=c.id;d.referencia=ref;d.forma=[d.valor_pix?'PIX':'',d.valor_dinheiro?'Espécie':''].filter(Boolean).join(' + ')},
-  depois:async x=>{ry=y;rm=m;await carregarRec();if(confirm('Pagamento salvo. Gerar o recibo agora?'))recibo(c,x)}});
+  depois:async x=>{await carregarRec();if(confirm('Pagamento salvo. Gerar o recibo agora?'))recibo(c,x)}});
  if(existente)return go(existente);
  sb.from('pagamentos').select('*').eq('contrato_id',c.id).eq('referencia',ref).maybeSingle().then(r=>go(r.data));
 };
