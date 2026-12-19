@@ -276,7 +276,8 @@ const F=(v,rot)=>v?esc(v):`<span class="falta">[${esc(rot)}]</span>`;
 
 // ---------- documento (recibo/contrato) ----------
 const abrirDoc=html=>{$('dpage').innerHTML=html;$('doc').hidden=false;$('doc').scrollTop=0};
-$('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML=''};
+let docDepois=null;
+$('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML='';const f=docDepois;docDepois=null;f&&f()};
 $('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!confirm(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`))return;window.print()};
 
 // ---------- recebimentos ----------
@@ -325,11 +326,9 @@ const renderRec=()=>{
    ...(juros>0?[`<span class="ch" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
    p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
-  if(p)ch.push(p.recibo_assinado?`<button type="button" class="ch ok" data-ass title="Ver recibo assinado">${ig('doc')}assinado</button>`
-   :`<button type="button" class="ch up" data-ass title="Enviar o recibo assinado (PDF ou foto)">${ig('up')}enviar assinado</button>`);
   if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
-  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?`<button type="button" data-rc class="pri">Recibo</button><button type="button" data-pg>Editar</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
+  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?`<button type="button" data-rc class="pri">Ver recibo</button>`:`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
  $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;const lim=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-30),rec=pag.filter(e=>pd(e.p.pago_em)>=lim),ant=pag.length-rec.length;
  $('nRG').textContent=rec.length;
@@ -340,9 +339,9 @@ const renderRec=()=>{
  if($('vMais'))$('vMais').onclick=()=>{pagTodos=!pagTodos;renderRec()};
  fit();
 };
-$('recebimentos').addEventListener('click',e=>{const sa=e.target.closest('[data-ass]');if(sa){const a=sa.closest('.it').querySelector('.acts'),c=contratosTodos.find(x=>x.id===a.dataset.c),p=pagsTodos.find(x=>x.contrato_id===c.id&&x.referencia===refDe(+a.dataset.y,+a.dataset.m));return p&&(p.recibo_assinado?verAssinado(p):enviarAssinado(p))}
- const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;
- if(b.hasAttribute('data-pg'))pagar(c,y,m);else reciboDe(c,y,m)});
+$('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;
+ if(b.hasAttribute('data-pg'))return pagar(c,y,m);
+ const p=pagsTodos.find(x=>x.contrato_id===c.id&&x.referencia===refDe(y,m));if(p?.recibo_assinado)return verAssinado(p);reciboDe(c,y,m)});
 
 const pagar=(c,y=Y,m=M)=>{
  const ref=refDe(y,m);
@@ -360,7 +359,7 @@ const reciboDe=async(c,y=Y,m=M)=>{
  if(r.data)return opcoesRecibo(c,r.data);
  toast(`Sem pagamento registrado em ${mesesL[m]}. Registre primeiro.`);pagar(c,y,m);
 };
-const recibo=(c,p,vias=2)=>{
+const recibo=(c,p,vias=2,apos)=>{
  const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
  const ref=pd(p.referencia),pago=pd(p.pago_em);
  const mesRef=mesesL[ref.getMonth()]+' de '+ref.getFullYear();
@@ -376,7 +375,7 @@ const recibo=(c,p,vias=2)=>{
   <div class="ass"><div>Pago por:</div><div>Recebido por:</div></div>
   <div class="rod"><span class="via">${vias===1?'Via única':`${n}ª via - ${n===1?'Locatário(a)':'Locador(a)'}`}</span><span>${esc(m.cidade||'')}${m.uf?'/'+esc(m.uf):''}, ${esc(dataExt(pago))}</span></div>
  </div>`;
- abrirDoc(vias===1?via(1):via(1)+via(2));
+ abrirDoc(vias===1?via(1):via(1)+via(2));docDepois=apos||null;
 };
 // escolha do recibo: 2 vias para imprimir, 1 via para assinatura online, ou enviar/ver o assinado
 const opcoesRecibo=(c,p,aviso)=>{const f=$('mform'),ref=pd(p.referencia);
@@ -386,12 +385,15 @@ const opcoesRecibo=(c,p,aviso)=>{const f=$('mform'),ref=pd(p.referencia);
    <button type="button" data-v="2"><b>2 vias</b><span>Para imprimir e assinar no papel</span></button>
    <button type="button" data-v="1"><b>1 via</b><span>Para assinatura online</span></button>
    <button type="button" data-v="up"><b>Enviar recibo assinado</b><span>Arquivo PDF ou foto do seu computador</span></button>
-   ${p.recibo_assinado?'<button type="button" data-v="ver"><b>Ver recibo assinado</b><span>Abre o arquivo enviado</span></button>':''}
   </div><div class="ft"><button type="button" id="fcan">Fechar</button></div>`;
  $('modal').hidden=false;const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
  f.querySelector('.opc button').focus();
  f.querySelector('.opc').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const v=b.dataset.v;fecha();
-  if(v==='up')enviarAssinado(p);else if(v==='ver')verAssinado(p);else recibo(c,p,+v)}};
+  if(v==='up')enviarAssinado(p);else if(v==='ver')verAssinado(p);else recibo(c,p,+v,()=>pedeAssinado(p))}};
+const pedeAssinado=p=>{const f=$('mform');f.className='';f.onsubmit=e=>{e.preventDefault();fecha();enviarAssinado(p)};
+ f.innerHTML=`<h2>Recibo assinado</h2><p class="mut">Depois de assinado, envie o recibo (PDF ou foto). Ele fica salvo no pagamento e abre em <b>Ver recibo</b>.</p>
+  <div class="ft"><button type="button" id="fcan">Depois</button><button type="submit" class="pri" id="fok">Escolher arquivo</button></div>`;
+ $('modal').hidden=false;const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;$('fok').focus()};
 const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';
  i.onchange=async()=>{const a=i.files[0];if(!a)return;if(a.size>10*1024*1024)return toast('Arquivo muito grande (máximo 10 MB).');
   const ext=(a.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf',cam=`${p.id}/${Date.now()}.${ext}`;
