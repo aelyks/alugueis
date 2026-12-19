@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aluguéis</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="login" hidden>
+  <form id="flogin" autocomplete="on">
+    <h1>Aluguéis</h1>
+    <p class="mut sm">Entre com seu e-mail e senha.</p>
+    <label>E-mail<input id="lemail" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="lsenha" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="pri" type="submit" id="lbtn">Entrar</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+<nav aria-label="Seções"><div class="tabs" role="tablist"><a href="#painel" role="tab" id="t-painel" aria-controls="painel"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lf">Painel</span><span class="ls">Painel</span></a><a href="#inquilinos" role="tab" id="t-inquilinos" aria-controls="inquilinos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="lf">Inquilinos</span><span class="ls">Inquilinos</span></a><a href="#recebimentos" role="tab" id="t-recebimentos" aria-controls="recebimentos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lf">Recebimentos</span><span class="ls">Recibos</span></a><a href="#contratos" role="tab" id="t-contratos" aria-controls="contratos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="lf">Contratos</span><span class="ls">Contratos</span></a><a href="#financeiro" role="tab" id="t-financeiro" aria-controls="financeiro"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg><span class="lf">Financeiro</span><span class="ls">Finanças</span></a><span id="ind" aria-hidden="true"></span></div></nav>
+<div class="layout">
+<main>
+<div id="track">
+<div class="view" id="painel" role="tabpanel">
+<section class="pg" id="units"><p class="load">Carregando…</p></section>
+<section class="pg" id="cal"><div class="ch"><h2 class="gt" id="calt">Calendário</h2><div class="cn"><button type="button" id="cprev" aria-label="Mês anterior">‹</button><button type="button" id="choje">Hoje</button><button type="button" id="cnext" aria-label="Próximo mês">›</button></div></div><div class="cw" id="cgrid"></div><div id="cday"></div></section>
+</div>
+<div class="view" id="inquilinos" role="tabpanel"><section class="pg">
+  <div class="bar"><h1>Cadastros</h1><button type="button" id="nInq">+ Inquilino</button><button type="button" id="nCon">+ Contrato</button><button type="button" id="nImo">+ Imóvel</button></div>
+  <h2 class="gt">Imóveis e contratos</h2><div class="lst" id="lImo"></div>
+  <h2 class="gt">Inquilinos</h2><div class="lst" id="lInq"></div>
+</section></div>
+<div class="view" id="recebimentos" role="tabpanel"><section class="pg"><h1>Recebimentos</h1><p class="empty">Registro de pagamentos e geração de recibos.<br>Esta aba será construída no passo 3.</p></section></div>
+<div class="view" id="contratos" role="tabpanel"><section class="pg"><h1>Contratos</h1><p class="empty">Montador de contratos a partir dos seus modelos.<br>Esta aba será construída no passo 3.</p></section></div>
+<div class="view" id="financeiro" role="tabpanel"><section class="pg"><h1>Financeiro</h1><p class="empty">Entradas, saídas e saldos.<br>Esta aba será construída no passo 4.</p></section></div>
+</div>
+</main>
+<aside id="avisos" aria-label="Avisos"><h2>Avisos</h2><ul id="alerts"></ul>
+<div class="who"><span class="mut sm" id="quem"></span><button type="button" id="sair">Sair</button></div></aside>
+</div>
+<div id="menu" role="menu" hidden></div>
+</div>
+<div id="modal" hidden><form id="mform" novalidate></form></div>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
