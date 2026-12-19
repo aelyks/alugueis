@@ -401,3 +401,4 @@ html:root[data-modo=dark]{color-scheme:dark!important;--bg:#020817;--surf:#0b122
 #recebimentos .chs{margin-top:5px}
 .chs .ch.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
 @media(max-width:600px){#recebimentos .it{grid-template-columns:minmax(0,1fr)}}
+#lRecP .it{border-left:3px solid var(--warn)}#lRecG .it{border-left:3px solid var(--ok)}
