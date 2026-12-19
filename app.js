@@ -55,7 +55,7 @@ const montar=()=>{
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
   ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
- renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();fit();
+ renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();
 };
 
 
@@ -75,6 +75,23 @@ const renderPainel=()=>{
   const h=imv.map((i,ix)=>i.m.tipo===tp?card(i,ix):'').join('');
   return h?`<h2 class="gt">${t}</h2><div class="units">${h}</div>`:''}).join('');
 };
+// ---------- histórico de ações (fica no banco, visível para todos os usuários) ----------
+const eu={email:'',nome:''};let hist=[],histTodos=false;
+const rotuloCon=c=>{const m=imoveis.find(x=>x.id===c?.imovel_id),q=inquilinos.find(x=>x.id===c?.inquilino_id);return [m?.nome,q?.nome].filter(Boolean).join(' · ')};
+const refCurta=r=>{const d=pd(r);return mesesL[d.getMonth()].slice(0,3)+'/'+String(d.getFullYear()).slice(2)};
+const descreve=(t,d,novo,del)=>{d=d||{};const v=del?'Excluiu':novo?({inquilinos:'Cadastrou',pagamentos:'Registrou'}[t]||'Criou'):'Editou';
+ if(t==='inquilinos')return `${v} inquilino · ${d.nome||''}`;
+ if(t==='imoveis')return `${v} imóvel · ${d.nome||''}`;
+ if(t==='contratos')return `${v} contrato · ${rotuloCon(d)}`;
+ if(t==='pagamentos'){const c=contratosTodos.find(x=>x.id===d.contrato_id);return `${v} pagamento · ${rotuloCon(c)} · ${refCurta(d.referencia)} · ${brl(d.valor)}`}
+ return `${v} registro`};
+const registrar=async acao=>{try{await sb.from('historico').insert({acao,usuario:eu.nome||eu.email})}catch(e){}carregarHist()};
+const carregarHist=async()=>{const r=await sb.from('historico').select('*').order('quando',{ascending:false}).limit(50);hist=r.error?[]:r.data;renderHist()};
+const quandoTxt=q=>new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','');
+const renderHist=()=>{const l=histTodos?hist:hist.slice(0,6);
+ $('hist').innerHTML=(l.length?l.map(h=>`<li><b>${esc(h.acao)}</b><span>${esc(h.usuario||'')} · ${esc(quandoTxt(h.quando))}</span></li>`).join(''):'<li class="mut">Nenhuma ação registrada ainda.</li>')
+  +(hist.length>6?`<li class="hm"><button type="button" class="vmais" id="hMais">${histTodos?'Ver menos':`+ Ver mais (${hist.length-6})`}</button></li>`:'');
+ if($('hMais'))$('hMais').onclick=()=>{histTodos=!histTodos;renderHist();fit()}};
 const renderAvisos=()=>{
  $('alerts').innerHTML=avisos.length?avisos.map((a,ax)=>`<li style="--c:${a.c}" data-a="${ax}" tabindex="0" role="button" aria-haspopup="menu"><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join(''):'<li style="--c:var(--ok)">Nenhum aviso hoje.</li>';
 };
@@ -198,12 +215,12 @@ const janela=({titulo,campos,v={},tabela,id,depois,antes,fixo})=>{
   const r=id?await sb.from(tabela).update(dados).eq('id',id).select().single():await sb.from(tabela).insert(dados).select().single();
   $('fok').disabled=false;
   if(r.error){$('ferr').textContent='Não foi possível salvar: '+r.error.message;return}
-  fechaJ();toast('Salvo');await carregar();depois&&depois(r.data)};
+  fechaJ();toast('Salvo');registrar(descreve(tabela,r.data,!id));await carregar();depois&&depois(r.data)};
  if(id&&!fixo)$('fdel').onclick=async()=>{
   if(!confirm('Excluir este registro? Isso não pode ser desfeito.'))return;
   const r=await sb.from(tabela).delete().eq('id',id);
   if(r.error){$('ferr').textContent=/foreign key|violates/i.test(r.error.message)?'Não dá para excluir: há contratos ligados a este registro. Encerre ou exclua o contrato primeiro.':'Erro: '+r.error.message;return}
-  fechaJ();toast('Excluído');carregar()};
+  fechaJ();toast('Excluído');registrar(descreve(tabela,v,false,true));carregar()};
 };
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('fcan').click()});
 
@@ -393,7 +410,7 @@ const escolheArquivo=(pasta,id,coluna,tabela,extra,ok)=>{const i=document.create
  i.click()};
 const abreArquivo=async cam=>{const r=await sb.storage.from('documentos').createSignedUrl(cam,300);
  if(r.error||!r.data?.signedUrl)return toast('Não foi possível abrir o arquivo.');window.open(r.data.signedUrl,'_blank','noopener')};
-const enviarContrato=c=>escolheArquivo('contratos',c.id,'contrato_assinado','contratos',{assinatura_pendente:false},async()=>{toast('Contrato assinado salvo. Agora está ativo.');await carregar()});
+const enviarContrato=c=>escolheArquivo('contratos',c.id,'contrato_assinado','contratos',{assinatura_pendente:false},async()=>{registrar(`Enviou contrato assinado · ${rotuloCon(c)}`);toast('Contrato assinado salvo. Agora está ativo.');await carregar()});
 const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';
  i.onchange=async()=>{const a=i.files[0];if(!a)return;if(a.size>10*1024*1024)return toast('Arquivo muito grande (máximo 10 MB).');
   const ext=(a.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf',cam=`${p.id}/${Date.now()}.${ext}`;
@@ -402,7 +419,7 @@ const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';
   if(u.error)return toast('Não foi possível enviar: '+u.error.message);
   const r=await sb.from('pagamentos').update({recibo_assinado:cam}).eq('id',p.id);
   if(r.error)return toast('Arquivo enviado, mas não foi possível vincular: '+r.error.message);
-  p.recibo_assinado=cam;toast('Comprovante salvo. Pagamento concluído.');carregarRec()};
+  registrar(`Enviou comprovante · ${rotuloCon(contratosTodos.find(x=>x.id===p.contrato_id))} · ${refCurta(p.referencia)}`);p.recibo_assinado=cam;toast('Comprovante salvo. Pagamento concluído.');carregarRec()};
  i.click()};
 const verAssinado=async p=>{const r=await sb.storage.from('documentos').createSignedUrl(p.recibo_assinado,300);
  if(r.error||!r.data?.signedUrl)return toast('Não foi possível abrir o comprovante.');window.open(r.data.signedUrl,'_blank','noopener')};
@@ -562,9 +579,9 @@ $('flogin').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lb
 };
 // ---------- menu do usuário ----------
 const um=$('umenu'),ub=$('ubtn');
-const usuario=async email=>{$('quem').textContent=email;$('unome').textContent=email.split('@')[0];$('uini').textContent=email.slice(0,1).toUpperCase();
+const usuario=async email=>{eu.email=email;$('quem').textContent=email;$('unome').textContent=email.split('@')[0];$('uini').textContent=email.slice(0,1).toUpperCase();
  const r=await sb.from('usuarios_permitidos').select('nome').eq('email',email).maybeSingle();
- const n=r.data?.nome;if(n){$('unome').textContent=n;$('uini').textContent=n.trim().split(/\s+/).map(p=>p[0]).filter(Boolean).slice(0,2).join('').toUpperCase()}};
+ const n=r.data?.nome;if(n){eu.nome=n;$('unome').textContent=n;$('uini').textContent=n.trim().split(/\s+/).map(p=>p[0]).filter(Boolean).slice(0,2).join('').toUpperCase()}};
 const umAbre=on=>{um.hidden=!on;ub.setAttribute('aria-expanded',on);if(on)um.querySelector('button').focus()};
 ub.onclick=e=>{e.stopPropagation();umAbre(um.hidden)};
 document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('.um'))umAbre(false)});

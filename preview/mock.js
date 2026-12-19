@@ -13,21 +13,27 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    .map((nome,i)=>({id:'q'+i,nome,tipo_pessoa:i<3?'PF':'PJ',cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,rg:i<3?'000000'+i:null,representante_nome:i<3?null:'Representante Exemplo',representante_cpf:i<3?null:'000.000.000-1'+i,telefone:'(91) 90000-000'+i,email:'contato'+i+'@exemplo.com',nacionalidade:'brasileiro',logradouro:'Rua Exemplo',numero:String(i+1),bairro:'Centro',cidade:'Ananindeua',uf:'PA',cep:'00000-000'})),
   contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
    .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true,contrato_assinado:'exemplo.pdf'})),
-  pagamentos:[],lancamentos:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
+  pagamentos:[],lancamentos:[],historico:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
  };
  for(const k of [-2,-1])db.contratos.forEach(c=>db.pagamentos.push({id:id(),contrato_id:c.id,referencia:dm(0,k,1),pago_em:dm(0,k,Math.max(1,c.dia_vencimento-1)),valor:c.valor,valor_pix:c.valor,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:'exemplo.pdf'}));
  db.contratos.push({id:'c6',imovel_id:'l4',inquilino_id:'q6',inicio:dm(0,1,1),fim:dm(1,1,0),valor:1900,dia_vencimento:10,ativo:true,assinatura_pendente:true});
  [['c0',4],['c1',10],['c4',6]].forEach(([c,d])=>{const v=db.contratos.find(x=>x.id===c).valor+(c==='c1'?45:0);db.pagamentos.push({id:id(),contrato_id:c,referencia:dm(0,0,1),pago_em:dm(0,0,d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:c==='c0'?'exemplo.pdf':null})});
- const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[];
+ {const hh=(dia,h,m)=>new Date(Y,M,h0.getDate()-dia,h,m).toISOString(),h0=new Date();
+  [[0,9,12,'Registrou pagamento · Apto B · Carlos Mendes · '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][M]+'/'+String(Y).slice(2)+' · R$ 1.395,00','Usuário Exemplo'],
+   [1,16,40,'Enviou comprovante · Apto A · Mariana Souza','Outro Usuário'],[2,10,5,'Criou contrato · Loja 4 · Pedro Antigo','Usuário Exemplo'],
+   [3,14,22,'Editou inquilino · Farmácia Central','Outro Usuário'],[5,11,0,'Cadastrou inquilino · Pedro Antigo','Usuário Exemplo'],
+   [6,8,30,'Registrou pagamento · Loja 2 · Ótica Visão','Outro Usuário'],[8,17,15,'Enviou contrato assinado · Loja 3 · Farmácia Central','Usuário Exemplo']]
+  .forEach(([d,h,mi,acao,usuario])=>db.historico.push({id:id(),quando:hh(d,h,mi),acao,usuario}))}
+ const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[],lim=0;
   const o={select(){return o},order(k,a){ord.push([k,a?.ascending!==false]);return o},eq(k,v){f.push(r=>String(r[k])===String(v));return o},
-   single(){one='one';return o},maybeSingle(){one='maybe';return o},
+   single(){one='one';return o},limit(n){lim=n;return o},maybeSingle(){one='maybe';return o},
    insert(d){op='insert';payload=d;return o},update(d){op='update';payload=d;return o},delete(){op='delete';return o},
    then(res,rej){try{const T=db[t];let out;
-    if(op==='insert'){const r={id:id(),...payload};T.push(r);out=[r]}
+    if(op==='insert'){const r={id:id(),...(t==='historico'?{quando:new Date().toISOString()}:{}),...payload};T.push(r);out=[r]}
     else if(op==='update'){out=T.filter(r=>f.every(g=>g(r)));out.forEach(r=>Object.assign(r,payload))}
     else if(op==='delete'){const del=T.filter(r=>f.every(g=>g(r)));if(t==='imoveis'||t==='inquilinos'){const k=t==='imoveis'?'imovel_id':'inquilino_id';if(del.some(r=>db.contratos.some(c=>c[k]===r.id)))return res({data:null,error:{message:'violates foreign key constraint'}})}
      db[t]=T.filter(r=>!del.includes(r));out=del}
-    else{out=T.filter(r=>f.every(g=>g(r)));ord.slice().reverse().forEach(([k,a])=>out.sort((x,y)=>(x[k]>y[k]?1:x[k]<y[k]?-1:0)*(a?1:-1)))}
+    else{out=T.filter(r=>f.every(g=>g(r)));ord.slice().reverse().forEach(([k,a])=>out.sort((x,y)=>(x[k]>y[k]?1:x[k]<y[k]?-1:0)*(a?1:-1)));if(lim)out=out.slice(0,lim)}
     out=JSON.parse(JSON.stringify(out));
     res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
  let cb;

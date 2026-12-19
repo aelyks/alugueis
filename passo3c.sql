@@ -29,3 +29,21 @@ select
        or (table_name='contratos' and column_name in ('assinatura_pendente','contrato_assinado')))) as colunas,
   (select count(*) from storage.buckets where id='documentos') as pasta,
   (select count(*) from pg_policies where schemaname='storage' and tablename='objects' and policyname='documentos_familia') as regra;
+
+-- ============================================================
+-- Histórico de ações (aparece abaixo dos avisos). Só dá para adicionar e ler: ninguém apaga ou altera.
+create table if not exists historico (
+  id uuid primary key default gen_random_uuid(),
+  quando timestamptz not null default now(),
+  usuario text,
+  acao text not null
+);
+grant select, insert on historico to authenticated;
+alter table historico enable row level security;
+drop policy if exists historico_ler on historico;
+create policy historico_ler on historico for select to authenticated using (eh_permitido());
+drop policy if exists historico_add on historico;
+create policy historico_add on historico for insert to authenticated with check (eh_permitido());
+
+-- Conferência do histórico: deve mostrar 1
+select count(*) as tabela_historico from information_schema.tables where table_schema='public' and table_name='historico';
