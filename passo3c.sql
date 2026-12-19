@@ -24,6 +24,9 @@ create policy documentos_familia on storage.objects
   using (bucket_id = 'documentos' and public.eh_permitido())
   with check (bucket_id = 'documentos' and public.eh_permitido());
 
+-- Atualiza o cache do Supabase para enxergar as colunas novas
+notify pgrst, 'reload schema';
+
 -- Conferência: deve mostrar 5 | 1 | 1
 select
   (select count(*) from information_schema.columns where table_schema='public'
@@ -49,3 +52,4 @@ create policy historico_add on historico for insert to authenticated with check 
 
 -- Conferência do histórico: deve mostrar 1
 select count(*) as tabela_historico from information_schema.tables where table_schema='public' and table_name='historico';
+notify pgrst, 'reload schema';
