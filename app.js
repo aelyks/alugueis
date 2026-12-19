@@ -131,7 +131,7 @@ const renderCad=()=>{
  $('lInqD').innerHTML=de.length?de.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato encerrado.</p>';
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
- ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
+ ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
 $('nCon2').onclick=()=>formContrato();
 // ---------- ficha de cadastro (para enviar ao interessado) ----------
 $('nFicha').onclick=()=>{const f=$('mform');
@@ -253,9 +253,8 @@ const formContrato=(c,pre={})=>{
  janela({titulo:c?'Contrato':'Novo contrato',tabela:'contratos',id:c?.id,v:c||{inicio:iso(ini),fim:iso(fim),ativo:'true',...pre},campos:[
   [{k:'imovel_id',l:'Imóvel',req:1,opts:imoveis.map(m=>[m.id,m.nome])},{k:'inquilino_id',l:'Inquilino',req:1,opts:inquilinos.map(q=>[q.id,q.nome])}],
   [{k:'inicio',l:'Início',t:'date',req:1},{k:'fim',l:'Fim',t:'date',req:1}],
-  [{k:'valor',l:'Aluguel (R$)',t:'number',req:1},{k:'dia_vencimento',l:'Dia do vencimento',t:'number',req:1,attr:' max="31" step="1"'}],
-  {k:'ativo',l:'Situação',opts:[['true','Ativo'],['false','Encerrado']]}],
-  antes:d=>{if(!c)d.assinatura_pendente=true},depois:x=>{if(!c){ir('contratos');toast('Contrato criado. Aguardando assinaturas.')}}});
+  [{k:'valor',l:'Aluguel (R$)',t:'number',req:1},{k:'dia_vencimento',l:'Dia do vencimento',t:'number',req:1,attr:' max="31" step="1"'}]],
+  antes:d=>{if(!c){d.assinatura_pendente=true;d.ativo=true}},depois:x=>{if(!c){ir('contratos');toast('Contrato criado. Aguardando assinaturas.')}}});
 };
 
 // ---------- valores por extenso ----------
@@ -411,17 +410,17 @@ const verAssinado=async p=>{const r=await sb.storage.from('documentos').createSi
 // ---------- contratos ----------
 const renderContratos=()=>{
  const li=c=>{const m=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
-  return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(c.valor)} · dia ${c.dia_vencimento}</div></div><div class="acts">${c.ativo&&c.assinatura_pendente?`<button type="button" data-gc="${c.id}">Salvar / imprimir</button><button type="button" data-ec="${c.id}">Editar</button><button type="button" class="pri" data-uc="${c.id}">Enviar contrato assinado</button>`:`<button type="button" class="pri" data-gc="${c.id}">Ver contrato</button><button type="button" data-ec="${c.id}">Editar</button>`}</div></div>`};
+  return `<div class="it"><div><b>${esc(m?.nome)}</b> · ${esc(q?.nome)}<div class="mut sm">${fmtD(c.inicio)} a ${fmtD(c.fim)} · ${brl(c.valor)} · dia ${c.dia_vencimento}</div></div><div class="acts">${c.ativo&&c.assinatura_pendente?`<button type="button" data-gc="${c.id}">Salvar / imprimir</button><button type="button" class="pri" data-uc="${c.id}">Enviar contrato assinado</button>`:c.contrato_assinado?`<button type="button" class="pri" data-gc="${c.id}">Ver contrato</button>`:`<button type="button" class="pri" data-uc="${c.id}">Enviar contrato assinado</button>`}</div></div>`};
  const w=contratosTodos.filter(c=>c.ativo&&c.assinatura_pendente),a=contratosTodos.filter(c=>c.ativo&&!c.assinatura_pendente),e=contratosTodos.filter(c=>!c.ativo);
  $('nConW').textContent=w.length;$('lConW').innerHTML=w.length?w.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato aguardando assinaturas.</p>';
  $('lConA').innerHTML=a.length?a.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato ativo.</p>';
  $('lConE').innerHTML=e.length?e.map(li).join(''):'<p class="mut" style="padding:12px 0">Nenhum contrato encerrado.</p>';
 };
-$('contratos').addEventListener('click',e=>{const b=e.target.closest('button[data-gc],button[data-ec],button[data-uc]');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.gc||b.dataset.ec||b.dataset.uc));
- if(b.dataset.uc)return enviarContrato(c);if(b.dataset.ec)return formContrato(c);
+$('contratos').addEventListener('click',e=>{const b=e.target.closest('button[data-gc],button[data-uc]');if(!b)return;const c=contratosTodos.find(x=>x.id===(b.dataset.gc||b.dataset.uc));
+ if(b.dataset.uc)return enviarContrato(c);
  docContrato(c)});
 const mesesEntre=(a,b)=>{const x=pd(a),y=pd(b);let n=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()>=x.getDate()-1)n+=0;const fimEsperado=new Date(x.getFullYear(),x.getMonth()+n,x.getDate()-1);if(y>fimEsperado)n++;return Math.max(n,1)};
-const docContrato=c=>{if(c.contrato_assinado&&!c.assinatura_pendente)return abreArquivo(c.contrato_assinado);
+const docContrato=c=>{if(!c.assinatura_pendente){if(c.contrato_assinado)return abreArquivo(c.contrato_assinado);ir('contratos');return toast('Este contrato ainda não tem o arquivo assinado. Envie em Contratos.')}
  const m=imoveis.find(x=>x.id===c.imovel_id)||{},q=inquilinos.find(x=>x.id===c.inquilino_id)||{};
  const com=m.tipo==='loja',fin=com?'comerciais':'residenciais',dest=com?'comercial':'residencial';
  const n=mesesEntre(c.inicio,c.fim);
