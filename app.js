@@ -75,7 +75,7 @@ const card=(i,ix)=>{
  <div class="sm ${i.diasFim<=90?'c':'mut'}">Contrato até ${meses[i.fim.getMonth()]}/${String(i.fim.getFullYear()).slice(2)}</div></div>
 </article>`};
 const renderPainel=()=>{
- if(!imv.length){$('units').innerHTML='<p class="empty">Nenhum imóvel cadastrado ainda.<br>Vá em Inquilinos e clique em "+ Imóvel".</p>';return}
+ if(!imv.length){$('units').innerHTML='<p class="empty">Nenhum imóvel encontrado.</p>';return}
  $('units').innerHTML=[['Apartamentos','apartamento'],['Lojas','loja']].map(([t,tp])=>{
   const h=imv.map((i,ix)=>i.m.tipo===tp?card(i,ix):'').join('');
   return h?`<h2 class="gt">${t}</h2><div class="units">${h}</div>`:''}).join('');
@@ -113,25 +113,23 @@ $('cgrid').addEventListener('click',e=>{if(!mob.matches)return;const c=e.target.
 
 // ---------- cadastros ----------
 const renderCad=()=>{
- $('lImo').innerHTML=imv.length?imv.map((i,ix)=>`<div class="it"><div><b>${esc(i.n)}</b> <span class="mut sm">· ${i.m.tipo==='loja'?'Loja':'Apartamento'}</span><div class="mut sm">${i.c?`${esc(i.inq)} · ${fmtD(i.c.inicio)} a ${fmtD(i.c.fim)} · vence dia ${i.dia}`:'Vago'}</div></div>
-  <div class="acts">${i.c?`<button type="button" data-ed="con" data-id="${i.c.id}">Contrato</button>`:`<button type="button" data-ed="novocon" data-id="${i.m.id}">Alugar</button>`}<button type="button" data-ed="imo" data-id="${i.m.id}">Editar</button></div></div>`).join(''):'<p class="mut" style="padding:12px 0">Nenhum imóvel.</p>';
  $('lInq').innerHTML=inquilinos.length?inquilinos.map(q=>{const c=contratos.find(x=>x.inquilino_id===q.id);const m=c&&imoveis.find(x=>x.id===c.imovel_id);
   return `<div class="it"><div><b>${esc(q.nome)}</b><div class="mut sm">${[m?m.nome:'Sem contrato ativo',q.telefone].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts"><button type="button" data-ed="inq" data-id="${q.id}">Editar</button></div></div>`}).join(''):'<p class="mut" style="padding:12px 0">Nenhum inquilino.</p>';
 };
 $('inquilinos').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(!b)return;const id=b.dataset.id;
  ({imo:()=>formImovel(imoveis.find(x=>x.id===id)),inq:()=>formInquilino(inquilinos.find(x=>x.id===id)),con:()=>formContrato(contratos.find(x=>x.id===id)),novocon:()=>formContrato(null,{imovel_id:id})})[b.dataset.ed]()});
-$('nImo').onclick=()=>formImovel();$('nCon2').onclick=()=>formContrato();$('nInq').onclick=()=>formInquilino();$('nCon').onclick=()=>formContrato();
+$('nCon2').onclick=()=>formContrato();$('nInq').onclick=()=>formInquilino();
 
 // formulário genérico em janela
 const campo=(f,v)=>{const val=esc(v[f.k]??f.def??'');const req=f.req?' required':'';
  if(f.opts)return `<label>${f.l}<select id="f_${f.k}"${req}>${f.opts.map(([o,t])=>`<option value="${esc(o)}"${String(v[f.k]??f.def??'')===String(o)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
  if(f.t==='area')return `<label>${f.l}<textarea id="f_${f.k}" rows="3">${val}</textarea></label>`;
  return `<label>${f.l}<input id="f_${f.k}" type="${f.t||'text'}" value="${val}"${req}${f.t==='number'?' step="0.01" min="0"':''}${f.attr||''}></label>`};
-const janela=({titulo,campos,v={},tabela,id,depois,antes})=>{
+const janela=({titulo,campos,v={},tabela,id,depois,antes,fixo})=>{
  const f=$('mform');
  f.innerHTML=`<h2>${esc(titulo)}</h2>${campos.map(g=>Array.isArray(g)?`<div class="row2">${g.map(x=>campo(x,v)).join('')}</div>`:campo(g,v)).join('')}
   <p class="err" id="ferr" role="alert"></p>
-  <div class="ft">${id?'<button type="button" class="dng" id="fdel">Excluir</button>':''}<button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
+  <div class="ft">${id&&!fixo?'<button type="button" class="dng" id="fdel">Excluir</button>':''}<button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
  $('modal').hidden=false;f.querySelector('input,select,textarea')?.focus();
  const fechaJ=()=>{$('modal').hidden=true;f.onsubmit=null};
  $('fcan').onclick=fechaJ;
@@ -146,7 +144,7 @@ const janela=({titulo,campos,v={},tabela,id,depois,antes})=>{
   $('fok').disabled=false;
   if(r.error){$('ferr').textContent='Não foi possível salvar: '+r.error.message;return}
   fechaJ();toast('Salvo');await carregar();depois&&depois(r.data)};
- if(id)$('fdel').onclick=async()=>{
+ if(id&&!fixo)$('fdel').onclick=async()=>{
   if(!confirm('Excluir este registro? Isso não pode ser desfeito.'))return;
   const r=await sb.from(tabela).delete().eq('id',id);
   if(r.error){$('ferr').textContent=/foreign key|violates/i.test(r.error.message)?'Não dá para excluir: há contratos ligados a este registro. Encerre ou exclua o contrato primeiro.':'Erro: '+r.error.message;return}
@@ -154,7 +152,7 @@ const janela=({titulo,campos,v={},tabela,id,depois,antes})=>{
 };
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('fcan').click()});
 
-const formImovel=(m)=>janela({titulo:m?'Editar imóvel':'Novo imóvel',tabela:'imoveis',id:m?.id,v:m||{},campos:[
+const formImovel=(m)=>janela({titulo:'Editar imóvel',fixo:true,tabela:'imoveis',id:m?.id,v:m||{},campos:[
  [{k:'nome',l:'Nome (ex.: Apto A, Loja 1)',req:1},{k:'tipo',l:'Tipo',opts:[['apartamento','Apartamento'],['loja','Loja']],def:'apartamento'}],
  {k:'endereco',l:'Endereço completo do imóvel'},[{k:'cep',l:'CEP'},{k:'ordem',l:'Ordem no painel',t:'number',def:0}],
  [{k:'cidade',l:'Cidade',def:'Ananindeua'},{k:'uf',l:'UF',def:'PA'}],
