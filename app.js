@@ -311,7 +311,7 @@ const renderRec=()=>{
   const juros=p?Math.round((+p.valor-+c.valor)*100)/100:0;
   const ch=[`<span class="ch" title="Inquilino">${ig('pes')}${esc(q?.nome)}</span>`,
    `<span class="ch" title="Valor do aluguel">${ig('din')}${brl(c.valor)}</span>`,
-   ...(juros>0?[`<span class="ch pend" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
+   ...(juros>0?[`<span class="ch" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
    p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
   if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">ref. ${mesesL[m]}/${String(y).slice(2)}</span>`);
