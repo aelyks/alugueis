@@ -342,14 +342,14 @@ const renderRec=()=>{
   const loja=im?.tipo==='loja',cod=(im?.nome||'').replace(/^(apto|apartamento|loja)\s*/i,'');
   const dias=Math.round((hoje-venc)/864e5),ate=Math.round((venc-hoje)/864e5);
   const vm=valorMes(c,y,m),juros=p?Math.round((+p.valor-vm)*100)/100:0;
-  const ch=[`<span class="ch" title="Inquilino">${ig('pes')}${esc(q?.nome)}</span>`,
+  const ch=[`<span class="ch" title="Inquilino">${ig('pes')}${esc(q?.nome)}</span><i class="br"></i>`,
    `<span class="ch" title="Valor do aluguel">${ig('din')}${brl(vm)}</span>`,
-   ...(juros>0?[`<span class="ch" title="Juros/multa por atraso">${ig('mais')}juros ${brl(juros)}</span>`]:[]),
+   ...(juros>0?[`<span class="ch jr" title="Juros/multa por atraso">${ig('mais')}<span class="lg">juros </span>${brl(juros)}</span>`]:[]),
    p?`<span class="ch ok" title="Data do pagamento">${ig('ok')}${fmtD(p.pago_em)}</span>`
     :`<span class="ch ${venc<hoje?'atr':ate<=5?'pend':''}" title="${venc<hoje?`Venceu há ${dias} dia${dias>1?'s':''}`:'Vencimento'}">${ig('cal')}${fmtD(iso(venc))}</span>`];
-  if(y!==Y||m!==M)ch.push(`<span class="ch" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
+  if(y!==Y||m!==M)ch.push(`<span class="ch rf" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`);
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
-  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?(p.recibo_assinado?`<button type="button" data-rc class="pri">Ver recibo</button>`:`<button type="button" data-rc>Ver recibo</button><button type="button" data-up class="pri">Enviar comprovante</button>`):`<button type="button" data-pg class="pri">Registrar pagamento</button>`}</div></div>`};
+  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}">${p?'':cobranca(c,q,im,y,m,venc)}${p?(p.recibo_assinado?`<button type="button" data-rc class="pri">Ver recibo</button>`:`<button type="button" data-rc title="Ver recibo"><span class="lg">Ver recibo</span><span class="mo">${ig('doc')}</span></button><button type="button" data-up class="pri" title="Enviar comprovante"><span class="lg">Enviar comprovante</span><span class="mo">${ig('up')}Enviar</span></button>`):`<button type="button" data-pg class="pri"><span class="lg">Registrar pagamento</span><span class="mo">Registrar</span></button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
  $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;const lim=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-30),rec=pag.filter(e=>pd(e.p.pago_em)>=lim),ant=pag.length-rec.length;
  $('nRG').textContent=rec.length;$('nRE').textContent=emp.length;
