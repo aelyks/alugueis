@@ -1,0 +1,19 @@
+name: Notificações
+on:
+  schedule:
+    - cron: '0 11 * * *'   # 08:00 em Belém (o GitHub pode atrasar alguns minutos)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save web-push@3.6.7
+      - run: node scripts/notificar.mjs
+        env:
+          PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}

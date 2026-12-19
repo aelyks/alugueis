@@ -53,7 +53,7 @@ const montar=()=>{
  avisos=[
   ...ocup.filter(i=>i.st==='atr').map(i=>({k:'atr',i,c:'var(--red)',t:`Aluguel atrasado · ${i.n}`,d:`${i.inq}, venceu dia ${i.dv}`})),
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
-  ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:'var(--blue)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
+  ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:i.diasFim<0?'var(--red)':'var(--warn)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
  renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();notificar();
 };
@@ -649,7 +649,7 @@ let iniciado=false;
 const entrar=async s=>{
  $('login').hidden=!!s;$('app').hidden=!s;
  if(!s){iniciado=false;return}
- usuario(s.user.email);
+ usuario(s.user.email);pushIni();
  show();
  if(!iniciado){iniciado=true;await carregar();requestAnimationFrame(()=>requestAnimationFrame(()=>track.classList.add('anim')))}
 };
@@ -669,16 +669,42 @@ document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('.um'))um
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!um.hidden){umAbre(false);ub.focus()}});
 $('sair').onclick=()=>{umAbre(false);sb.auth.signOut()};
 const escuro=()=>{const r=document.documentElement.dataset,t=r.modo||r.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-// ---------- notificações (avisos do dia, enquanto o site estiver aberto em alguma aba) ----------
-const notifOk=()=>'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('notif')==='1';
+// ---------- notificações ----------
+// Com suporte a push (Android, computador, iPhone com o site na Tela de Início): o servidor envia todo dia às 8h,
+// mesmo com o site fechado. Sem suporte: avisos só enquanto o site estiver aberto.
+const temPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+const b64u={de:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))},
+ para:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+let pushSub=null;
+const swReg=()=>navigator.serviceWorker.register('sw.js');
+const notifOk=()=>temPush()?!!pushSub&&Notification.permission==='granted':'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('notif')==='1';
 const notifUI=()=>{const b=$('unotif');if(!b)return;if(!('Notification' in window)){b.hidden=true;return}$('unotift').textContent=notifOk()?'Desativar notificações':'Ativar notificações'};
-const notificar=()=>{if(!notifOk())return;const k='notificados-'+iso(hoje);let ja=[];try{ja=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
+const salvaSub=s=>{const j=s.toJSON();return sb.from('push_inscricoes').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'})};
+const pushIni=async()=>{if(!temPush()||window.PREVIA)return;try{const r=await swReg();pushSub=await r.pushManager.getSubscription();if(pushSub)salvaSub(pushSub)}catch(e){}notifUI()};
+// Chave pública de envio; se ainda não existe, este aparelho cria o par (a parte privada fica só no banco).
+const chaveVapid=async()=>{const r=await sb.rpc('vapid_publica');if(r.error)throw r.error;if(r.data)return r.data;
+ const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);const j=await crypto.subtle.exportKey('jwk',k.privateKey);
+ const pub=b64u.para(new Uint8Array([4,...b64u.de(j.x),...b64u.de(j.y)]));
+ const d=await sb.rpc('definir_vapid',{pub,priv:j.d});if(d.error)throw d.error;return d.data};
+const notificar=()=>{if(temPush()||!notifOk())return;const k='notificados-'+iso(hoje);let ja=[];try{ja=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
  for(const a of avisos){if(ja.includes(a.id)||(a.k==='fim'&&a.i.diasFim>35))continue;try{new Notification(a.t,{body:a.d,tag:a.id})}catch(e){}ja.push(a.id)}
  try{localStorage.setItem(k,JSON.stringify(ja))}catch(e){}};
-$('unotif').onclick=async()=>{if(notifOk()){localStorage.setItem('notif','0');notifUI();return toast('Notificações desativadas neste aparelho.')}
- const r=await Notification.requestPermission();if(r!=='granted'){notifUI();return toast('O navegador bloqueou as notificações. Libere nas configurações do site.')}
- localStorage.setItem('notif','1');notifUI();toast('Notificações ativadas neste aparelho.');notificar()};
-setInterval(()=>{if(notifOk()&&!$('app').hidden)carregar()},30*60*1000);
+$('unotif').onclick=async()=>{umAbre(false);
+ if(window.PREVIA)return toast('Na prévia as notificações ficam desligadas. No site, este botão ativa os avisos diários às 8h.');
+ if(!temPush()){
+  if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)return toast('No iPhone: toque em Compartilhar › Adicionar à Tela de Início, abra por lá e ative.');
+  if(notifOk()){localStorage.setItem('notif','0');notifUI();return toast('Notificações desativadas neste aparelho.')}
+  const r=await Notification.requestPermission();if(r!=='granted'){notifUI();return toast('O navegador bloqueou as notificações. Libere nas configurações do site.')}
+  localStorage.setItem('notif','1');notifUI();toast('Notificações ativadas (só com o site aberto neste aparelho).');return notificar()}
+ try{
+  if(notifOk()){const ep=pushSub.endpoint;await pushSub.unsubscribe();pushSub=null;await sb.from('push_inscricoes').delete().eq('endpoint',ep);notifUI();return toast('Notificações desativadas neste aparelho.')}
+  const r=await Notification.requestPermission();if(r!=='granted'){notifUI();return toast('O navegador bloqueou as notificações. Libere nas configurações do site.')}
+  const reg=await swReg();await navigator.serviceWorker.ready;const chave=await chaveVapid();
+  pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u.de(chave)});
+  const s=await salvaSub(pushSub);if(s.error)throw s.error;
+  notifUI();toast('Notificações ativadas. Você recebe os avisos todo dia às 8h, mesmo com o site fechado.')
+ }catch(e){notifUI();toast('Não foi possível ativar: '+(e.message||e))}};
+setInterval(()=>{if(!temPush()&&notifOk()&&!$('app').hidden)carregar()},30*60*1000);
 notifUI();
 const temaUI=()=>{const d=escuro();$('utemat').textContent=d?'Modo claro':'Modo escuro';
  $('utemai').setAttribute('d',d?'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z':'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z')};
