@@ -902,6 +902,7 @@ $('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').leng
 // ---------- recebimentos ----------
 let ry=Y,rm=M,pagsMes=[],pagsTodos=[],pagTodos=false;
 const refDe=(y,m)=>iso(new Date(y,m,1));
+const INICIO_COBRANCA='2026-12-01';
 // Recebimentos em três grupos: atrasados, a pagar e pagos (mês atual)
 const carregarRec=async()=>{
  const r=await sb.from('pagamentos').select('*');
@@ -922,8 +923,8 @@ const parcelas=c=>Math.max(1,Math.round((pd(c.fim)-pd(c.inicio))/864e5/30.44));
 const parcelaDe=(c,y,m)=>difMeses(pd(c.inicio),new Date(y,m,1))+1;
 const pagDoMes=(cid,ref)=>pagsTodos.find(x=>x.contrato_id===cid&&x.referencia===ref&&!x.avulso);
 const renderRec=()=>{
- // meses em aberto contam a partir do 1º mês com algum pagamento registrado na plataforma (evita cobrar histórico antigo)
- const refs=pagsTodos.map(p=>p.referencia).sort(),base=refs.length?pd(refs[0]):new Date(Y,M,1);
+ // cobranças contam a partir de dezembro/2026, quando a plataforma começou a ser usada (meses anteriores não entram)
+ const base=pd(INICIO_COBRANCA);
  const atr=[],pend=[];let pag=[];
  for(const c of contratos){
   const ini=pd(c.inicio),fimC=pd(c.fim);
@@ -992,7 +993,7 @@ const pagar=(c,y=Y,m=M)=>{
 };
 // + Pagamento: mensalidades (do mês ou adiantadas, uma ou várias) ou outro pagamento avulso (caução, acerto...)
 const parcelasAbertas=c=>{const n=parcelas(c),ini=pd(c.inicio),r=[];
- for(let k=1;k<=n;k++){const d=new Date(ini.getFullYear(),ini.getMonth()+k-1,1),y=d.getFullYear(),m=d.getMonth();if(!pagDoMes(c.id,refDe(y,m)))r.push({k,n,y,m,v:valorMes(c,y,m),venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}return r};
+ for(let k=1;k<=n;k++){const d=new Date(ini.getFullYear(),ini.getMonth()+k-1,1),y=d.getFullYear(),m=d.getMonth();if(refDe(y,m)>=INICIO_COBRANCA&&!pagDoMes(c.id,refDe(y,m)))r.push({k,n,y,m,v:valorMes(c,y,m),venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}return r};
 const pagarAvulso=()=>{const cs=contratos;if(!cs.length)return toast('Não há contratos ativos.');
  const f=$('mform');f.className='';let tipo='mes',abertas=[];
  f.innerHTML=`<h2>Adicionar pagamento</h2>
