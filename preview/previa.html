@@ -972,6 +972,9 @@ const renderRec=()=>{
  // seções vazias ficam ocultas
  {const sc=(id,n)=>{const l=$(id),h=l.previousElementSibling;l.hidden=!n;if(h)h.hidden=!n};sc('lRecA',atr.length);sc('lRecP',pend.length);sc('lRecE',emp.length);sc('lRecG',pag.length)}
  badge('recebimentos',atr.length+emp.length);
+ // avisos de comprovante pendente (pagamento registrado sem o recibo assinado/comprovante)
+ avisos=[...avisos.filter(a=>a.k!=='comp'),...emp.map(e=>{const im=imoveis.find(x=>x.id===e.c.imovel_id),q=inquilinos.find(x=>x.id===e.c.inquilino_id);
+  return {k:'comp',id:'comp:'+e.p.id,con:e.c,p:e.p,c:'var(--warn)',t:`Comprovante pendente · ${im?.nome||''}`,d:`${q?.nome||''}, pago em ${fmtD(e.p.pago_em)}`}})];renderAvisos();
  fit();
 };
 $('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[data-c] button');if(!b)return;const a=b.parentElement,c=contratosTodos.find(x=>x.id===a.dataset.c),y=+a.dataset.y,m=+a.dataset.m;
@@ -1255,7 +1258,7 @@ const acoesImovel=i=>i.c?[
  ['Alugar (novo contrato)',()=>formContrato(null,{imovel_id:i.m.id})],
  ['Editar imóvel',()=>formImovel(i.m)]
 ];
-const acoesAviso=(a,li)=>[
+const acoesAviso=(a,li)=>a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
  ...(a.k==='fim'?[['Ver contrato',()=>docContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
  ['Ver imóvel',()=>verImovel(a.i)]
 ];
