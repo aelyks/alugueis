@@ -8,6 +8,6 @@ h=h.replace('<script src="config.js?v=4j"></script>','<script>\n'+(r/'preview/mo
 h=re.sub(r'<script src="https://cdn.jsdelivr.net/npm/@supabase[^"]*"></script>\n','',h)
 h=h.replace('<script src="app.js?v=4j"></script>','<script>\n'+(r/'app.js').read_text()+'\n</script>')
 h=re.sub(r'<link rel="(manifest|apple-touch-icon)"[^>]*>\n','',h)
-h=h.replace('<title>Aluguéis</title>','<title>Prévia da plataforma</title>\n<meta name="claude:search" content="Prévia da plataforma de gestão de aluguéis com dados de exemplo: painel de apartamentos e lojas, calendário de vencimentos, avisos, cadastros de inquilinos e contratos, registro de recebimentos, recibos e montador de contratos.">')
+h=h.replace('<title>Aluguéis</title>','<title>Prévia da plataforma</title>\n<meta name="claude:search" content="Prévia da plataforma de gestão de aluguéis com dados de exemplo: painel de apartamentos e lojas, calendário de vencimentos, avisos, cadastros de inquilinos e contratos, registro de recebimentos, recibos, montador de contratos e financeiro com entradas, saídas e saldos por mês e por imóvel.">')
 (r/'preview/previa.html').write_text(h)
 print(len(h))
