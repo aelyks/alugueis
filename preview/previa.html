@@ -648,7 +648,7 @@ const montar=()=>{
  avisos=[
   ...ocup.filter(i=>i.st==='atr').map(i=>({k:'atr',i,c:'var(--red)',t:`Aluguel atrasado · ${i.n}`,d:`${i.inq}, venceu dia ${i.dv}`})),
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
-  ...ocup.filter(i=>i.diasFim<=90).map(i=>({k:'fim',i,c:i.diasFim<0?'var(--red)':'var(--warn)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
+  ...ocup.filter(i=>i.diasFim<=35).map(i=>({k:'fim',i,c:i.diasFim<0?'var(--red)':'var(--warn)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
  renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();notificar();
 };
@@ -662,7 +662,7 @@ const card=(i,ix)=>{
  <div class="h"><span class="n">${esc(i.n)}</span><span class="tag ${i.st}">${rot[i.st]}</span></div>
  <div class="det"><div>${esc(i.inq)}</div>
  <div class="mut sm">Vence todo dia ${i.dia}</div>
- <div class="sm ${i.diasFim<=90?'c':'mut'}">Contrato até ${meses[i.fim.getMonth()]}/${String(i.fim.getFullYear()).slice(2)}</div></div>
+ <div class="sm ${i.diasFim<=35?'c':'mut'}">Contrato até ${meses[i.fim.getMonth()]}/${String(i.fim.getFullYear()).slice(2)}</div></div>
 </article>`};
 const renderPainel=()=>{
  if(!imv.length){$('units').innerHTML='<p class="empty">Nenhum imóvel encontrado.</p>';return}
@@ -730,7 +730,7 @@ const renderCad=()=>{
   const ch=[];
   if(i){const loja=i.m.tipo==='loja',cod=i.n.replace(/^(apto|apartamento|loja)\s*/i,'');
    ch.push(`<span class="ch" title="${esc(i.n)}">${ic(loja?'loja':'casa')}${esc(cod)}</span>`);
-   ch.push(`<span class="ch ${i.diasFim<0?'atr':i.diasFim<=30?'pend':''}" title="${i.diasFim<0?'Contrato vencido':'Fim do contrato'}">${ic('doc')}${fmtD(i.c.fim)}</span>`);
+   ch.push(`<span class="ch ${i.diasFim<0?'atr':i.diasFim<=35?'pend':''}" title="${i.diasFim<0?'Contrato vencido':'Fim do contrato'}">${ic('doc')}${fmtD(i.c.fim)}</span>`);
    ch.push(`<span class="ch ${i.st==='atr'?'atr':i.st==='pend'&&i.dv-D<=5?'pend':''}" title="${i.st==='atr'?'Aluguel em atraso':i.st==='pago'?'Aluguel do mês pago':'Aluguel a vencer'}">${ic('din')}dia ${i.dia}</span>`)}
   else if(ult)ch.push(`<span class="ch" title="Contrato encerrado">${ic('doc')}${fmtD(ult.fim)}</span>`);
   const w=wa(q.telefone);
