@@ -1379,7 +1379,7 @@ $('financeiro').addEventListener('click',e=>{
  if(a==='vcp')return abreArquivo(x.l.comprovante);
  if(a==='cp')escolheArquivo('lancamentos',x.l.id,'comprovante','lancamentos',{},()=>{registrar(`Anexou comprovante · ${x.l.descricao}`);toast('Comprovante salvo');carregarFin()})});
 $('financeiro').addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr.lk');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tr.click()}});
-const baixarCsv=()=>{const n=v=>v.toFixed(2).replace('.',','),q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
+const baixarCsv=()=>{if(window.PREVIA)return toast('Na prévia o download fica desativado. No site, este botão baixa uma planilha que abre no Excel.');const n=v=>v.toFixed(2).replace('.',','),q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
  const linhas=[['Data','Tipo','Descrição','Categoria','Imóvel','Inquilino','Forma','Valor'].join(';'),
   ...[...finCsvDados].reverse().map(x=>[fmtD(x.data),x.tipo==='saida'?'Saída':'Entrada',q(x.desc),q(x.cat),q(x.imovel),q(x.quem),q(x.forma),(x.tipo==='saida'?'-':'')+n(x.valor)].join(';'))];
  const blob=new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
