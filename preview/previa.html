@@ -588,6 +588,13 @@ button.frc{cursor:pointer}
 .fsg .fsln{fill:none;stroke:var(--pri);stroke-width:2.5}
 .fsg .fsp{fill:var(--pri);stroke:var(--surf);stroke-width:1.5}.fsg .fsp.neg{fill:var(--red)}
 #binf{margin-top:8px}
+.fpz li span small{display:block;color:var(--mut);font-size:11.5px}
+.fpz li.fr{border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+.fpt{font-size:13px;color:var(--mut);margin-bottom:6px}.fpt b{color:var(--ink)}
+.fpw{font-size:12.5px;color:var(--red);margin-top:6px}
+.fmes{white-space:nowrap}
+@media(max-width:600px){.fbox .ch{flex-wrap:wrap;gap:8px}.fbox .cn{margin-left:auto}}
+@media(max-width:480px){.fpz{flex-direction:column}}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -1538,16 +1545,20 @@ const renderSai=()=>{
  $('stot').innerHTML=sd.length?`<tr><th scope="row">Total</th><td></td><td>${brl(tot)}</td></tr>`:'';
  // pizza agrupada pela descrição
  const g={};sd.forEach(l=>{const k=(l.descricao||'Outros').trim(),kk=k.toLowerCase();(g[kk]=g[kk]||{n:k,v:0}).v+=+l.valor||0});
- const fat=Object.values(g).sort((a,b)=>b.v-a.v);
- if(!tot){$('spie').innerHTML='';$('spie').hidden=true;return}
+ const fat=Object.values(g).sort((a,b)=>b.v-a.v);fat.forEach((f,i)=>f.cor=fCor[i%fCor.length]);
+ // base = entradas do mês; a fatia "Restante" é o que sobra delas depois das saídas
+ const ent=pagsTodos.filter(p=>{const d=pd(p.pago_em);return d.getFullYear()===sy&&d.getMonth()===sm}).reduce((t,p)=>t+(+p.valor||0),0);
+ if(ent>tot)fat.push({n:'Restante das entradas',v:ent-tot,cor:'var(--ok)',r:1});
+ const base=Math.max(ent,tot);
+ if(!base){$('spie').innerHTML='';$('spie').hidden=true;return}
  $('spie').hidden=false;
  const R=80,C=90;let a0=-Math.PI/2,sv='';
- fat.forEach((f,i)=>{const fr=f.v/tot,a1=a0+fr*2*Math.PI,cor=fCor[i%fCor.length];f.cor=cor;f.p=fr;
+ fat.forEach((f,i)=>{const fr=f.v/base,a1=a0+fr*2*Math.PI,cor=f.cor;f.p=fr;
   if(fr>=.9999)sv+=`<circle cx="${C}" cy="${C}" r="${R}" fill="${cor}"><title>${esc(f.n)}: ${brl(f.v)}</title></circle>`;
   else{const P=a=>`${(C+R*Math.cos(a)).toFixed(2)},${(C+R*Math.sin(a)).toFixed(2)}`;sv+=`<path d="M${C},${C} L${P(a0)} A${R},${R} 0 ${a1-a0>Math.PI?1:0} 1 ${P(a1)} Z" fill="${cor}"><title>${esc(f.n)}: ${brl(f.v)}</title></path>`}
   if(fr>=.07){const am=(a0+a1)/2,r2=fr>=.9999?0:R*.62;sv+=`<text x="${(C+r2*Math.cos(am)).toFixed(1)}" y="${(C+r2*Math.sin(am)+4).toFixed(1)}" text-anchor="middle">${Math.round(fr*100)}%</text>`}
   a0=a1});
- $('spie').innerHTML=`<svg viewBox="0 0 180 180" role="img" aria-label="Divisão das saídas de ${mesesL[sm]} por tipo">${sv}</svg><figcaption><ul>${fat.map(f=>`<li><i class="fdot" style="--ci:${f.cor}"></i><span>${esc(f.n)}</span><b>${Math.round(f.p*100)}%</b></li>`).join('')}</ul></figcaption>`;
+ $('spie').innerHTML=`<svg viewBox="0 0 180 180" role="img" aria-label="Entradas de ${mesesL[sm]}: saídas por tipo e o restante">${sv}</svg><figcaption><p class="fpt">Entradas do mês: <b>${brl(ent)}</b></p><ul>${fat.map(f=>`<li${f.r?' class="fr"':''}><i class="fdot" style="--ci:${f.cor}"></i><span>${esc(f.n)}<small>${brl(f.v)}</small></span><b>${Math.round(f.p*100)}%</b></li>`).join('')}</ul>${tot>ent?`<p class="fpw">As saídas passaram as entradas em ${brl(tot-ent)}.</p>`:''}</figcaption>`;
 };
 const formSaida=l=>{
  janela({titulo:l?'Editar saída':'Nova saída',tabela:'lancamentos',id:l?.id,v:l||{data:sy===Y&&sm===M?iso(hoje):iso(new Date(sy,sm+1,0))},
