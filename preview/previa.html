@@ -579,6 +579,9 @@ button.frc{cursor:pointer}
 .ft .fma{background:color-mix(in srgb,var(--pri) 9%,var(--surf))}
 .ft thead th.fma{background:color-mix(in srgb,var(--pri) 18%,var(--card));color:var(--pri)}
 .ft tfoot .fma{color:var(--pri)}
+.ft:not(.fsl) :is(th,td):not(:first-child){text-align:center}
+.ft:not(.fsl) thead th:not(:first-child){width:7.4%}
+.ft:not(.fsl) td:last-child{padding-right:6px}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
