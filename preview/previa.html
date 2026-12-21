@@ -609,6 +609,7 @@ button.frc{cursor:pointer}
 .fxp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;margin-bottom:6px}
 .fxp span{display:flex;flex-direction:column;font-size:13.5px}.fxp small{color:var(--mut);font-size:12px}
 .fxp button{min-height:34px}
+.fxi{margin-top:12px}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -730,8 +731,8 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    [['Conta de luz',300,250],['Conta de água',150,120],['Manutenção',0,2500]].forEach(([descricao,b,var_])=>{const v=Math.round(b+r()*var_);if(v>50)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,1+Math.floor(r()*27)),descricao,valor:v})});
    if((M+k)%12===1)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,15),descricao:'IPTU',valor:3200})}}
  // lançamentos das fixas nos meses passados (exemplo)
- for(let k=-(M+12);k<=-1;k++){const ref=dm(0,k,1).slice(0,7),y=new Date(Y,M+k,1).getFullYear(),ent=db.pagamentos.filter(p=>p.pago_em.startsWith(ref)).reduce((t,p)=>t+p.valor,0);
-  db.saidas_fixas.forEach(f=>{const v=Math.round((f.base==='salario_minimo'?(y<2026?1518:1621):ent)*f.percentual)/100;db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,5),descricao:f.nome,valor:v,fixa_id:f.id})})}
+ for(let k=-(M+12);k<=-2;k++){const ref=dm(0,k,1).slice(0,7),y=new Date(Y,M+k,1).getFullYear(),ent=db.pagamentos.filter(p=>p.pago_em.startsWith(ref)).reduce((t,p)=>t+p.valor,0);
+  db.saidas_fixas.forEach(f=>{const v=Math.round((f.base==='salario_minimo'?(y<2026?1518:1621):ent)*f.percentual)/100;db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k+1,0),descricao:f.nome,valor:v,fixa_id:f.id})})}
  let cb;
  window.supabase={createClient:()=>({from:q,auth:{
   onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
@@ -1451,7 +1452,7 @@ const acoesImovel=i=>i.c?[
  ['Alugar (novo contrato)',()=>formContrato(null,{imovel_id:i.m.id})],
  ['Editar imóvel',()=>formImovel(i.m)]
 ];
-const acoesAviso=(a,li)=>a.k==='fixa'?[['Lançar saídas fixas',()=>{sy=Y;sm=M;renderSai();ir('financeiro');setTimeout(()=>$('fSAI').closest('.fbox').scrollIntoView({behavior:'smooth',block:'start'}),350)}]]:a.k==='uc'?[['Registrar unidade consumidora',()=>formUC(a.i)],['Ver imóvel',()=>verImovel(a.i)]]:a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
+const acoesAviso=(a,li)=>a.k==='fixa'?[['Lançar saídas fixas',()=>{sy=a.ay;sm=a.am;renderSai();ir('financeiro');setTimeout(()=>$('fSAI').closest('.fbox').scrollIntoView({behavior:'smooth',block:'start'}),350)}]]:a.k==='uc'?[['Registrar unidade consumidora',()=>formUC(a.i)],['Ver imóvel',()=>verImovel(a.i)]]:a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
  ...(a.k==='fim'?[['Ver contrato',()=>docContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
  ['Ver imóvel',()=>verImovel(a.i)]
 ];
@@ -1500,16 +1501,16 @@ const carregarFin=async()=>{
  saidasMan=r.error?[]:r.data;fixas=f.error?[]:f.data;salMin=m.error?[]:m.data;fixas.ok=!f.error;
  montarFixas();renderFin();avisoFixas()};
 // aviso no painel: saídas fixas do mês ainda não lançadas (prazo: antes do dia 05)
-const avisoFixas=()=>{const fp=fixasPend(Y,M);avisos=avisos.filter(a=>a.k!=='fixa');
- if(fp.length)avisos.push({k:'fixa',id:'fixa:'+refMes,c:D<5?'var(--warn)':'var(--red)',t:D<5?`Lançar saídas fixas até dia 05`:`Saídas fixas atrasadas`,d:`${fp.length} a lançar em ${mesesL[M]}: ${fp.map(p=>p.f.nome.split(' ')[0]).join(', ')}`});
+const avisoFixas=()=>{const ay=M?Y:Y-1,am=M?M-1:11,fp=fixasPend(ay,am);avisos=avisos.filter(a=>a.k!=='fixa');
+ if(fp.length)avisos.push({k:'fixa',ay,am,id:'fixa:'+ay+'-'+am,c:D<=5?'var(--warn)':'var(--red)',t:D<=5?`Lançar saídas fixas de ${mesesL[am]} até dia 05`:`Saídas fixas de ${mesesL[am]} atrasadas`,d:`${fp.length} a lançar: ${fp.map(p=>p.f.nome.split(' ')[0]).join(', ')}`});
  renderAvisos()};
 // Saídas fixas: calculadas todo mês (do início da regra até o mês atual), não ficam gravadas como lançamento.
 // base 'salario_minimo' = % do salário mínimo do ano; base 'entradas' = % do total de entradas do mês.
 const smDe=ano=>{const x=salMin.filter(s=>s.ano<=ano).pop()||salMin[0];return x?+x.valor:0};
 const regraTxt=f=>`${String(+f.percentual).replace('.',',')}% ${f.base==='salario_minimo'?'do salário mínimo':'das entradas do mês'}`;
 const montarFixas=()=>{saidas=saidasMan};
-// fixas ainda não lançadas no mês (valor sugerido pela regra)
-const fixasPend=(y,m)=>{if(y*12+m>Y*12+M)return[];const k=`${y}-${String(m+1).padStart(2,'0')}`,ini=new Date(y,m,1),fimM=new Date(y,m+1,0);
+// fixas ainda não lançadas de um mês já encerrado (lança-se de 01 a 05 do mês seguinte, com data dentro do mês de referência)
+const fixasPend=(y,m)=>{if(y*12+m>=Y*12+M)return[];const k=`${y}-${String(m+1).padStart(2,'0')}`,ini=new Date(y,m,1),fimM=new Date(y,m+1,0);
  const ent=pagsTodos.filter(p=>p.pago_em.startsWith(k)).reduce((t,p)=>t+(+p.valor||0),0);
  return fixas.filter(f=>f.ativo!==false&&pd(f.inicio)<=fimM&&(!f.fim||pd(f.fim)>=ini)&&!saidasMan.some(l=>l.fixa_id===f.id&&l.data.startsWith(k)))
   .map(f=>{const base=f.base==='salario_minimo'?smDe(y):ent;return {f,valor:Math.round(base*(+f.percentual||0))/100,base}})};
@@ -1586,7 +1587,8 @@ const renderSai=()=>{
  $('slist').innerHTML=sd.length?sd.map((l,i)=>`<tr data-l="${l.id}" tabindex="0" title="Editar"><th scope="row"><span class="fn">${i+1}</span>${l.fixa_id?'<span class="fxt">Fixa</span>':''}${esc(l.descricao)}${l.imovel_id?`<small> · ${esc(nm(l.imovel_id)||'')}</small>`:''}</th><td>${fmtD(l.data)}</td><td>${brl(l.valor)}</td></tr>`).join('')
   :`<tr><td colspan="3" class="fvz">Nenhuma saída em ${mesesL[sm]}.</td></tr>`;
  const fp=fixasPend(sy,sm);
- $('sfx').innerHTML=fp.length?`<h3 class="fsub">Fixas a lançar em ${mesesL[sm]}</h3>${fp.map(p=>`<div class="fxp"><span><b>${esc(p.f.nome)}</b><small>${regraTxt(p.f)} · ${brl(p.valor)}</small></span><button type="button" data-lf="${p.f.id}">Lançar</button></div>`).join('')}`:'';
+ const fAtiv=fixas.filter(f=>f.ativo!==false&&pd(f.inicio)<=new Date(sy,sm+1,0)&&(!f.fim||pd(f.fim)>=new Date(sy,sm,1)));
+ $('sfx').innerHTML=sy===Y&&sm===M&&fAtiv.length?`<p class="mut sm fxi">Saídas fixas de ${mesesL[sm]}: lançar de 01 a 05/${String((sm+1)%12+1).padStart(2,'0')}, com data dentro de ${mesesL[sm]}.</p>`:fp.length?`<h3 class="fsub">Fixas a lançar em ${mesesL[sm]}</h3>${fp.map(p=>`<div class="fxp"><span><b>${esc(p.f.nome)}</b><small>${regraTxt(p.f)} · ${brl(p.valor)}</small></span><button type="button" data-lf="${p.f.id}">Lançar</button></div>`).join('')}`:'';
  $('stot').innerHTML=sd.length?`<tr><th scope="row">Total</th><td></td><td>${brl(tot)}</td></tr>`:'';
  // pizza agrupada pela descrição
  const g={};sd.forEach(l=>{const k=(l.descricao||'Outros').trim(),kk=k.toLowerCase();(g[kk]=g[kk]||{n:k,v:0}).v+=+l.valor||0});
@@ -1615,7 +1617,7 @@ const formSaida=(l,pre)=>{
  dl.innerHTML=[...new Set(saidasMan.map(x=>(x.descricao||'').trim()).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');$('mform').append(dl)};
 $('nSai').onclick=()=>formSaida();
 const abreLinha=r=>{if(!r)return;const l=saidas.find(x=>x.id===r.dataset.l);if(l)formSaida(l)};
-$('sfx').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(!b)return;const p=fixasPend(sy,sm).find(x=>x.f.id===b.dataset.lf);if(p)formSaida(null,{descricao:p.f.nome,valor:p.valor,fixa_id:p.f.id})});
+$('sfx').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(!b)return;const p=fixasPend(sy,sm).find(x=>x.f.id===b.dataset.lf);if(p)formSaida(null,{descricao:p.f.nome,valor:p.valor,fixa_id:p.f.id,data:iso(new Date(sy,sm+1,0))})});
 $('slist').addEventListener('click',e=>abreLinha(e.target.closest('tr[data-l]')));
 $('slist').addEventListener('keydown',e=>{if(e.key==='Enter')abreLinha(e.target.closest('tr[data-l]'))});
 // cadastro das saídas fixas e do salário mínimo

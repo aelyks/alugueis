@@ -46,8 +46,8 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    [['Conta de luz',300,250],['Conta de água',150,120],['Manutenção',0,2500]].forEach(([descricao,b,var_])=>{const v=Math.round(b+r()*var_);if(v>50)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,1+Math.floor(r()*27)),descricao,valor:v})});
    if((M+k)%12===1)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,15),descricao:'IPTU',valor:3200})}}
  // lançamentos das fixas nos meses passados (exemplo)
- for(let k=-(M+12);k<=-1;k++){const ref=dm(0,k,1).slice(0,7),y=new Date(Y,M+k,1).getFullYear(),ent=db.pagamentos.filter(p=>p.pago_em.startsWith(ref)).reduce((t,p)=>t+p.valor,0);
-  db.saidas_fixas.forEach(f=>{const v=Math.round((f.base==='salario_minimo'?(y<2026?1518:1621):ent)*f.percentual)/100;db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,5),descricao:f.nome,valor:v,fixa_id:f.id})})}
+ for(let k=-(M+12);k<=-2;k++){const ref=dm(0,k,1).slice(0,7),y=new Date(Y,M+k,1).getFullYear(),ent=db.pagamentos.filter(p=>p.pago_em.startsWith(ref)).reduce((t,p)=>t+p.valor,0);
+  db.saidas_fixas.forEach(f=>{const v=Math.round((f.base==='salario_minimo'?(y<2026?1518:1621):ent)*f.percentual)/100;db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k+1,0),descricao:f.nome,valor:v,fixa_id:f.id})})}
  let cb;
  window.supabase={createClient:()=>({from:q,auth:{
   onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
