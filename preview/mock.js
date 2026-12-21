@@ -8,11 +8,12 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
  const L={locador_nome:'Locador Exemplo da Silva',locador_cpf:'000.000.000-00',locador_nacionalidade:'brasileiro',locador_endereco:'Rua dos Exemplos, 10, Centro, Ananindeua-PA',locador_cep:'00000-000',cidade:'Ananindeua',uf:'PA'};
  const db={
   imoveis:[['a','Apto A','apartamento',1],['b','Apto B','apartamento',2],['c','Apto C','apartamento',3],['l1','Loja 1','loja',1],['l2','Loja 2','loja',2],['l3','Loja 3','loja',3],['l4','Loja 4','loja',4]]
-   .map(([i,nome,tipo,ordem])=>({id:i,nome,tipo,ordem,endereco:`Travessa Exemplo, 100, ${nome}`,cep:'00000-000',...L})),
+   .map(([i,nome,tipo,ordem])=>({id:i,nome,tipo,ordem,endereco:`Travessa Exemplo, 100, ${nome}`,cep:'00000-000',...L,...(tipo==='loja'?{descricao:'um ponto comercial urbano com área de cerca de 60m², com banheiro',unidade_consumidora:'000000000000'}:{})})),
   inquilinos:['Mariana Souza','Carlos Mendes','Juliana Lima','Padaria Bom Grão','Ótica Visão','Farmácia Central','Pedro Antigo']
    .map((nome,i)=>({id:'q'+i,nome,tipo_pessoa:i<3?'PF':'PJ',cpf_cnpj:i<3?'000.000.000-0'+i:'00.000.000/0001-0'+i,rg:i<3?'000000'+i:null,representante_nome:i<3?null:'Representante Exemplo',representante_cpf:i<3?null:'000.000.000-1'+i,telefone:'(91) 90000-000'+i,email:'contato'+i+'@exemplo.com',nacionalidade:'brasileiro',logradouro:'Rua Exemplo',numero:String(i+1),bairro:'Centro',cidade:'Ananindeua',uf:'PA',cep:'00000-000'})),
   contratos:[['a',0,5,9,1400],['b',1,10,2,1350],['c',2,28,14,1500],['l1',3,15,20,2800],['l2',4,5,1,2200],['l3',5,22,30,3100]]
    .map(([im,q,dia,fim,valor],i)=>({id:'c'+i,imovel_id:im,inquilino_id:'q'+q,inicio:dm(0,Math.min(fim-12,-2),1),fim:dm(0,fim,0),valor,dia_vencimento:dia,ativo:true,contrato_assinado:'exemplo.pdf',aditivos:[]})),
+  locador:[{id:1,nome:'Proprietário Exemplo Júnior',nacionalidade:'brasileiro',estado_civil:'divorciado',rg:'0000000',cpf:'000.000.000-00',endereco:'Tv. Exemplo, 100 - Cidade Nova, Ananindeua, PA',curatela:true,curador_nome:'Curador Exemplo Neto',curador_nacionalidade:'brasileiro',curador_estado_civil:'solteiro',curador_rg:'0000000',curador_cpf:'000.000.000-01',curatela_termo:'Termo de Curatela Provisória',curatela_vara:'3ª Vara Cível e Empresarial de Ananindeua',curatela_processo:'0000000-00.0000.0.00.0000'}],
   pagamentos:[],lancamentos:[],historico:[],usuarios_permitidos:[{email:'voce@exemplo.com',nome:'Usuário Exemplo'}]
  };
  for(const k of [-2,-1])db.contratos.forEach(c=>db.pagamentos.push({id:id(),contrato_id:c.id,referencia:dm(0,k,1),pago_em:dm(0,k,Math.max(1,c.dia_vencimento-1)),valor:c.valor,valor_pix:c.valor,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:'exemplo.pdf'}));
