@@ -569,3 +569,9 @@ button.frc{cursor:pointer}
 .ft:not(.fsl) :is(th,td):not(:first-child){text-align:center}
 .ft:not(.fsl) thead th:not(:first-child){width:7.4%}
 .ft:not(.fsl) td:last-child{padding-right:6px}
+/* saldo */
+.fsg .tk{stroke:var(--mut)}
+.fsg .fsa{fill:color-mix(in srgb,var(--pri) 12%,transparent)}
+.fsg .fsln{fill:none;stroke:var(--pri);stroke-width:2.5}
+.fsg .fsp{fill:var(--pri);stroke:var(--surf);stroke-width:1.5}.fsg .fsp.neg{fill:var(--red)}
+#binf{margin-top:8px}

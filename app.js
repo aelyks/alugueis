@@ -745,7 +745,7 @@ addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize'
 // ---------- financeiro: entradas e saídas ----------
 // Entradas = pagamentos registrados (mensalidades e avulsos), pela data do pagamento, por imóvel.
 // Saídas = tabela lancamentos (tipo 'saida'), pela data.
-let fy=Y,saidas=[],ry2=Y,rm2=M,sy=Y,sm=M;
+let fy=Y,saidas=[],ry2=Y,rm2=M,sy=Y,sm=M,by=Y;
 const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b','#ec4899','#06b6d4','#eab308'];
 const carregarFin=async()=>{const r=await sb.from('lancamentos').select('*').eq('tipo','saida');saidas=r.error?[]:r.data;renderFin()};
 const fNum=v=>Math.round(+v||0).toLocaleString('pt-BR');
@@ -767,10 +767,10 @@ const renderRes=()=>{
  const n=(k,s,p)=>`${k} ${k===1?s:p}`;
  $('fres').innerHTML=`<button type="button" class="frc" data-ir="e" style="--c:var(--ok)" title="Ver detalhamento de entradas"><span>Entradas</span><b>${brl(e)}</b><small>${n(pg.length,'pagamento','pagamentos')}</small></button>
  <button type="button" class="frc" data-ir="s" style="--c:var(--red)" title="Ver detalhamento de saídas"><span>Saídas</span><b>${brl(s)}</b><small>${n(sd.length,'lançamento','lançamentos')}</small></button>
- <div class="frc" style="--c:${b<0?'var(--red)':'var(--pri)'}"><span>Saldo</span><b class="${b<0?'neg':''}">${brl(b)}</b><small>entradas − saídas</small></div>`};
+ <button type="button" class="frc" data-ir="b" title="Ver saldo" style="--c:${b<0?'var(--red)':'var(--pri)'}"><span>Saldo</span><b class="${b<0?'neg':''}">${brl(b)}</b><small>entradas − saídas</small></button>`};
 const renderFin=()=>{
  if(!$('fgr'))return;
- renderRes();renderSai();
+ renderRes();renderSai();renderSal();
  $('fano').textContent=fy;
  const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
  $('fprev').disabled=fy<=Math.min(...anos);$('fnext').disabled=fy>=Y;
@@ -803,6 +803,7 @@ document.querySelectorAll('.fre button').forEach(b=>b.onclick=()=>{$('fgr').data
 $('rprev').onclick=()=>{if(--rm2<0){rm2=11;ry2--}renderRes()};$('rnext').onclick=()=>{if(++rm2>11){rm2=0;ry2++}renderRes()};
 $('fres').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;
  if(b.dataset.ir==='e'){fy=ry2;renderFin();$('fEST').closest('.fbox').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(b.dataset.ir==='b'){by=ry2;renderSal();$('fSAL').closest('.fbox').scrollIntoView({behavior:'smooth',block:'start'})}
  else{sy=ry2;sm=rm2;renderSai();$('fSAI').closest('.fbox').scrollIntoView({behavior:'smooth',block:'start'})}});
 // detalhamento de saídas: lista do mês + pizza por descrição
 const renderSai=()=>{
@@ -840,6 +841,38 @@ $('nSai').onclick=()=>formSaida();
 $('slist').addEventListener('click',e=>{const r=e.target.closest('tr[data-l]');if(r)formSaida(saidas.find(x=>x.id===r.dataset.l))});
 $('slist').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-l]');if(r)formSaida(saidas.find(x=>x.id===r.dataset.l))}});
 $('sprev').onclick=()=>{if(--sm<0){sm=11;sy--}renderSai()};$('snext').onclick=()=>{if(++sm>11){sm=0;sy++}renderSai()};
+// saldo acumulado mês a mês (tudo que entrou menos tudo que saiu até o fim de cada mês)
+const renderSal=()=>{
+ $('bano').textContent=by;
+ const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
+ $('bprev').disabled=by<=Math.min(...anos);$('bnext').disabled=by>=Y;
+ const k=d=>{const x=pd(d);return x.getFullYear()*12+x.getMonth()};
+ const mov=Array(12).fill(0);let ant=0;
+ pagsTodos.forEach(p=>{const i=k(p.pago_em)-by*12;if(i<0)ant+=+p.valor||0;else if(i<12)mov[i]+=+p.valor||0});
+ saidas.forEach(l=>{const i=k(l.data)-by*12;if(i<0)ant-=+l.valor||0;else if(i<12)mov[i]-=+l.valor||0});
+ const ate=by<Y?11:by>Y?-1:M;let acc=ant;const sal=mov.map(v=>acc+=v);
+ const W=Math.max(280,$('bgr').clientWidth||600),H=W<500?200:240,pl=W<500?38:48,pr=8,pt=14,pb=26,cw=(W-pl-pr)/12;
+ const vs=sal.slice(0,ate+1),lo=Math.min(0,...vs),hi=Math.max(0,...vs);
+ let st=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000,500000].find(s=>(hi-lo)/s<=5)||1e6;
+ const y0=Math.floor(lo/st)*st,y1=Math.max(y0+st,Math.ceil(hi/st)*st);
+ const y=v=>pt+(H-pt-pb)*(1-(v-y0)/(y1-y0)),x=i=>pl+cw*i+cw/2;
+ const ma=by===Y?M:-1;let g='';
+ if(ma>=0)g+=`<rect class="fma" x="${pl+cw*ma+1}" y="${pt-6}" width="${cw-2}" height="${H-pt-pb+30}" rx="6"/>`;
+ for(let v=y0;v<=y1;v+=st)g+=`<line class="${v?'gl':'ax'}" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${Math.abs(v)>=1000&&W<500?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fNum(v)}</text>`;
+ meses.forEach((m,i)=>g+=`<line class="tk" x1="${x(i)}" x2="${x(i)}" y1="${H-pb}" y2="${H-pb+4}"/><text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===ma?' class="fmt"':''}>${m}</text>`);
+ const P=vs.map((v,i)=>[x(i),y(v)]);
+ if(P.length){ // curva suave (Catmull-Rom)
+  let d=`M${P[0][0]},${P[0][1]}`;
+  for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+   d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
+  const zb=y(Math.max(y0,Math.min(0,y1)));
+  g+=`<path class="fsa" d="${d} L${P[P.length-1][0]},${zb} L${P[0][0]},${zb} Z"/><path class="fsln" d="${d}"/>`;
+  P.forEach(([a,b],i)=>g+=`<circle class="fsp${vs[i]<0?' neg':''}" cx="${a}" cy="${b}" r="4.5"><title>Saldo em ${meses[i]}: ${brl(vs[i])} (no mês: ${brl(mov[i])})</title></circle>`)}
+ $('bgr').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Saldo acumulado mês a mês em ${by}">${g}</svg>`;
+ $('binf').innerHTML=ate<0?'':`Saldo acumulado: tudo que entrou menos tudo que saiu até o fim de cada mês. ${by} começou com ${brl(ant)}${ate>=0?` e está em <b>${brl(vs[ate])}</b>`:''}.`;
+};
+$('bprev').onclick=()=>{by--;renderSal()};$('bnext').onclick=()=>{by++;renderSal()};
+new ResizeObserver(()=>{if(!$('app').hidden&&$('bgr').clientWidth)renderSal()}).observe($('bgr'));
 $('fprev').onclick=()=>{fy--;renderFin()};$('fnext').onclick=()=>{fy++;renderFin()};
 new ResizeObserver(()=>{if(!$('app').hidden&&$('fgr').clientWidth)renderFin()}).observe($('fgr'));
 
