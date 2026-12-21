@@ -779,9 +779,10 @@ const renderFin=()=>{
  const W=Math.max(280,$('fgr').clientWidth||600),H=W<500?220:260,pl=W<500?38:48,pr=8,pt=12,pb=26,cw=(W-pl-pr)/12;
  const top=Math.max(...ent,...sai,0);let st=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000].find(s=>top/s<=5)||100000;const ymax=Math.max(st,Math.ceil(top/st)*st);
  const y=v=>pt+(H-pt-pb)*(1-v/ymax),x=i=>pl+cw*i+cw/2,bw=Math.min(36,cw*.6);
- let g='';
+ let g='';const ma=fy===Y?M:-1; // mês atual realçado
+ if(ma>=0)g+=`<rect class="fma" x="${pl+cw*ma+1}" y="${pt-6}" width="${cw-2}" height="${H-pt-pb+24}" rx="6"/>`;
  for(let v=0;v<=ymax;v+=st)g+=`<line class="${v?'gl':'ax'}" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v>=1000&&W<500?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fNum(v)}</text>`;
- meses.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${m}</text>`;
+ meses.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===ma?' class="fmt"':''}>${m}</text>`;
   let acc=0;im.map((o,ix)=>[o,ix]).sort((p,q)=>q[0].v[i]-p[0].v[i]).forEach(([o,ix])=>{const v=o.v[i];if(!v)return; // maior embaixo
  g+=`<rect class="bs" style="--ci:${fCor[ix%fCor.length]}" x="${x(i)-bw/2}" y="${y(acc+v)}" width="${bw}" height="${y(acc)-y(acc+v)}"><title>${esc(o.m.nome)} · ${m}: ${brl(v)}</title></rect>`;acc+=v})});
  let i0=ent.findIndex((v,i)=>v||sai[i]);if(i0<0)i0=ate+1; // linhas começam no 1º mês com movimento
@@ -792,10 +793,10 @@ const renderFin=()=>{
  ps.forEach(([a,b,v,i])=>g+=`<rect class="ps" x="${a-4}" y="${b-4}" width="8" height="8"><title>Saídas · ${meses[i]}: ${brl(v)}</title></rect>`);
  $('fgr').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gráfico de entradas e saídas por mês em ${fy}">${g}</svg>`;
  // tabela: entradas por imóvel e mês
- const cel=(v,i)=>`<td${i>ate?' class="fu"':''}>${v?fNum(v):''}</td>`;
+ const cel=(v,i)=>`<td${i===ma?' class="fma"':i>ate?' class="fu"':''}>${v?fNum(v):''}</td>`;
  let ant=null;
  const rows=im.map((o,ix)=>{const g1=ant&&ant!==o.m.tipo;ant=o.m.tipo;return `<tr${g1?' class="g1"':''}><th scope="row"><i class="fdot" style="--ci:${fCor[ix%fCor.length]}"></i>${esc(o.m.nome)}</th>${o.v.map(cel).join('')}</tr>`}).join('');
- $('ftab').innerHTML=`<table class="ft"><caption class="vh">Entradas por imóvel em ${fy}</caption><thead><tr><th scope="col">Imóvel</th>${meses.map(m=>`<th scope="col">${m}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${ent.map(cel).join('')}</tr></tfoot></table>`;
+ $('ftab').innerHTML=`<table class="ft"><caption class="vh">Entradas por imóvel em ${fy}</caption><thead><tr><th scope="col">Imóvel</th>${meses.map((m,i)=>`<th scope="col"${i===ma?' class="fma" aria-current="date"':''}>${m}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${ent.map(cel).join('')}</tr></tfoot></table>`;
  if(fy===Y)$('ftab').scrollLeft=$('ftab').scrollWidth;
 };
 document.querySelectorAll('.fre button').forEach(b=>b.onclick=()=>{$('fgr').dataset.r=b.dataset.r;document.querySelectorAll('.fre button').forEach(x=>x.setAttribute('aria-checked',x===b))});

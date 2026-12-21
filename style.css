@@ -561,3 +561,8 @@ button.frc{cursor:pointer}
 .fpz li{display:flex;align-items:center;gap:0}.fpz li span{flex:1}.fpz li b{font-variant-numeric:tabular-nums}
 @media(max-width:700px){.fsd{grid-template-columns:minmax(0,1fr)}.fpz{flex-direction:row;align-items:center}.fpz svg{width:140px;height:140px;flex:none}}
 .fbox{scroll-margin-top:84px}.fpz .fdot{background:var(--ci)}
+.fgr rect.fma{fill:color-mix(in srgb,var(--pri) 10%,transparent)}
+.fgr text.fmt{fill:var(--pri);font-weight:700}
+.ft .fma{background:color-mix(in srgb,var(--pri) 9%,var(--surf))}
+.ft thead th.fma{background:color-mix(in srgb,var(--pri) 18%,var(--card));color:var(--pri)}
+.ft tfoot .fma{color:var(--pri)}
