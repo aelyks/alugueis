@@ -780,7 +780,7 @@ const renderFin=()=>{
  const top=Math.max(...ent,...sai,0);let st=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000].find(s=>top/s<=5)||100000;const ymax=Math.max(st,Math.ceil(top/st)*st);
  const y=v=>pt+(H-pt-pb)*(1-v/ymax),x=i=>pl+cw*i+cw/2,bw=Math.min(36,cw*.6);
  let g='';const ma=fy===Y?M:-1; // mês atual realçado
- if(ma>=0)g+=`<rect class="fma" x="${pl+cw*ma+1}" y="${pt-6}" width="${cw-2}" height="${H-pt-pb+24}" rx="6"/>`;
+ if(ma>=0)g+=`<rect class="fma" x="${pl+cw*ma+1}" y="${pt-6}" width="${cw-2}" height="${H-pt-pb+30}" rx="6"/>`;
  for(let v=0;v<=ymax;v+=st)g+=`<line class="${v?'gl':'ax'}" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v>=1000&&W<500?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fNum(v)}</text>`;
  meses.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===ma?' class="fmt"':''}>${m}</text>`;
   let acc=0;im.map((o,ix)=>[o,ix]).sort((p,q)=>q[0].v[i]-p[0].v[i]).forEach(([o,ix])=>{const v=o.v[i];if(!v)return; // maior embaixo
