@@ -532,6 +532,17 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fbox .cn{align-items:center}
 .ft th:first-child{padding-left:10px}.ft td:last-child{padding-right:10px}
+.fleg{flex-wrap:wrap;align-items:center}
+.fre{margin-left:auto;display:inline-flex;align-items:center;gap:4px}
+.fre>span{margin-right:4px}
+.fre button{min-height:30px;padding:0 10px;font-size:13px;border-radius:99px;box-shadow:none}
+.fre button[aria-checked=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.fgr .bs,.fgr .fle,.fgr .fls,.fgr .pe,.fgr .ps{transition:opacity .2s}
+.fgr[data-r=l] .bs{opacity:.18}
+.fgr[data-r=b] :is(.fle,.fls,.pe,.ps){opacity:.12}
+.fgr[data-r=b] .bs{fill:var(--ci)}
+.fgr[data-r=l] :is(.fle,.fls){stroke-width:3}
+@media(prefers-reduced-motion:reduce){.fgr *{transition:none}}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -582,7 +593,7 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   <div class="bar"><h1>Financeiro</h1></div>
   <section class="fbox" aria-labelledby="fEST"><div class="ch"><h2 class="gt" id="fEST">Entradas e saídas</h2><div class="cn"><button type="button" id="fprev" aria-label="Ano anterior">‹</button><span class="fano" id="fano"></span><button type="button" id="fnext" aria-label="Próximo ano">›</button></div></div>
   <div class="fgr" id="fgr"></div>
-  <div class="fleg"><span class="fe">Entradas</span><span class="fs">Saídas</span></div>
+  <div class="fleg"><span class="fe">Entradas</span><span class="fs">Saídas</span><div class="fre" role="radiogroup" aria-label="Realçar no gráfico"><span>Realçar</span><button type="button" role="radio" data-r="" aria-checked="true">Tudo</button><button type="button" role="radio" data-r="l" aria-checked="false">Linhas</button><button type="button" role="radio" data-r="b" aria-checked="false">Barras</button></div></div>
   <div class="ftw" id="ftab"></div></section>
 </section></div>
 </div>
@@ -1426,7 +1437,8 @@ const renderFin=()=>{
  let g='';
  for(let v=0;v<=ymax;v+=st)g+=`<line class="${v?'gl':'ax'}" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v>=1000&&W<500?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fNum(v)}</text>`;
  meses.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${m}</text>`;
-  let acc=0;im.forEach((o,ix)=>{const v=o.v[i];if(!v)return;g+=`<rect class="bs" style="--ci:${fCor[ix%fCor.length]}" x="${x(i)-bw/2}" y="${y(acc+v)}" width="${bw}" height="${y(acc)-y(acc+v)}"><title>${esc(o.m.nome)} · ${m}: ${brl(v)}</title></rect>`;acc+=v})});
+  let acc=0;im.map((o,ix)=>[o,ix]).sort((p,q)=>q[0].v[i]-p[0].v[i]).forEach(([o,ix])=>{const v=o.v[i];if(!v)return; // maior embaixo
+ g+=`<rect class="bs" style="--ci:${fCor[ix%fCor.length]}" x="${x(i)-bw/2}" y="${y(acc+v)}" width="${bw}" height="${y(acc)-y(acc+v)}"><title>${esc(o.m.nome)} · ${m}: ${brl(v)}</title></rect>`;acc+=v})});
  let i0=ent.findIndex((v,i)=>v||sai[i]);if(i0<0)i0=ate+1; // linhas começam no 1º mês com movimento
  const pts=a=>a.map((v,i)=>[x(i),y(v),v,i]).slice(i0,ate+1);
  const pe=pts(ent),ps=pts(sai),ln=(p,c)=>p.length>1?`<polyline class="${c}" points="${p.map(q=>q[0]+','+q[1]).join(' ')}"/>`:'';
@@ -1441,6 +1453,7 @@ const renderFin=()=>{
  $('ftab').innerHTML=`<table class="ft"><caption class="vh">Entradas por imóvel em ${fy}</caption><thead><tr><th scope="col">Imóvel</th>${meses.map(m=>`<th scope="col">${m}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${ent.map(cel).join('')}</tr></tfoot></table>`;
  if(fy===Y)$('ftab').scrollLeft=$('ftab').scrollWidth;
 };
+document.querySelectorAll('.fre button').forEach(b=>b.onclick=()=>{$('fgr').dataset.r=b.dataset.r;document.querySelectorAll('.fre button').forEach(x=>x.setAttribute('aria-checked',x===b))});
 $('fprev').onclick=()=>{fy--;renderFin()};$('fnext').onclick=()=>{fy++;renderFin()};
 new ResizeObserver(()=>{if(!$('app').hidden&&$('fgr').clientWidth)renderFin()}).observe($('fgr'));
 
