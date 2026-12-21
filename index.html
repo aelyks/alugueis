@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4i">
+<link rel="stylesheet" href="style.css?v=4j">
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
 </head>
 <body>
@@ -56,7 +56,12 @@
   <h2 class="gt">Ativos <span class="cnt" id="nAt"></span></h2><div class="lst" id="lInq"></div>
   <h2 class="gt">Desativados <span class="cnt" id="nDe"></span></h2><div class="lst" id="lInqD"></div>
 </section></div>
-<div class="view" id="financeiro" role="tabpanel"><section class="pg"><h1>Financeiro</h1><p class="empty">Entradas, saídas e saldos.<br>Esta aba será construída no passo 4.</p></section></div>
+<div class="view" id="financeiro" role="tabpanel"><section class="pg">
+  <div class="bar sb"><h1>Financeiro</h1><span class="acts2"><button type="button" id="finNS">− Saída</button><button type="button" id="finNE" class="pri">+ Entrada</button></span></div>
+  <div class="fnav"><div class="cn"><button type="button" id="finPrev" aria-label="Anterior">‹</button><button type="button" id="finHoje">Hoje</button><button type="button" id="finNext" aria-label="Próximo">›</button></div><h2 id="finT" aria-live="polite"></h2>
+  <div class="seg" id="finSeg" role="radiogroup" aria-label="Período" data-v="mes"><span class="sk" aria-hidden="true"></span><button type="button" role="radio" data-t="mes" aria-checked="true">Mês</button><button type="button" role="radio" data-t="ano" aria-checked="false">Ano</button></div></div>
+  <div id="finCorpo"><p class="load">Carregando…</p></div>
+</section></div>
 </div>
 </main>
 <aside id="avisos" aria-label="Avisos"><h2>Avisos</h2><ul id="alerts"></ul><h2 class="hh">Histórico</h2><ul id="hist"></ul>
@@ -67,8 +72,8 @@
 <div id="modal" hidden><form id="mform" novalidate></form></div>
 <div id="doc" hidden><div class="dbar"><span class="mut sm" id="dinfo">Você pode clicar no texto para ajustar antes de imprimir.</span><button type="button" id="dprint" class="pri">Imprimir / salvar PDF</button><button type="button" id="dclose">Fechar</button></div><div id="dpage"></div></div>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?v=4i"></script>
+<script src="config.js?v=4j"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="app.js?v=4i"></script>
+<script src="app.js?v=4j"></script>
 </body>
 </html>

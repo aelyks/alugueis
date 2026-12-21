@@ -1,25 +1,32 @@
--- Passo 6: dados do locador (um cadastro só) e detalhes dos imóveis para o contrato.
+-- Passo 6: Financeiro (entradas e saídas além dos aluguéis).
 -- Rodar no SQL Editor do Supabase. Pode rodar mais de uma vez.
--- Depois preencha pelo site: menu do usuário > Dados do locador; e Editar imóvel (descrição e unidade consumidora).
+-- Os aluguéis e pagamentos avulsos já registrados em Recebimentos entram sozinhos como entradas;
+-- esta tabela guarda o resto: despesas (manutenção, IPTU, contas...) e outras entradas.
 
-create table if not exists locador (
-  id int primary key default 1 check (id = 1),
-  nome text, nacionalidade text default 'brasileiro', estado_civil text, rg text, cpf text, endereco text,
-  curatela boolean not null default false,
-  curador_nome text, curador_nacionalidade text default 'brasileiro', curador_estado_civil text, curador_rg text, curador_cpf text,
-  curatela_termo text default 'Termo de Curatela Provisória', curatela_vara text, curatela_processo text,
-  pix text
+create table if not exists lancamentos (
+  id uuid primary key default gen_random_uuid(),
+  data date not null,
+  tipo text not null check (tipo in ('entrada','saida')),
+  descricao text not null,
+  valor numeric(10,2) not null,
+  imovel_id uuid references imoveis(id),
+  criado_em timestamptz default now()
 );
-alter table locador enable row level security;
-grant select, insert, update on locador to authenticated;
-drop policy if exists locador_familia on locador;
-create policy locador_familia on locador for all to authenticated using (eh_permitido()) with check (eh_permitido());
+alter table lancamentos add column if not exists categoria text;
+alter table lancamentos add column if not exists forma text;            -- PIX, Espécie, Cartão, Boleto...
+alter table lancamentos add column if not exists observacao text;
+alter table lancamentos add column if not exists comprovante text;      -- caminho do arquivo no armazenamento
+alter table lancamentos add column if not exists registrado_por text default (auth.jwt() ->> 'email');
+create index if not exists lancamentos_data on lancamentos (data);
 
-alter table imoveis add column if not exists descricao text;
-alter table imoveis add column if not exists unidade_consumidora text;
+alter table lancamentos enable row level security;
+grant select, insert, update, delete on lancamentos to authenticated;
+drop policy if exists acesso_familia on lancamentos;
+create policy acesso_familia on lancamentos for all to authenticated
+  using (eh_permitido()) with check (eh_permitido());
 
 notify pgrst, 'reload schema';
 
--- Conferência: deve mostrar 1 | 2
-select (select count(*) from information_schema.tables where table_name = 'locador') as locador,
-       (select count(*) from information_schema.columns where table_name = 'imoveis' and column_name in ('descricao','unidade_consumidora')) as imoveis;
+-- Conferência: deve mostrar 5
+select count(*) from information_schema.columns
+ where table_name = 'lancamentos' and column_name in ('categoria','forma','observacao','comprovante','registrado_por');
