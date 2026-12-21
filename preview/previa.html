@@ -610,6 +610,9 @@ button.frc{cursor:pointer}
 .fxp span{display:flex;flex-direction:column;font-size:13.5px}.fxp small{color:var(--mut);font-size:12px}
 .fxp button{min-height:34px}
 .fxi{margin-top:12px}
+.fsl td.fcat{text-align:left;color:var(--mut);white-space:nowrap}
+.fsl td.fcat .fdot{margin-right:6px}
+@media(max-width:600px){.fsl .fcat{display:none}.fsl thead th:nth-child(2){display:none}.fsl tfoot td:nth-child(2){display:none}}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -663,7 +666,7 @@ button.frc{cursor:pointer}
   <section class="fbox" aria-labelledby="fEST"><div class="ch"><h2 class="gt" id="fEST">Detalhamento de entradas</h2><div class="cn"><button type="button" id="fprev" aria-label="Ano anterior">‹</button><span class="fano" id="fano"></span><button type="button" id="fnext" aria-label="Próximo ano">›</button></div></div>
   <div class="ftw" id="ftab"></div></section>
   <section class="fbox" aria-labelledby="fSAI"><div class="ch"><h2 class="gt" id="fSAI">Detalhamento de saídas</h2><div class="cn"><button type="button" id="sprev" aria-label="Mês anterior">‹</button><span class="fano fmes" id="smes"></span><button type="button" id="snext" aria-label="Próximo mês">›</button></div></div>
-  <div class="fsd"><div><div class="ftw"><table class="ft fsl"><caption class="vh">Saídas do mês</caption><thead><tr><th scope="col">Saída</th><th scope="col">Data</th><th scope="col">Valor</th></tr></thead><tbody id="slist"></tbody><tfoot id="stot"></tfoot></table></div><div id="sfx"></div><div class="fadd"><button type="button" id="nSai">+ Saída</button><button type="button" id="nFix">Saídas fixas</button></div></div>
+  <div class="fsd"><div><div class="ftw"><table class="ft fsl"><caption class="vh">Saídas do mês</caption><thead><tr><th scope="col">Saída</th><th scope="col">Categoria</th><th scope="col">Data</th><th scope="col">Valor</th></tr></thead><tbody id="slist"></tbody><tfoot id="stot"></tfoot></table></div><div id="sfx"></div><div class="fadd"><button type="button" id="nSai">+ Saída</button><button type="button" id="nFix">Saídas fixas</button></div></div>
   <figure class="fpz" id="spie"></figure></div></section>
   <section class="fbox" aria-labelledby="fSAL"><div class="ch"><h2 class="gt" id="fSAL">Saldo</h2><div class="cn"><button type="button" id="bprev" aria-label="Ano anterior">‹</button><span class="fano" id="bano"></span><button type="button" id="bnext" aria-label="Próximo ano">›</button></div></div>
 <h3 class="fsub">Entradas e saídas</h3>
@@ -723,16 +726,16 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
     out=JSON.parse(JSON.stringify(out));
     res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
  // saídas de exemplo (só na prévia)
- [[-2,5,'Conta de água',320],[-2,18,'Manutenção',850],[-1,8,'IPTU',1200],[-1,20,'Conta de luz',410],[0,6,'Pintura',950]].forEach(([k,d,descricao,valor])=>db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,d),descricao,valor}));
+ [[-2,5,'Conta de água',320,'Taxas'],[-2,18,'Manutenção',850,'Manutenção'],[-1,8,'IPTU',1200,'Taxas'],[-1,20,'Conta de luz',410,'Taxas'],[-1,12,'Supermercado',640,'Alimentação'],[-1,15,'Farmácia',180,'Remédios'],[-1,22,'Uber',95,'Transporte'],[0,6,'Pintura',950,'Manutenção'],[0,10,'Mercado',420,'Alimentação']].forEach(([k,d,descricao,valor,categoria])=>db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,d),descricao,valor,categoria}));
  // histórico de exemplo: pagamentos e saídas desde jan/2025 até 3 meses atrás (só na prévia)
  {let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
   for(let k=-(M+12);k<=-3;k++){
    db.contratos.slice(0,6).forEach(c=>{if(r()<.12)return;const d=new Date(Y,M+k,Math.max(1,c.dia_vencimento-1)),v=c.valor-(k<-M?100:0);db.pagamentos.push({id:id(),contrato_id:c.id,referencia:dm(0,k,1),pago_em:iso(d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:'exemplo.pdf'})});
-   [['Conta de luz',300,250],['Conta de água',150,120],['Manutenção',0,2500]].forEach(([descricao,b,var_])=>{const v=Math.round(b+r()*var_);if(v>50)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,1+Math.floor(r()*27)),descricao,valor:v})});
-   if((M+k)%12===1)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,15),descricao:'IPTU',valor:3200})}}
+   [['Conta de luz',300,250],['Conta de água',150,120],['Manutenção',0,2500]].forEach(([descricao,b,var_])=>{const v=Math.round(b+r()*var_);if(v>50)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,1+Math.floor(r()*27)),descricao,valor:v,categoria:descricao==='Manutenção'?'Manutenção':'Taxas'})});
+   if((M+k)%12===1)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,15),descricao:'IPTU',valor:3200,categoria:'Taxas'})}}
  // lançamentos das fixas nos meses passados (exemplo)
  for(let k=-(M+12);k<=-2;k++){const ref=dm(0,k,1).slice(0,7),y=new Date(Y,M+k,1).getFullYear(),ent=db.pagamentos.filter(p=>p.pago_em.startsWith(ref)).reduce((t,p)=>t+p.valor,0);
-  db.saidas_fixas.forEach(f=>{const v=Math.round((f.base==='salario_minimo'?(y<2026?1518:1621):ent)*f.percentual)/100;db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k+1,0),descricao:f.nome,valor:v,fixa_id:f.id})})}
+  db.saidas_fixas.forEach(f=>{const v=Math.round((f.base==='salario_minimo'?(y<2026?1518:1621):ent)*f.percentual)/100;db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k+1,0),descricao:f.nome,valor:v,fixa_id:f.id,categoria:'Fixas'})})}
  let cb;
  window.supabase={createClient:()=>({from:q,auth:{
   onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
@@ -1494,6 +1497,10 @@ addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize'
 // ---------- financeiro: entradas e saídas ----------
 // Entradas = pagamentos registrados (mensalidades e avulsos), pela data do pagamento, por imóvel.
 // Saídas = tabela lancamentos (tipo 'saida'), pela data.
+const CATS=['Alimentação','Remédios','Transporte','Manutenção','Compras','Taxas','Outros'];
+const catCor={'Alimentação':'#f59e0b','Remédios':'#ec4899','Transporte':'#0ea5e9','Manutenção':'#a855f7','Compras':'#6366f1','Taxas':'#64748b','Outros':'#94a3b8'};
+const fxCor=['#14b8a6','#84cc16','#06b6d4','#eab308','#8b5cf6'];
+const catDe=l=>l.fixa_id?'Fixas':CATS.includes(l.categoria)?l.categoria:'Outros';
 let fy=Y,saidas=[],saidasMan=[],fixas=[],salMin=[],ry2=Y,rm2=M,sy=Y,sm=M,by=Y;
 const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b','#ec4899','#06b6d4','#eab308'];
 const carregarFin=async()=>{
@@ -1584,15 +1591,16 @@ const renderSai=()=>{
  $('sprev').disabled=sy*12+sm<=i0.getFullYear()*12+i0.getMonth();$('snext').disabled=sy*12+sm>=Y*12+M;
  const tot=sd.reduce((t,l)=>t+(+l.valor||0),0);
  const nm=id=>imoveis.find(m=>m.id===id)?.nome;
- $('slist').innerHTML=sd.length?sd.map((l,i)=>`<tr data-l="${l.id}" tabindex="0" title="Editar"><th scope="row"><span class="fn">${i+1}</span>${l.fixa_id?'<span class="fxt">Fixa</span>':''}${esc(l.descricao)}${l.imovel_id?`<small> · ${esc(nm(l.imovel_id)||'')}</small>`:''}</th><td>${fmtD(l.data)}</td><td>${brl(l.valor)}</td></tr>`).join('')
-  :`<tr><td colspan="3" class="fvz">Nenhuma saída em ${mesesL[sm]}.</td></tr>`;
+ $('slist').innerHTML=sd.length?sd.map((l,i)=>`<tr data-l="${l.id}" tabindex="0" title="Editar"><th scope="row"><span class="fn">${i+1}</span>${l.fixa_id?'<span class="fxt">Fixa</span>':''}${esc(l.descricao)}${l.imovel_id?`<small> · ${esc(nm(l.imovel_id)||'')}</small>`:''}</th><td class="fcat">${l.fixa_id?'':`<i class="fdot" style="--ci:${catCor[catDe(l)]}"></i>${catDe(l)}`}</td><td>${fmtD(l.data)}</td><td>${brl(l.valor)}</td></tr>`).join('')
+  :`<tr><td colspan="4" class="fvz">Nenhuma saída em ${mesesL[sm]}.</td></tr>`;
  const fp=fixasPend(sy,sm);
  const fAtiv=fixas.filter(f=>f.ativo!==false&&pd(f.inicio)<=new Date(sy,sm+1,0)&&(!f.fim||pd(f.fim)>=new Date(sy,sm,1)));
  $('sfx').innerHTML=sy===Y&&sm===M&&fAtiv.length?`<p class="mut sm fxi">Saídas fixas de ${mesesL[sm]}: lançar de 01 a 05/${String((sm+1)%12+1).padStart(2,'0')}, com data dentro de ${mesesL[sm]}.</p>`:fp.length?`<h3 class="fsub">Fixas a lançar em ${mesesL[sm]}</h3>${fp.map(p=>`<div class="fxp"><span><b>${esc(p.f.nome)}</b><small>${regraTxt(p.f)} · ${brl(p.valor)}</small></span><button type="button" data-lf="${p.f.id}">Lançar</button></div>`).join('')}`:'';
- $('stot').innerHTML=sd.length?`<tr><th scope="row">Total</th><td></td><td>${brl(tot)}</td></tr>`:'';
- // pizza agrupada pela descrição
- const g={};sd.forEach(l=>{const k=(l.descricao||'Outros').trim(),kk=k.toLowerCase();(g[kk]=g[kk]||{n:k,v:0}).v+=+l.valor||0});
- const fat=Object.values(g).sort((a,b)=>b.v-a.v);fat.forEach((f,i)=>f.cor=fCor[i%fCor.length]);
+ $('stot').innerHTML=sd.length?`<tr><th scope="row">Total</th><td></td><td></td><td>${brl(tot)}</td></tr>`:'';
+ // pizza agrupada pela categoria; cada saída fixa é uma fatia separada
+ const g={};sd.forEach(l=>{const fx=l.fixa_id&&fixas.findIndex(f=>f.id===l.fixa_id),kk=l.fixa_id?'fx:'+l.fixa_id:catDe(l);
+  (g[kk]=g[kk]||{n:l.fixa_id?`Fixa · ${(fixas[fx]?.nome||l.descricao||'').trim()}`:kk,v:0,cor:l.fixa_id?fxCor[(fx<0?0:fx)%fxCor.length]:catCor[kk]}).v+=+l.valor||0});
+ const fat=Object.values(g).sort((a,b)=>b.v-a.v);
  // base = entradas do mês; a fatia "Restante" é o que sobra delas depois das saídas
  const ent=pagsTodos.filter(p=>{const d=pd(p.pago_em);return d.getFullYear()===sy&&d.getMonth()===sm}).reduce((t,p)=>t+(+p.valor||0),0);
  if(ent>tot)fat.push({n:'Restante das entradas',v:ent-tot,cor:'var(--ok)',r:1});
@@ -1609,8 +1617,9 @@ const renderSai=()=>{
 };
 const formSaida=(l,pre)=>{
  janela({titulo:l?'Editar saída':pre?'Lançar saída fixa':'Nova saída',tabela:'lancamentos',id:l?.id,v:l||{data:sy===Y&&sm===M?iso(hoje):iso(new Date(sy,sm+1,0)),...pre},
-  antes:d=>{d.tipo='saida';if(pre?.fixa_id)d.fixa_id=pre.fixa_id},
-  campos:[{k:'descricao',l:'Descrição',req:1,attr:' list="dlsai" placeholder="Ex.: Conta de luz, IPTU, Manutenção" autocomplete="off"'},
+  antes:d=>{d.tipo='saida';if(pre?.fixa_id)d.fixa_id=pre.fixa_id;if(l?.fixa_id||pre?.fixa_id)d.categoria='Fixas'},
+  campos:[{k:'descricao',l:'Descrição',req:1,attr:' list="dlsai" placeholder="Ex.: Conta de luz, IPTU, Pintura" autocomplete="off"'},
+   ...((l?.fixa_id||pre?.fixa_id)?[]:[{k:'categoria',l:'Categoria',opts:[['','Escolha...'],...CATS.map(c=>[c,c])],req:1}]),
    [{k:'data',l:'Data',t:'date',req:1},{k:'valor',l:'Valor (R$)',t:'number',req:1}],
    {k:'imovel_id',l:'Imóvel (opcional)',opts:[['','Geral (nenhum)'],...imoveis.map(m=>[m.id,m.nome])]}]});
  const dl=document.createElement('datalist');dl.id='dlsai';
