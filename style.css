@@ -582,3 +582,6 @@ button.frc{cursor:pointer}
 .fmes{white-space:nowrap}
 @media(max-width:600px){.fbox .ch{flex-wrap:wrap;gap:8px}.fbox .cn{margin-left:auto}}
 @media(max-width:480px){.fpz{flex-direction:column}}
+.fsub{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 0}
+.ftw{margin-top:4px}
+.fim{display:inline-flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px}.fim span{gap:0}

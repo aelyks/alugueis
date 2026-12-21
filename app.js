@@ -749,7 +749,7 @@ let fy=Y,saidas=[],ry2=Y,rm2=M,sy=Y,sm=M,by=Y;
 const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b','#ec4899','#06b6d4','#eab308'];
 const carregarFin=async()=>{const r=await sb.from('lancamentos').select('*').eq('tipo','saida');saidas=r.error?[]:r.data;renderFin()};
 const fNum=v=>Math.round(+v||0).toLocaleString('pt-BR');
-const fDados=()=>{
+const fDados=(fy)=>{
  const im=imoveis.map(m=>({m,v:Array(12).fill(0)})),porId=Object.fromEntries(im.map(x=>[x.m.id,x]));
  const cIm=Object.fromEntries(contratosTodos.map(c=>[c.id,c.imovel_id]));
  pagsTodos.forEach(p=>{const d=pd(p.pago_em);if(d.getFullYear()!==fy)return;const x=porId[cIm[p.contrato_id]];if(x)x.v[d.getMonth()]+=+p.valor||0});
@@ -768,18 +768,14 @@ const renderRes=()=>{
  $('fres').innerHTML=`<button type="button" class="frc" data-ir="e" style="--c:var(--ok)" title="Ver detalhamento de entradas"><span>Entradas</span><b>${brl(e)}</b><small>${n(pg.length,'pagamento','pagamentos')}</small></button>
  <button type="button" class="frc" data-ir="s" style="--c:var(--red)" title="Ver detalhamento de saídas"><span>Saídas</span><b>${brl(s)}</b><small>${n(sd.length,'lançamento','lançamentos')}</small></button>
  <button type="button" class="frc" data-ir="b" title="Ver saldo" style="--c:${b<0?'var(--red)':'var(--pri)'}"><span>Saldo</span><b class="${b<0?'neg':''}">${brl(b)}</b><small>entradas − saídas</small></button>`};
-const renderFin=()=>{
- if(!$('fgr'))return;
- renderRes();renderSai();renderSal();
- $('fano').textContent=fy;
- const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
- $('fprev').disabled=fy<=Math.min(...anos);$('fnext').disabled=fy>=Y;
- const {im,ent,sai,ate}=fDados();
- // gráfico
+// gráfico de barras (entradas por imóvel) e linhas (entradas e saídas), na seção Saldo, pelo ano do Saldo
+const renderBar=()=>{const fy=by;
+ const {im,ent,sai,ate}=fDados(fy);
+ $('fim').innerHTML=im.map((o,ix)=>`<span><i class="fdot" style="--ci:${fCor[ix%fCor.length]}"></i>${esc(o.m.nome)}</span>`).join('');
  const W=Math.max(280,$('fgr').clientWidth||600),H=W<500?220:260,pl=W<500?38:48,pr=8,pt=12,pb=26,cw=(W-pl-pr)/12;
  const top=Math.max(...ent,...sai,0);let st=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000].find(s=>top/s<=5)||100000;const ymax=Math.max(st,Math.ceil(top/st)*st);
  const y=v=>pt+(H-pt-pb)*(1-v/ymax),x=i=>pl+cw*i+cw/2,bw=Math.min(36,cw*.6);
- let g='';const ma=fy===Y?M:-1; // mês atual realçado
+ let g='';const ma=fy===Y?M:-1;
  if(ma>=0)g+=`<rect class="fma" x="${pl+cw*ma+1}" y="${pt-6}" width="${cw-2}" height="${H-pt-pb+30}" rx="6"/>`;
  for(let v=0;v<=ymax;v+=st)g+=`<line class="${v?'gl':'ax'}" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v>=1000&&W<500?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fNum(v)}</text>`;
  meses.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===ma?' class="fmt"':''}>${m}</text>`;
@@ -792,6 +788,15 @@ const renderFin=()=>{
  pe.forEach(([a,b,v,i])=>g+=`<circle class="pe" cx="${a}" cy="${b}" r="4.5"><title>Entradas · ${meses[i]}: ${brl(v)}</title></circle>`);
  ps.forEach(([a,b,v,i])=>g+=`<rect class="ps" x="${a-4}" y="${b-4}" width="8" height="8"><title>Saídas · ${meses[i]}: ${brl(v)}</title></rect>`);
  $('fgr').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gráfico de entradas e saídas por mês em ${fy}">${g}</svg>`;
+};
+const renderFin=()=>{
+ if(!$('ftab'))return;
+ renderRes();renderSai();renderSal();
+ $('fano').textContent=fy;
+ const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
+ $('fprev').disabled=fy<=Math.min(...anos);$('fnext').disabled=fy>=Y;
+ const {im,ent,ate}=fDados(fy);
+ const ma=fy===Y?M:-1; // mês atual realçado
  // tabela: entradas por imóvel e mês
  const cel=(v,i)=>`<td${i===ma?' class="fma"':i>ate?' class="fu"':''}>${v?fNum(v):''}</td>`;
  let ant=null;
@@ -847,7 +852,7 @@ $('slist').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.c
 $('sprev').onclick=()=>{if(--sm<0){sm=11;sy--}renderSai()};$('snext').onclick=()=>{if(++sm>11){sm=0;sy++}renderSai()};
 // saldo acumulado mês a mês (tudo que entrou menos tudo que saiu até o fim de cada mês)
 const renderSal=()=>{
- $('bano').textContent=by;
+ $('bano').textContent=by;renderBar();
  const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
  $('bprev').disabled=by<=Math.min(...anos);$('bnext').disabled=by>=Y;
  const k=d=>{const x=pd(d);return x.getFullYear()*12+x.getMonth()};
@@ -878,7 +883,7 @@ const renderSal=()=>{
 $('bprev').onclick=()=>{by--;renderSal()};$('bnext').onclick=()=>{by++;renderSal()};
 new ResizeObserver(()=>{if(!$('app').hidden&&$('bgr').clientWidth)renderSal()}).observe($('bgr'));
 $('fprev').onclick=()=>{fy--;renderFin()};$('fnext').onclick=()=>{fy++;renderFin()};
-new ResizeObserver(()=>{if(!$('app').hidden&&$('fgr').clientWidth)renderFin()}).observe($('fgr'));
+new ResizeObserver(()=>{if(!$('app').hidden&&$('fgr').clientWidth)renderBar()}).observe($('fgr'));
 
 // ---------- abas ----------
 const ids=['painel','recebimentos','contratos','inquilinos','financeiro'];
