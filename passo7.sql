@@ -1,6 +1,7 @@
 -- Passo 7: dados do locador (um cadastro só) e detalhes dos imóveis para o contrato.
 -- Rodar no SQL Editor do Supabase. Pode rodar mais de uma vez.
--- Depois preencha pelo site: menu do usuário > Dados do locador; e Editar imóvel (descrição e unidade consumidora).
+-- Depois preencha pelo site: menu do usuário > Dados do locador (uma vez só); e Editar imóvel (descrição e unidade consumidora).
+-- Rode ANTES de usar o site novo: sem ele, enviar contrato assinado dá erro.
 
 create table if not exists locador (
   id int primary key default 1 check (id = 1),
@@ -23,3 +24,7 @@ notify pgrst, 'reload schema';
 -- Conferência: deve mostrar 1 | 2
 select (select count(*) from information_schema.tables where table_name = 'locador') as locador,
        (select count(*) from information_schema.columns where table_name = 'imoveis' and column_name in ('descricao','unidade_consumidora')) as imoveis;
+
+-- Aviso para registrar a nova unidade consumidora quando um contrato novo fica ativo
+alter table contratos add column if not exists uc_pendente boolean not null default false;
+notify pgrst, 'reload schema';

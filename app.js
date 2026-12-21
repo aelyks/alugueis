@@ -55,9 +55,10 @@ const montar=()=>{
  avisos=[
   ...ocup.filter(i=>i.st==='atr').map(i=>({k:'atr',i,c:'var(--red)',t:`Aluguel atrasado · ${i.n}`,d:`${i.inq}, venceu dia ${i.dv}`})),
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
+  ...ocup.filter(i=>i.c.uc_pendente).map(i=>({k:'uc',i,c:'var(--warn)',t:`Registrar unidade consumidora · ${i.n}`,d:`Novo inquilino: ${i.inq}`})),
   ...ocup.filter(i=>i.diasFim<=35).map(i=>({k:'fim',i,c:i.diasFim<0?'var(--red)':'var(--warn)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
- renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarFin();carregarHist();fit();notificar();
+ renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();notificar();
 };
 
 
@@ -86,7 +87,6 @@ const descreve=(t,d,novo,del)=>{d=d||{};const v=del?'Excluiu':novo?({inquilinos:
  if(t==='imoveis')return `${v} imóvel · ${d.nome||''}`;
  if(t==='locador')return 'Editou os dados do locador';
  if(t==='contratos')return `${v} contrato · ${rotuloCon(d)}`;
- if(t==='lancamentos')return `${del?'Excluiu':novo?'Registrou':'Editou'} ${d.tipo==='saida'?'saída':'entrada'} · ${d.descricao||''} · ${brl(d.valor)}`;
  if(t==='pagamentos'){const c=contratosTodos.find(x=>x.id===d.contrato_id);return `${v} pagamento${d.avulso?' avulso':''} · ${rotuloCon(c)} · ${d.avulso?esc(d.descricao||''):refCurta(d.referencia)} · ${brl(d.valor)}`}
  return `${v} registro`};
 const registrar=async acao=>{try{await sb.from('historico').insert({acao,usuario:eu.nome||eu.email})}catch(e){}carregarHist()};
@@ -402,7 +402,6 @@ const renderRec=()=>{
  // seções vazias ficam ocultas
  {const sc=(id,n)=>{const l=$(id),h=l.previousElementSibling;l.hidden=!n;if(h)h.hidden=!n};sc('lRecA',atr.length);sc('lRecP',pend.length);sc('lRecE',emp.length);sc('lRecG',pag.length)}
  badge('recebimentos',atr.length+emp.length);
- renderFin();
  // avisos de comprovante pendente (pagamento registrado sem o recibo assinado/comprovante)
  avisos=[...avisos.filter(a=>a.k!=='comp'),...emp.map(e=>{const im=imoveis.find(x=>x.id===e.c.imovel_id),q=inquilinos.find(x=>x.id===e.c.inquilino_id);
   return {k:'comp',id:'comp:'+e.p.id,con:e.c,p:e.p,c:'var(--warn)',t:`Comprovante pendente · ${im?.nome||''}`,d:`${q?.nome||''}, pago em ${fmtD(e.p.pago_em)}`}})];renderAvisos();
@@ -519,7 +518,17 @@ const escolheArquivoSo=(pasta,id,ok)=>{const i=document.createElement('input');i
  i.click()};
 const abreArquivo=async cam=>{const r=await sb.storage.from('documentos').createSignedUrl(cam,300);
  if(r.error||!r.data?.signedUrl)return toast('Não foi possível abrir o arquivo.');window.open(r.data.signedUrl,'_blank','noopener')};
-const enviarContrato=c=>escolheArquivo('contratos',c.id,'contrato_assinado','contratos',{assinatura_pendente:false},async()=>{registrar(`Enviou contrato assinado · ${rotuloCon(c)}`);toast('Contrato assinado salvo. Agora está ativo.');await carregar()});
+const enviarContrato=c=>escolheArquivo('contratos',c.id,'contrato_assinado','contratos',c.assinatura_pendente?{assinatura_pendente:false,uc_pendente:true}:{assinatura_pendente:false},async()=>{registrar(`Enviou contrato assinado · ${rotuloCon(c)}`);toast(c.assinatura_pendente?'Contrato ativo. Registre a nova unidade consumidora (aviso ao lado).':'Contrato assinado salvo.');await carregar()});
+// nova unidade consumidora (energia) quando entra inquilino novo
+const formUC=i=>{const f=$('mform');f.className='';
+ f.innerHTML=`<h2>Unidade consumidora · ${esc(i.n)}</h2><p class="mut sm">Novo inquilino: ${esc(i.inq||'')}. Informe o número da unidade consumidora de energia depois da troca de titularidade.</p>
+  <label><span>Unidade consumidora</span><input id="uc_n" value="${esc(i.m.unidade_consumidora||'')}" inputmode="numeric" required></label>
+  <p class="err" id="ferr" role="alert"></p><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
+ $('modal').hidden=false;$('uc_n').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
+ f.onsubmit=async e=>{e.preventDefault();const v=$('uc_n').value.trim();if(!v){$('ferr').textContent='Informe a unidade consumidora.';return}
+  $('fok').disabled=true;const a=await sb.from('imoveis').update({unidade_consumidora:v}).eq('id',i.m.id);const b=a.error?a:await sb.from('contratos').update({uc_pendente:false}).eq('id',i.c.id);$('fok').disabled=false;
+  if(b.error){$('ferr').textContent='Não foi possível salvar: '+b.error.message;return}
+  fecha();toast('Unidade consumidora registrada');registrar(`Registrou unidade consumidora · ${i.n}`);await carregar()}};
 const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';
  i.onchange=async()=>{const a=i.files[0];if(!a)return;if(a.size>10*1024*1024)return toast('Arquivo muito grande (máximo 10 MB).');
   const ext=(a.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf',cam=`${p.id}/${Date.now()}.${ext}`;
@@ -672,100 +681,9 @@ const docContrato=c=>{if(!c.assinatura_pendente){if((c.aditivos||[]).length)retu
  <p style="margin-top:18px">Por estarem de justo acordo, as partes assinam o presente contrato, em 2 vias de idêntico teor:</p>
  <div class="assn"><p>${esc(m.cidade||'')}, ${esc(dataExt(hoje))}.</p>
  <div>${locAss(L)}<br><span style="font-weight:400">LOCADOR</span></div>
- <div>${F(q.nome,'locatário')}<br><span style="font-weight:400">LOCATÁRIO</span></div></div>
+ <div><b>${F(q.nome,'locatário')}</b><br><span style="font-weight:400">LOCATÁRIO</span></div></div>
  </div>`);
 };
-
-// ---------- financeiro: entradas (aluguéis e avulsos de Recebimentos + lançamentos manuais), saídas e saldos ----------
-// Conta pelo dia em que o dinheiro entrou/saiu (data do pagamento). Começa em dezembro/2026, como as cobranças.
-const CAT_S=['Manutenção e reparos','Energia','Água','IPTU','Condomínio e limpeza','Impostos','Taxas bancárias','Serviços (mão de obra)','Material','Outros'];
-const CAT_E=['Reembolso','Caução','Multa ou acerto','Outros'];
-const FORMAS=['PIX','Espécie','Cartão','Boleto','Transferência'];
-let lancs=[],lancOk=false,fy=Y,fm=M,fano=false;
-const carregarFin=async()=>{const r=await sb.from('lancamentos').select('*').order('data');
- if(r.error){$('finCorpo').innerHTML=`<p class="err">Não foi possível carregar o financeiro: ${esc(r.error.message)}<br>Se ainda não rodou, rode o passo6.sql no Supabase.</p>`;fit();return}
- lancs=r.data;lancOk=true;renderFin()};
-// todos os movimentos num formato só
-const movimentos=()=>{const ini=INICIO_COBRANCA,out=[],gs={};
- for(const p of pagsTodos){if(p.pago_em<ini)continue;const c=contratosTodos.find(x=>x.id===p.contrato_id);
-  if(p.grupo){if(gs[p.grupo]){const g=gs[p.grupo];g.valor+= +p.valor;g.n++;if(p.referencia>g.ate)g.ate=p.referencia;if(p.referencia<g.de){g.de=p.referencia;g.p=p}continue}}
-  const im=imoveis.find(x=>x.id===c?.imovel_id),q=inquilinos.find(x=>x.id===c?.inquilino_id);
-  const m={o:'pag',p,c,data:p.pago_em,tipo:'entrada',valor:+p.valor,imovel_id:c?.imovel_id||null,imovel:im?.nome||'',quem:q?.nome||'',
-   cat:p.avulso?'Avulso':'Aluguel',desc:p.avulso?(p.descricao||'Pagamento avulso'):'Aluguel',de:p.referencia,ate:p.referencia,n:1,forma:p.forma||''};
-  if(p.grupo)gs[p.grupo]=m;out.push(m)}
- for(const m of out)if(m.n>1)m.desc=`Aluguel · ${m.n} mensalidades (${refCurta(m.de)} a ${refCurta(m.ate)})`;else if(m.o==='pag'&&!m.p.avulso)m.desc=`Aluguel · ${refCurta(m.de)}`;
- for(const l of lancs){if(l.data<ini)continue;const im=imoveis.find(x=>x.id===l.imovel_id);
-  out.push({o:'lan',l,data:l.data,tipo:l.tipo,valor:+l.valor,imovel_id:l.imovel_id||null,imovel:im?.nome||'',quem:'',cat:l.categoria||'Outros',desc:l.descricao,forma:l.forma||''})}
- return out.sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:0)};
-const somaT=(ms,t)=>Math.round(ms.filter(x=>x.tipo===t).reduce((a,x)=>a+x.valor,0)*100)/100;
-const renderFin=()=>{if(!lancOk)return;
- const base=pd(INICIO_COBRANCA),bY=base.getFullYear(),bM=base.getMonth();
- if(fano){if(fy<bY)fy=bY}else if(fy*12+fm<bY*12+bM){fy=bY;fm=bM}
- const todos=movimentos();
- const de=fano?iso(new Date(fy,0,1)):refDe(fy,fm),ate=fano?iso(new Date(fy,11,31)):iso(new Date(fy,fm+1,0));
- const ms=todos.filter(x=>x.data>=de&&x.data<=ate),antes=todos.filter(x=>x.data<de),ateFim=todos.filter(x=>x.data<=ate);
- const E=somaT(ms,'entrada'),S=somaT(ms,'saida'),Sd=Math.round((E-S)*100)/100,Ac=Math.round((somaT(ateFim,'entrada')-somaT(ateFim,'saida'))*100)/100;
- $('finT').textContent=fano?String(fy):`${mesesL[fm][0].toUpperCase()+mesesL[fm].slice(1)} de ${fy}`;
- $('finPrev').disabled=fano?fy<=bY:fy*12+fm<=bY*12+bM;
- const sg=$('finSeg');sg.dataset.v=fano?'out':'mes';sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',(b.dataset.t==='ano')===fano));
- const sinal=v=>v<0?'neg':v>0?'pos':'';
- const tile=(t,v,cl,sub)=>`<div class="ft2 ${cl}"><span>${t}</span><b>${brl(v)}</b>${sub?`<small>${sub}</small>`:''}</div>`;
- let h=`<div class="tiles">${tile('Entradas',E,'e')}${tile('Saídas',S,'s')}${tile(fano?'Saldo do ano':'Saldo do mês',Sd,sinal(Sd))}${tile('Saldo acumulado',Ac,sinal(Ac),'desde dez/2026')}</div>`;
- // por imóvel
- const lin=[...imoveis.map(m=>({n:m.nome,id:m.id})),{n:'Geral (sem imóvel)',id:null}].map(r=>{const x=ms.filter(m=>(m.imovel_id||null)===r.id);return {...r,e:somaT(x,'entrada'),s:somaT(x,'saida')}}).filter(r=>r.id||r.e||r.s);
- const tab=(cab,linhas,tot)=>`<div class="tbw"><table class="tb"><thead><tr>${cab.map((c,i)=>`<th${i?' class="r"':''}>${c}</th>`).join('')}</tr></thead><tbody>${linhas}</tbody>${tot?`<tfoot>${tot}</tfoot>`:''}</table></div>`;
- const nb=v=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
- const vl=(v,cl='')=>`<td class="r ${cl}">${v?nb(v):'<span class="mut">–</span>'}</td>`;
- h+=`<h2 class="gt">Por imóvel</h2>`+tab(['Imóvel','Entradas (R$)','Saídas (R$)','Saldo (R$)'],lin.map(r=>`<tr><td>${esc(r.n)}</td>${vl(r.e,'e')}${vl(r.s,'s')}${vl(Math.round((r.e-r.s)*100)/100,sinal(r.e-r.s))}</tr>`).join(''),
-  `<tr><td>Total</td>${vl(E,'e')}${vl(S,'s')}${vl(Sd,sinal(Sd))}</tr>`);
- if(fano){let ac=Math.round((somaT(antes,'entrada')-somaT(antes,'saida'))*100)/100;const rows=[];
-  for(let m=0;m<12;m++){if(fy*12+m<bY*12+bM)continue;const a=refDe(fy,m),b=iso(new Date(fy,m+1,0)),x=ms.filter(z=>z.data>=a&&z.data<=b),e=somaT(x,'entrada'),s=somaT(x,'saida'),sd=Math.round((e-s)*100)/100;ac=Math.round((ac+sd)*100)/100;
-   const fut=fy*12+m>Y*12+M&&!x.length;rows.push(`<tr class="lk${fut?' fut':''}" data-m="${m}" tabindex="0" title="Ver ${mesesL[m]}"><td>${mesesL[m][0].toUpperCase()+mesesL[m].slice(1)}</td>${vl(e,'e')}${vl(s,'s')}${vl(sd,sinal(sd))}<td class="r ${fut?'':sinal(ac)}">${fut?'<span class="mut">–</span>':nb(ac)}</td></tr>`)}
-  h+=`<h2 class="gt">Mês a mês</h2>`+tab(['Mês','Entradas','Saídas','Saldo','Acumulado'],rows.join(''))}
- // saídas por categoria
- const cats={};ms.filter(x=>x.tipo==='saida').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.valor);
- const ck=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]);
- if(ck.length)h+=`<h2 class="gt">Saídas por categoria</h2><div class="cats">${ck.map(k=>`<span class="ch"><span>${esc(k)}</span><b>${brl(cats[k])}</b><small>${Math.round(cats[k]/S*100)}%</small></span>`).join('')}</div>`;
- // lançamentos
- if(!fano){const IGf={up:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',ed:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'};
-  const ig=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IGf[k]}</svg>`;
-  const li=(x,i)=>{const ch=[`<span class="ch">${fmtD(x.data)}</span>`,`<span class="ch">${esc(x.cat)}</span>`];if(x.imovel)ch.push(`<span class="ch">${esc(x.imovel)}</span>`);if(x.quem)ch.push(`<span class="ch">${esc(x.quem)}</span>`);if(x.forma)ch.push(`<span class="ch">${esc(x.forma)}</span>`);
-   const ac=x.o==='pag'?`<button type="button" data-fa="rec">${ig('doc')}<span class="lg">${x.p.recibo_assinado?'Comprovante':'Recibo'}</span></button>`
-    :`${x.l.comprovante?`<button type="button" data-fa="vcp">${ig('doc')}<span class="lg">Comprovante</span></button>`:`<button type="button" data-fa="cp" title="Anexar comprovante">${ig('up')}<span class="lg">Anexar</span></button>`}<button type="button" data-fa="ed" title="Editar">${ig('ed')}<span class="lg">Editar</span></button>`;
-   return `<div class="it fl ${x.tipo==='saida'?'s':'e'}" data-k="${i}"><div><b>${esc(x.desc)}</b><div class="chs">${ch.join('')}</div></div><div class="vv ${x.tipo==='saida'?'s':'e'}">${x.tipo==='saida'?'−':'+'} ${brl(x.valor)}</div><div class="acts">${ac}</div></div>`};
-  finLista=ms;
-  h+=`<h2 class="gt">Lançamentos <span class="cnt">${ms.length}</span></h2>`+(ms.length?`<div class="lst" id="lFin">${ms.map(li).join('')}</div>`:`<div class="lst"><p class="mut">Nenhuma entrada ou saída neste mês.</p></div>`)}
- h+=`<button type="button" class="vmais" id="finCsv">Baixar planilha (${fano?'ano':'mês'})</button>`;
- finCsvDados=ms;
- $('finCorpo').innerHTML=h;fit()};
-let finLista=[],finCsvDados=[];
-const formLanc=(tipo,l)=>{const sai=tipo==='saida';
- janela({titulo:(l?'Editar ':'Nova ')+(sai?'saída':'entrada'),tabela:'lancamentos',id:l?.id,v:l||{data:iso(hoje)},
-  campos:[{k:'descricao',l:sai?'Descrição (ex.: conserto do chuveiro)':'Descrição',req:1},[{k:'valor',l:'Valor (R$)',t:'number',req:1},{k:'data',l:'Data',t:'date',req:1}],
-   [{k:'categoria',l:'Categoria',opts:(sai?CAT_S:CAT_E).map(c=>[c,c]),def:'Outros'},{k:'imovel_id',l:'Imóvel',opts:[['','Geral (nenhum)'],...imoveis.map(m=>[m.id,m.nome])]}],
-   {k:'forma',l:'Forma de pagamento',opts:[['',''],...FORMAS.map(f=>[f,f])]},{k:'observacao',l:'Observação',t:'area'}],
-  antes:d=>{d.tipo=tipo;if(!(d.valor>0))return'Informe um valor maior que zero.'},
-  depois:()=>toast(l?'Salvo':sai?'Saída registrada':'Entrada registrada')})};
-$('finNS').onclick=()=>formLanc('saida');$('finNE').onclick=()=>formLanc('entrada');
-$('finPrev').onclick=()=>{if(fano)fy--;else{const d=new Date(fy,fm-1,1);fy=d.getFullYear();fm=d.getMonth()}renderFin()};
-$('finNext').onclick=()=>{if(fano)fy++;else{const d=new Date(fy,fm+1,1);fy=d.getFullYear();fm=d.getMonth()}renderFin()};
-$('finHoje').onclick=()=>{fy=Y;fm=M;renderFin()};
-$('finSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{fano=b.dataset.t==='ano';renderFin()});
-$('financeiro').addEventListener('click',e=>{
- const tr=e.target.closest('tr.lk');if(tr){fano=false;fm=+tr.dataset.m;renderFin();return}
- if(e.target.closest('#finCsv'))return baixarCsv();
- const b=e.target.closest('#lFin [data-fa]');if(!b)return;const x=finLista[+b.closest('.it').dataset.k];if(!x)return;
- const a=b.dataset.fa;
- if(a==='rec')return x.p.recibo_assinado?verAssinado(x.p):recibo(x.c,x.p,+x.p.recibo_vias||2);
- if(a==='ed')return formLanc(x.l.tipo,x.l);
- if(a==='vcp')return abreArquivo(x.l.comprovante);
- if(a==='cp')escolheArquivo('lancamentos',x.l.id,'comprovante','lancamentos',{},()=>{registrar(`Anexou comprovante · ${x.l.descricao}`);toast('Comprovante salvo');carregarFin()})});
-$('financeiro').addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr.lk');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tr.click()}});
-const baixarCsv=()=>{if(window.PREVIA)return toast('Na prévia o download fica desativado. No site, este botão baixa uma planilha que abre no Excel.');const n=v=>v.toFixed(2).replace('.',','),q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
- const linhas=[['Data','Tipo','Descrição','Categoria','Imóvel','Inquilino','Forma','Valor'].join(';'),
-  ...[...finCsvDados].reverse().map(x=>[fmtD(x.data),x.tipo==='saida'?'Saída':'Entrada',q(x.desc),q(x.cat),q(x.imovel),q(x.quem),q(x.forma),(x.tipo==='saida'?'-':'')+n(x.valor)].join(';'))];
- const blob=new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=u;a.download=`financeiro-${fano?fy:refDe(fy,fm).slice(0,7)}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
 // ---------- menu de ações ----------
 const menu=$('menu');let opener=null;
@@ -784,7 +702,7 @@ const acoesImovel=i=>i.c?[
  ['Alugar (novo contrato)',()=>formContrato(null,{imovel_id:i.m.id})],
  ['Editar imóvel',()=>formImovel(i.m)]
 ];
-const acoesAviso=(a,li)=>a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
+const acoesAviso=(a,li)=>a.k==='uc'?[['Registrar unidade consumidora',()=>formUC(a.i)],['Ver imóvel',()=>verImovel(a.i)]]:a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
  ...(a.k==='fim'?[['Ver contrato',()=>docContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
  ['Ver imóvel',()=>verImovel(a.i)]
 ];

@@ -25,9 +25,6 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
    [3,14,22,'Editou inquilino · Farmácia Central','Outro Usuário'],[5,11,0,'Cadastrou inquilino · Pedro Antigo','Usuário Exemplo'],
    [6,8,30,'Registrou pagamento · Loja 2 · Ótica Visão','Outro Usuário'],[8,17,15,'Enviou contrato assinado · Loja 3 · Farmácia Central','Usuário Exemplo']]
   .forEach(([d,h,mi,acao,usuario])=>db.historico.push({id:id(),quando:hh(d,h,mi),acao,usuario}))}
- [[3,'saida','Conserto do chuveiro','Manutenção e reparos','b',180,'PIX'],[5,'saida','Conta de energia das áreas comuns','Energia',null,212.4,'Boleto'],[8,'saida','Pintura da fachada','Serviços (mão de obra)','l1',650,'Espécie'],
-  [10,'saida','Tarifa da conta','Taxas bancárias',null,29.9,'PIX'],[12,'entrada','Reembolso de material pelo inquilino','Reembolso','c',75,'PIX']]
-  .forEach(([d,tipo,descricao,categoria,imovel_id,valor,forma])=>db.lancamentos.push({id:id(),data:dm(0,0,Math.min(d,h.getDate())),tipo,descricao,categoria,imovel_id,valor,forma,comprovante:d===3?'exemplo.pdf':null}));
  const q=t=>{const f=[];let op='select',payload=null,one=null,ord=[],lim=0;
   const o={select(){return o},order(k,a){ord.push([k,a?.ascending!==false]);return o},eq(k,v){f.push(r=>String(r[k])===String(v));return o},
    single(){one='one';return o},limit(n){lim=n;return o},maybeSingle(){one='maybe';return o},

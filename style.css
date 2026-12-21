@@ -234,7 +234,7 @@ label.erro input,label.erro select{border-color:var(--red);box-shadow:0 0 0 3px 
 .wa:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 @media(max-width:600px){#inquilinos .it{grid-template-columns:minmax(0,1fr) auto}#inquilinos .it .acts{justify-content:flex-end}}
 @media print{
- @page{size:A4;margin:12mm}
+ @page{size:A4;margin:14mm 16mm}
  body>*:not(#doc){display:none!important}
  #doc{position:static;background:#fff;overflow:visible}
  .dbar{display:none}
@@ -471,46 +471,20 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 /* via única: espaço para a assinatura eletrônica do gov.br */
 .rc.un .ass{gap:28px;margin-top:18px}
 .rc.un .ass div{height:92px}
-/* ---------- financeiro ---------- */
-.fnav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
-.fnav h2{flex:1 1 auto;margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
-.fnav .seg{width:170px;padding:3px}.fnav .seg button{min-height:34px;font-size:13.5px}.fnav .seg .sk{top:3px;bottom:3px;left:3px;width:calc(50% - 3px)}
-#finPrev:disabled{opacity:.35}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:26px}
-.ft2{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.ft2 span{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.ft2 b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ft2 small{font-size:11.5px;color:var(--mut)}
-.ft2.e{border-left-color:var(--ok)}.ft2.s{border-left-color:var(--red)}.ft2.pos{border-left-color:var(--pri)}.ft2.neg{border-left-color:var(--red)}
-.ft2.e b{color:var(--ok)}.ft2.s b,.ft2.neg b{color:var(--red)}
-.tbw{background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);overflow-x:auto;margin-bottom:26px}
-.tb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.tb th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tb td{padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tb tbody tr:last-child td{border-bottom:0}
-.tb tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0;background:var(--card)}
-.tb .r{text-align:right}
-.tb td.e{color:var(--ok)}.tb td.s,.tb td.neg{color:var(--red)}
-.tb tr.lk{cursor:pointer}.tb tr.fut td{color:var(--mut)}
-@media(hover:hover){.tb tr.lk:hover td{background:var(--card)}}
-.tb tr.lk:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
-.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
-.cats .ch{display:inline-flex;align-items:baseline;gap:6px;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px}
-.cats .ch b{font-variant-numeric:tabular-nums}.cats .ch small{color:var(--mut);font-size:11.5px}
-#lFin{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px}
-#lFin .it{grid-template-columns:minmax(0,1fr) auto auto;background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:10px;box-shadow:var(--sh);padding:10px 14px}
-#lFin .it.s{border-left-color:var(--red)}
-#lFin .chs{margin-top:5px}
-.vv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.vv.e{color:var(--ok)}.vv.s{color:var(--red)}
-#lFin .acts{flex-wrap:nowrap;gap:4px}#lFin .acts button{min-height:32px;padding:4px 10px;font-size:13px}
-#finCsv{margin-top:-8px}
-@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){
- .fnav{gap:8px}.fnav h2{order:-1;flex-basis:100%;font-size:17px}.fnav .seg{margin-left:auto;width:140px}
- .ft2{padding:10px 12px}.ft2 b{font-size:17px}
- .tb{font-size:12.5px}.tb th,.tb td{padding:8px 5px}.tb th{white-space:normal;font-size:10px;letter-spacing:.03em}.tb th:first-child,.tb td:first-child{padding-left:10px;white-space:normal}.tb th:last-child,.tb td:last-child{padding-right:10px}
- #lFin .it{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}
- #lFin .it>div:first-child{grid-column:1/-1}
- #lFin .acts{justify-content:flex-end}
- #lFin .lg{display:none}#lFin .acts button{padding:4px 8px}
-}
+/* ===== contrato: 2 páginas A4, leitura fácil ===== */
+#dpage:has(.ct){padding:16mm 18mm}
+.ct{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:10.4pt;line-height:1.38;color:#111;hyphens:auto}
+.ct h3{font:700 12.5pt/1.3 "Source Serif 4",Georgia,serif;letter-spacing:.02em;text-align:center;margin:0 0 4px;padding-bottom:8px;border-bottom:1.5px solid #111}
+.ct>p:first-of-type{text-align:center;font-style:italic;margin:6px 0 10px}
+.ct h4{font:700 9.6pt/1.3 "Source Serif 4",Georgia,serif;letter-spacing:.03em;margin:10px 0 3px;padding:2px 0 2px 8px;border-left:3px solid #111;break-after:avoid}
+.ct ol{padding-left:20px;margin:0}
+.ct li{margin:0 0 2.5px;text-align:justify;break-inside:avoid}
+.ct li::marker{font-weight:700}
+.ct b{font-weight:600}
+.ct .assn{margin-top:14px;text-align:left;break-inside:avoid}
+.ct .assn>p{text-align:right;margin:0 0 4px}
+.ct .assn{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.ct .assn>p{grid-column:1/-1}
+.ct .assn div{border-top:1px solid #111;width:auto;margin:44px 0 0;padding-top:4px;text-align:center;font-weight:400;font-size:9.6pt;line-height:1.3}
+@media print{#dpage:has(.ct){padding:0}html,body{background:#fff!important}}
+.ct .assn div{hyphens:none}
