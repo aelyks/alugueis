@@ -585,3 +585,10 @@ button.frc{cursor:pointer}
 .fsub{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 0}
 .ftw{margin-top:4px}
 .fim{display:inline-flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px}.fim span{gap:0}
+.fadd{display:flex;gap:8px;flex-wrap:wrap}
+.fxr{display:block;font-size:11.5px;margin-left:28px}
+.fxt{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--pri) 12%,transparent);color:var(--pri)}
+.fxl{display:grid;gap:6px;margin:8px 0}
+.fxl button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:44px;box-shadow:none}
+.fxl button span{color:var(--mut);font-size:13px}
+#mform .fsub{margin-top:16px}
