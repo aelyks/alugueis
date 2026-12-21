@@ -757,14 +757,12 @@ const carregarFin=async()=>{
 // base 'salario_minimo' = % do salário mínimo do ano; base 'entradas' = % do total de entradas do mês.
 const smDe=ano=>{const x=salMin.filter(s=>s.ano<=ano).pop()||salMin[0];return x?+x.valor:0};
 const regraTxt=f=>`${String(+f.percentual).replace('.',',')}% ${f.base==='salario_minimo'?'do salário mínimo':'das entradas do mês'}`;
-const montarFixas=()=>{const v=[];
- const entMes={};pagsTodos.forEach(p=>{const k=p.pago_em.slice(0,7);entMes[k]=(entMes[k]||0)+(+p.valor||0)});
- fixas.forEach(f=>{if(f.ativo===false)return;const i=pd(f.inicio||iso(new Date(Y,M,1)));let y=i.getFullYear(),m=i.getMonth();const fim=f.fim?pd(f.fim):null;
-  while(y*12+m<=Y*12+M){if(fim&&new Date(y,m,1)>fim)break;
-   const k=`${y}-${String(m+1).padStart(2,'0')}`,base=f.base==='salario_minimo'?smDe(y):(entMes[k]||0),val=Math.round(base*(+f.percentual||0))/100;
-   if(val>0)v.push({id:`fx:${f.id}:${k}`,fixa:f,data:k+'-01',descricao:f.nome,valor:val,regra:`${regraTxt(f)} (${brl(base)})`});
-   if(++m>11){m=0;y++}}});
- saidas=saidasMan.concat(v)};
+const montarFixas=()=>{saidas=saidasMan};
+// fixas ainda não lançadas no mês (valor sugerido pela regra)
+const fixasPend=(y,m)=>{if(y*12+m>Y*12+M)return[];const k=`${y}-${String(m+1).padStart(2,'0')}`,ini=new Date(y,m,1),fimM=new Date(y,m+1,0);
+ const ent=pagsTodos.filter(p=>p.pago_em.startsWith(k)).reduce((t,p)=>t+(+p.valor||0),0);
+ return fixas.filter(f=>f.ativo!==false&&pd(f.inicio)<=fimM&&(!f.fim||pd(f.fim)>=ini)&&!saidasMan.some(l=>l.fixa_id===f.id&&l.data.startsWith(k)))
+  .map(f=>{const base=f.base==='salario_minimo'?smDe(y):ent;return {f,valor:Math.round(base*(+f.percentual||0))/100,base}})};
 const fNum=v=>Math.round(+v||0).toLocaleString('pt-BR');
 const fDados=(fy)=>{
  const im=imoveis.map(m=>({m,v:Array(12).fill(0)})),porId=Object.fromEntries(im.map(x=>[x.m.id,x]));
@@ -829,14 +827,16 @@ $('fres').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(
  else{sy=ry2;sm=rm2;renderSai();$('fSAI').closest('.fbox').scrollIntoView({behavior:'smooth',block:'start'})}});
 // detalhamento de saídas: lista do mês + pizza por descrição
 const renderSai=()=>{
- const sd=saidas.filter(l=>{const d=pd(l.data);return d.getFullYear()===sy&&d.getMonth()===sm}).sort((a,b)=>(!!b.fixa-!!a.fixa)||(a.data<b.data?-1:a.data>b.data?1:0));
+ const sd=saidas.filter(l=>{const d=pd(l.data);return d.getFullYear()===sy&&d.getMonth()===sm}).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
  $('smes').textContent=`${mesesL[sm]} ${sy}`;
  const ini=[...saidas.map(l=>l.data),iso(hoje)].sort()[0],i0=pd(ini);
  $('sprev').disabled=sy*12+sm<=i0.getFullYear()*12+i0.getMonth();$('snext').disabled=sy*12+sm>=Y*12+M;
  const tot=sd.reduce((t,l)=>t+(+l.valor||0),0);
  const nm=id=>imoveis.find(m=>m.id===id)?.nome;
- $('slist').innerHTML=sd.length?sd.map((l,i)=>`<tr data-l="${l.id}" tabindex="0" title="${l.fixa?'Editar saída fixa':'Editar'}"><th scope="row"><span class="fn">${i+1}</span>${esc(l.descricao)}${l.fixa?`<small class="fxr">${esc(l.regra)}</small>`:l.imovel_id?`<small> · ${esc(nm(l.imovel_id)||'')}</small>`:''}</th><td>${l.fixa?'<span class="fxt">Fixa</span>':fmtD(l.data)}</td><td>${brl(l.valor)}</td></tr>`).join('')
+ $('slist').innerHTML=sd.length?sd.map((l,i)=>`<tr data-l="${l.id}" tabindex="0" title="Editar"><th scope="row"><span class="fn">${i+1}</span>${l.fixa_id?'<span class="fxt">Fixa</span>':''}${esc(l.descricao)}${l.imovel_id?`<small> · ${esc(nm(l.imovel_id)||'')}</small>`:''}</th><td>${fmtD(l.data)}</td><td>${brl(l.valor)}</td></tr>`).join('')
   :`<tr><td colspan="3" class="fvz">Nenhuma saída em ${mesesL[sm]}.</td></tr>`;
+ const fp=fixasPend(sy,sm);
+ $('sfx').innerHTML=fp.length?`<h3 class="fsub">Fixas a lançar em ${mesesL[sm]}</h3>${fp.map(p=>`<div class="fxp"><span><b>${esc(p.f.nome)}</b><small>${regraTxt(p.f)} · ${brl(p.valor)}</small></span><button type="button" data-lf="${p.f.id}">Lançar</button></div>`).join('')}`:'';
  $('stot').innerHTML=sd.length?`<tr><th scope="row">Total</th><td></td><td>${brl(tot)}</td></tr>`:'';
  // pizza agrupada pela descrição
  const g={};sd.forEach(l=>{const k=(l.descricao||'Outros').trim(),kk=k.toLowerCase();(g[kk]=g[kk]||{n:k,v:0}).v+=+l.valor||0});
@@ -855,16 +855,17 @@ const renderSai=()=>{
   a0=a1});
  $('spie').innerHTML=`<svg viewBox="0 0 180 180" role="img" aria-label="Entradas de ${mesesL[sm]}: saídas por tipo e o restante">${sv}</svg><figcaption><p class="fpt">Entradas do mês: <b>${brl(ent)}</b></p><ul>${fat.map(f=>`<li${f.r?' class="fr"':''}><i class="fdot" style="--ci:${f.cor}"></i><span>${esc(f.n)}<small>${brl(f.v)}</small></span><b>${Math.round(f.p*100)}%</b></li>`).join('')}</ul>${tot>ent?`<p class="fpw">As saídas passaram as entradas em ${brl(tot-ent)}.</p>`:''}</figcaption>`;
 };
-const formSaida=l=>{
- janela({titulo:l?'Editar saída':'Nova saída',tabela:'lancamentos',id:l?.id,v:l||{data:sy===Y&&sm===M?iso(hoje):iso(new Date(sy,sm+1,0))},
-  antes:d=>{d.tipo='saida'},
+const formSaida=(l,pre)=>{
+ janela({titulo:l?'Editar saída':pre?'Lançar saída fixa':'Nova saída',tabela:'lancamentos',id:l?.id,v:l||{data:sy===Y&&sm===M?iso(hoje):iso(new Date(sy,sm+1,0)),...pre},
+  antes:d=>{d.tipo='saida';if(pre?.fixa_id)d.fixa_id=pre.fixa_id},
   campos:[{k:'descricao',l:'Descrição',req:1,attr:' list="dlsai" placeholder="Ex.: Conta de luz, IPTU, Manutenção" autocomplete="off"'},
    [{k:'data',l:'Data',t:'date',req:1},{k:'valor',l:'Valor (R$)',t:'number',req:1}],
    {k:'imovel_id',l:'Imóvel (opcional)',opts:[['','Geral (nenhum)'],...imoveis.map(m=>[m.id,m.nome])]}]});
  const dl=document.createElement('datalist');dl.id='dlsai';
  dl.innerHTML=[...new Set(saidasMan.map(x=>(x.descricao||'').trim()).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');$('mform').append(dl)};
 $('nSai').onclick=()=>formSaida();
-const abreLinha=r=>{if(!r)return;const l=saidas.find(x=>x.id===r.dataset.l);if(!l)return;l.fixa?formFixa(l.fixa):formSaida(l)};
+const abreLinha=r=>{if(!r)return;const l=saidas.find(x=>x.id===r.dataset.l);if(l)formSaida(l)};
+$('sfx').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(!b)return;const p=fixasPend(sy,sm).find(x=>x.f.id===b.dataset.lf);if(p)formSaida(null,{descricao:p.f.nome,valor:p.valor,fixa_id:p.f.id})});
 $('slist').addEventListener('click',e=>abreLinha(e.target.closest('tr[data-l]')));
 $('slist').addEventListener('keydown',e=>{if(e.key==='Enter')abreLinha(e.target.closest('tr[data-l]'))});
 // cadastro das saídas fixas e do salário mínimo
