@@ -497,17 +497,18 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .fgr svg{display:block;width:100%;height:auto;overflow:visible}
 .fgr text{fill:var(--mut);font:11px Inter,system-ui,sans-serif}
 .fgr .gl{stroke:var(--line)}.fgr .ax{stroke:var(--mut)}
-.fgr .bs{fill:color-mix(in srgb,var(--fe) 22%,var(--surf));stroke:var(--surf);stroke-width:1.5}
-.fgr .bs:hover{fill:color-mix(in srgb,var(--fe) 40%,var(--surf))}
-.fgr .fle{fill:none;stroke:var(--fe);stroke-width:2}.fgr .pe{fill:var(--surf);stroke:var(--fe);stroke-width:2}
+.fgr .bs{fill:color-mix(in srgb,var(--ci) 70%,var(--surf));stroke:var(--surf);stroke-width:1.5}
+.fgr .bs:hover{fill:var(--ci)}
+.fdot{display:inline-block;width:10px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--ci) 70%,var(--surf));margin-right:7px;vertical-align:-1px}
+.fgr .fle{fill:none;stroke:var(--fe);stroke-width:2}.fgr .pe{fill:var(--fe);stroke:var(--surf);stroke-width:1.5}
 .fgr .fls{fill:none;stroke:var(--fs);stroke-width:2}.fgr .ps{fill:var(--fs)}
 .fleg{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:6px 0 14px}
 .fleg span{display:inline-flex;align-items:center;gap:6px}
-.fleg .fe::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--ok);background:var(--surf)}
+.fleg .fe::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ok)}
 .fleg .fs::before{content:"";width:10px;height:10px;background:var(--red)}
 .ftw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-.ft{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-.ft th,.ft td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ft{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.ft th,.ft td{padding:7px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 .ft thead th{font-weight:600;color:var(--mut);text-transform:capitalize;background:var(--card)}
 .ft th:first-child{text-align:left;position:sticky;left:0;background:var(--surf);border-right:1px solid var(--line);z-index:1}
 .ft thead th:first-child{background:var(--card)}
@@ -517,3 +518,4 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 @media(max-width:600px){.fbox{padding:14px 12px}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fbox .cn{align-items:center}
+.ft th:first-child{padding-left:10px}.ft td:last-child{padding-right:10px}

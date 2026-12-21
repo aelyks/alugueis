@@ -39,6 +39,12 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
     res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
  // saídas de exemplo (só na prévia)
  [[-2,5,'Conta de água',320],[-2,18,'Manutenção',850],[-1,8,'IPTU',1200],[-1,20,'Conta de luz',410],[0,6,'Pintura',950]].forEach(([k,d,descricao,valor])=>db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,d),descricao,valor}));
+ // histórico de exemplo: pagamentos e saídas desde jan/2025 até 3 meses atrás (só na prévia)
+ {let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+  for(let k=-(M+12);k<=-3;k++){
+   db.contratos.slice(0,6).forEach(c=>{if(r()<.12)return;const d=new Date(Y,M+k,Math.max(1,c.dia_vencimento-1)),v=c.valor-(k<-M?100:0);db.pagamentos.push({id:id(),contrato_id:c.id,referencia:dm(0,k,1),pago_em:iso(d),valor:v,valor_pix:v,valor_dinheiro:0,forma:'PIX',recibo_vias:2,recibo_assinado:'exemplo.pdf'})});
+   [['Conta de luz',300,250],['Conta de água',150,120],['Manutenção',0,2500]].forEach(([descricao,b,var_])=>{const v=Math.round(b+r()*var_);if(v>50)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,1+Math.floor(r()*27)),descricao,valor:v})});
+   if((M+k)%12===1)db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,15),descricao:'IPTU',valor:3200})}}
  let cb;
  window.supabase={createClient:()=>({from:q,auth:{
   onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
