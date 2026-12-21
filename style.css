@@ -530,3 +530,12 @@ button.ch{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .fgr[data-r=b] .bs{fill:var(--ci)}
 .fgr[data-r=l] :is(.fle,.fls){stroke-width:3}
 @media(prefers-reduced-motion:reduce){.fgr *{transition:none}}
+.fbox+.fbox{margin-top:16px}
+.fmes{min-width:128px;text-transform:capitalize}
+.fres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.fc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--bg)}
+.fc span{font-size:13px;color:var(--mut);font-weight:500}
+.fc b{font-size:clamp(16px,2.4vw,22px);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.fc b.neg{color:var(--red)}
+.fc small{font-size:12px;color:var(--mut)}
+@media(max-width:600px){.fres{gap:8px}.fc{padding:10px 8px 10px 10px}.fc b{font-size:13px}.fc small{font-size:11px}.fmes{min-width:112px;font-size:15px}}

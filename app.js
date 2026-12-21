@@ -744,7 +744,7 @@ addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize'
 // ---------- financeiro: entradas e saídas ----------
 // Entradas = pagamentos registrados (mensalidades e avulsos), pela data do pagamento, por imóvel.
 // Saídas = tabela lancamentos (tipo 'saida'), pela data.
-let fy=Y,saidas=[];
+let fy=Y,saidas=[],ry2=Y,rm2=M;
 const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b','#ec4899','#06b6d4','#eab308'];
 const carregarFin=async()=>{const r=await sb.from('lancamentos').select('*').eq('tipo','saida');saidas=r.error?[]:r.data;renderFin()};
 const fNum=v=>Math.round(+v||0).toLocaleString('pt-BR');
@@ -756,8 +756,20 @@ const fDados=()=>{
  saidas.forEach(l=>{const d=pd(l.data);if(d.getFullYear()===fy)sai[d.getMonth()]+=+l.valor||0});
  const ate=fy<Y?11:fy>Y?-1:M; // meses já passados (com ponto no gráfico)
  return {im,ent,sai,ate}};
+const renderRes=()=>{
+ const ms=(d)=>{const x=pd(d);return x.getFullYear()===ry2&&x.getMonth()===rm2};
+ const pg=pagsTodos.filter(p=>ms(p.pago_em)),sd=saidas.filter(l=>ms(l.data));
+ const e=pg.reduce((t,p)=>t+(+p.valor||0),0),s=sd.reduce((t,l)=>t+(+l.valor||0),0),b=e-s;
+ const ini=[...pagsTodos.map(p=>p.pago_em),...saidas.map(l=>l.data),iso(hoje)].sort()[0],i0=pd(ini);
+ $('rmes').textContent=`${mesesL[rm2]} ${ry2}`;
+ $('rprev').disabled=ry2*12+rm2<=i0.getFullYear()*12+i0.getMonth();$('rnext').disabled=ry2*12+rm2>=Y*12+M;
+ const n=(k,s,p)=>`${k} ${k===1?s:p}`;
+ $('fres').innerHTML=`<div class="fc" style="--c:var(--ok)"><span>Entradas</span><b>${brl(e)}</b><small>${n(pg.length,'pagamento','pagamentos')}</small></div>
+ <div class="fc" style="--c:var(--red)"><span>Saídas</span><b>${brl(s)}</b><small>${n(sd.length,'lançamento','lançamentos')}</small></div>
+ <div class="fc" style="--c:${b<0?'var(--red)':'var(--pri)'}"><span>Saldo</span><b class="${b<0?'neg':''}">${brl(b)}</b><small>entradas − saídas</small></div>`};
 const renderFin=()=>{
  if(!$('fgr'))return;
+ renderRes();
  $('fano').textContent=fy;
  const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
  $('fprev').disabled=fy<=Math.min(...anos);$('fnext').disabled=fy>=Y;
@@ -786,6 +798,7 @@ const renderFin=()=>{
  if(fy===Y)$('ftab').scrollLeft=$('ftab').scrollWidth;
 };
 document.querySelectorAll('.fre button').forEach(b=>b.onclick=()=>{$('fgr').dataset.r=b.dataset.r;document.querySelectorAll('.fre button').forEach(x=>x.setAttribute('aria-checked',x===b))});
+$('rprev').onclick=()=>{if(--rm2<0){rm2=11;ry2--}renderRes()};$('rnext').onclick=()=>{if(++rm2>11){rm2=0;ry2++}renderRes()};
 $('fprev').onclick=()=>{fy--;renderFin()};$('fnext').onclick=()=>{fy++;renderFin()};
 new ResizeObserver(()=>{if(!$('app').hidden&&$('fgr').clientWidth)renderFin()}).observe($('fgr'));
 
