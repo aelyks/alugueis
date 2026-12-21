@@ -747,6 +747,10 @@ addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize'
 // ---------- financeiro: entradas e saídas ----------
 // Entradas = pagamentos registrados (mensalidades e avulsos), pela data do pagamento, por imóvel.
 // Saídas = tabela lancamentos (tipo 'saida'), pela data.
+const CATS=['Alimentação','Remédios','Transporte','Manutenção','Compras','Taxas','Outros'];
+const catCor={'Alimentação':'#f59e0b','Remédios':'#ec4899','Transporte':'#0ea5e9','Manutenção':'#a855f7','Compras':'#6366f1','Taxas':'#64748b','Outros':'#94a3b8'};
+const fxCor=['#14b8a6','#84cc16','#06b6d4','#eab308','#8b5cf6'];
+const catDe=l=>l.fixa_id?'Fixas':CATS.includes(l.categoria)?l.categoria:'Outros';
 let fy=Y,saidas=[],saidasMan=[],fixas=[],salMin=[],ry2=Y,rm2=M,sy=Y,sm=M,by=Y;
 const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b','#ec4899','#06b6d4','#eab308'];
 const carregarFin=async()=>{
@@ -837,15 +841,16 @@ const renderSai=()=>{
  $('sprev').disabled=sy*12+sm<=i0.getFullYear()*12+i0.getMonth();$('snext').disabled=sy*12+sm>=Y*12+M;
  const tot=sd.reduce((t,l)=>t+(+l.valor||0),0);
  const nm=id=>imoveis.find(m=>m.id===id)?.nome;
- $('slist').innerHTML=sd.length?sd.map((l,i)=>`<tr data-l="${l.id}" tabindex="0" title="Editar"><th scope="row"><span class="fn">${i+1}</span>${l.fixa_id?'<span class="fxt">Fixa</span>':''}${esc(l.descricao)}${l.imovel_id?`<small> · ${esc(nm(l.imovel_id)||'')}</small>`:''}</th><td>${fmtD(l.data)}</td><td>${brl(l.valor)}</td></tr>`).join('')
-  :`<tr><td colspan="3" class="fvz">Nenhuma saída em ${mesesL[sm]}.</td></tr>`;
+ $('slist').innerHTML=sd.length?sd.map((l,i)=>`<tr data-l="${l.id}" tabindex="0" title="Editar"><th scope="row"><span class="fn">${i+1}</span>${l.fixa_id?'<span class="fxt">Fixa</span>':''}${esc(l.descricao)}${l.imovel_id?`<small> · ${esc(nm(l.imovel_id)||'')}</small>`:''}</th><td class="fcat">${l.fixa_id?'':`<i class="fdot" style="--ci:${catCor[catDe(l)]}"></i>${catDe(l)}`}</td><td>${fmtD(l.data)}</td><td>${brl(l.valor)}</td></tr>`).join('')
+  :`<tr><td colspan="4" class="fvz">Nenhuma saída em ${mesesL[sm]}.</td></tr>`;
  const fp=fixasPend(sy,sm);
  const fAtiv=fixas.filter(f=>f.ativo!==false&&pd(f.inicio)<=new Date(sy,sm+1,0)&&(!f.fim||pd(f.fim)>=new Date(sy,sm,1)));
  $('sfx').innerHTML=sy===Y&&sm===M&&fAtiv.length?`<p class="mut sm fxi">Saídas fixas de ${mesesL[sm]}: lançar de 01 a 05/${String((sm+1)%12+1).padStart(2,'0')}, com data dentro de ${mesesL[sm]}.</p>`:fp.length?`<h3 class="fsub">Fixas a lançar em ${mesesL[sm]}</h3>${fp.map(p=>`<div class="fxp"><span><b>${esc(p.f.nome)}</b><small>${regraTxt(p.f)} · ${brl(p.valor)}</small></span><button type="button" data-lf="${p.f.id}">Lançar</button></div>`).join('')}`:'';
- $('stot').innerHTML=sd.length?`<tr><th scope="row">Total</th><td></td><td>${brl(tot)}</td></tr>`:'';
- // pizza agrupada pela descrição
- const g={};sd.forEach(l=>{const k=(l.descricao||'Outros').trim(),kk=k.toLowerCase();(g[kk]=g[kk]||{n:k,v:0}).v+=+l.valor||0});
- const fat=Object.values(g).sort((a,b)=>b.v-a.v);fat.forEach((f,i)=>f.cor=fCor[i%fCor.length]);
+ $('stot').innerHTML=sd.length?`<tr><th scope="row">Total</th><td></td><td></td><td>${brl(tot)}</td></tr>`:'';
+ // pizza agrupada pela categoria; cada saída fixa é uma fatia separada
+ const g={};sd.forEach(l=>{const fx=l.fixa_id&&fixas.findIndex(f=>f.id===l.fixa_id),kk=l.fixa_id?'fx:'+l.fixa_id:catDe(l);
+  (g[kk]=g[kk]||{n:l.fixa_id?`Fixa · ${(fixas[fx]?.nome||l.descricao||'').trim()}`:kk,v:0,cor:l.fixa_id?fxCor[(fx<0?0:fx)%fxCor.length]:catCor[kk]}).v+=+l.valor||0});
+ const fat=Object.values(g).sort((a,b)=>b.v-a.v);
  // base = entradas do mês; a fatia "Restante" é o que sobra delas depois das saídas
  const ent=pagsTodos.filter(p=>{const d=pd(p.pago_em);return d.getFullYear()===sy&&d.getMonth()===sm}).reduce((t,p)=>t+(+p.valor||0),0);
  if(ent>tot)fat.push({n:'Restante das entradas',v:ent-tot,cor:'var(--ok)',r:1});
@@ -862,8 +867,9 @@ const renderSai=()=>{
 };
 const formSaida=(l,pre)=>{
  janela({titulo:l?'Editar saída':pre?'Lançar saída fixa':'Nova saída',tabela:'lancamentos',id:l?.id,v:l||{data:sy===Y&&sm===M?iso(hoje):iso(new Date(sy,sm+1,0)),...pre},
-  antes:d=>{d.tipo='saida';if(pre?.fixa_id)d.fixa_id=pre.fixa_id},
-  campos:[{k:'descricao',l:'Descrição',req:1,attr:' list="dlsai" placeholder="Ex.: Conta de luz, IPTU, Manutenção" autocomplete="off"'},
+  antes:d=>{d.tipo='saida';if(pre?.fixa_id)d.fixa_id=pre.fixa_id;if(l?.fixa_id||pre?.fixa_id)d.categoria='Fixas'},
+  campos:[{k:'descricao',l:'Descrição',req:1,attr:' list="dlsai" placeholder="Ex.: Conta de luz, IPTU, Pintura" autocomplete="off"'},
+   ...((l?.fixa_id||pre?.fixa_id)?[]:[{k:'categoria',l:'Categoria',opts:[['','Escolha...'],...CATS.map(c=>[c,c])],req:1}]),
    [{k:'data',l:'Data',t:'date',req:1},{k:'valor',l:'Valor (R$)',t:'number',req:1}],
    {k:'imovel_id',l:'Imóvel (opcional)',opts:[['','Geral (nenhum)'],...imoveis.map(m=>[m.id,m.nome])]}]});
  const dl=document.createElement('datalist');dl.id='dlsai';

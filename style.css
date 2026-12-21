@@ -597,3 +597,6 @@ button.frc{cursor:pointer}
 .fxp span{display:flex;flex-direction:column;font-size:13.5px}.fxp small{color:var(--mut);font-size:12px}
 .fxp button{min-height:34px}
 .fxi{margin-top:12px}
+.fsl td.fcat{text-align:left;color:var(--mut);white-space:nowrap}
+.fsl td.fcat .fdot{margin-right:6px}
+@media(max-width:600px){.fsl .fcat{display:none}.fsl thead th:nth-child(2){display:none}.fsl tfoot td:nth-child(2){display:none}}
