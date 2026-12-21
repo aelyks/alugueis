@@ -337,7 +337,7 @@ const INICIO_COBRANCA='2026-12-01';
 const carregarRec=async()=>{
  const r=await sb.from('pagamentos').select('*');
  if(r.error){$('lRecA').innerHTML=`<p class="err">${esc(r.error.message)}</p>`;return}
- pagsTodos=r.data;pagsMes=pagsTodos.filter(p=>p.referencia===refDe(Y,M));renderRec();
+ pagsTodos=r.data;pagsMes=pagsTodos.filter(p=>p.referencia===refDe(Y,M));renderRec();carregarFin();
 };
 // botão de WhatsApp com mensagem pronta: lembrete de vencimento (a pagar) ou cobrança com multa e juros (atrasado)
 const cobranca=(c,q,im,y,m,venc)=>{const w=waLink(q?.telefone);if(!w)return'';
@@ -740,6 +740,51 @@ document.addEventListener('keydown',e=>{
  const el=alvo(e);if(el&&(e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();const r=el.getBoundingClientRect();abrirPara(el,r.left+16,r.top+40)}
 });
 addEventListener('scroll',()=>fechar(),{passive:true});addEventListener('resize',()=>fechar());
+
+// ---------- financeiro: entradas e saídas ----------
+// Entradas = pagamentos registrados (mensalidades e avulsos), pela data do pagamento, por imóvel.
+// Saídas = tabela lancamentos (tipo 'saida'), pela data.
+let fy=Y,saidas=[];
+const carregarFin=async()=>{const r=await sb.from('lancamentos').select('*').eq('tipo','saida');saidas=r.error?[]:r.data;renderFin()};
+const fNum=v=>Math.round(+v||0).toLocaleString('pt-BR');
+const fDados=()=>{
+ const im=imoveis.map(m=>({m,v:Array(12).fill(0)})),porId=Object.fromEntries(im.map(x=>[x.m.id,x]));
+ const cIm=Object.fromEntries(contratosTodos.map(c=>[c.id,c.imovel_id]));
+ pagsTodos.forEach(p=>{const d=pd(p.pago_em);if(d.getFullYear()!==fy)return;const x=porId[cIm[p.contrato_id]];if(x)x.v[d.getMonth()]+=+p.valor||0});
+ const ent=Array(12).fill(0).map((_,i)=>im.reduce((s,x)=>s+x.v[i],0)),sai=Array(12).fill(0);
+ saidas.forEach(l=>{const d=pd(l.data);if(d.getFullYear()===fy)sai[d.getMonth()]+=+l.valor||0});
+ const ate=fy<Y?11:fy>Y?-1:M; // meses já passados (com ponto no gráfico)
+ return {im,ent,sai,ate}};
+const renderFin=()=>{
+ if(!$('fgr'))return;
+ $('fano').textContent=fy;
+ const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
+ $('fprev').disabled=fy<=Math.min(...anos);$('fnext').disabled=fy>=Y;
+ const {im,ent,sai,ate}=fDados();
+ // gráfico
+ const W=Math.max(280,$('fgr').clientWidth||600),H=W<500?220:260,pl=W<500?38:48,pr=8,pt=12,pb=26,cw=(W-pl-pr)/12;
+ const top=Math.max(...ent,...sai,0);let st=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000].find(s=>top/s<=5)||100000;const ymax=Math.max(st,Math.ceil(top/st)*st);
+ const y=v=>pt+(H-pt-pb)*(1-v/ymax),x=i=>pl+cw*i+cw/2,bw=Math.min(36,cw*.6);
+ let g='';
+ for(let v=0;v<=ymax;v+=st)g+=`<line class="${v?'gl':'ax'}" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v>=1000&&W<500?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fNum(v)}</text>`;
+ meses.forEach((m,i)=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${m}</text>`;
+  let acc=0;im.forEach(o=>{const v=o.v[i];if(!v)return;g+=`<rect class="bs" x="${x(i)-bw/2}" y="${y(acc+v)}" width="${bw}" height="${y(acc)-y(acc+v)}"><title>${esc(o.m.nome)} · ${m}: ${brl(v)}</title></rect>`;acc+=v})});
+ let i0=ent.findIndex((v,i)=>v||sai[i]);if(i0<0)i0=ate+1; // linhas começam no 1º mês com movimento
+ const pts=a=>a.map((v,i)=>[x(i),y(v),v,i]).slice(i0,ate+1);
+ const pe=pts(ent),ps=pts(sai),ln=(p,c)=>p.length>1?`<polyline class="${c}" points="${p.map(q=>q[0]+','+q[1]).join(' ')}"/>`:'';
+ g+=ln(pe,'fle')+ln(ps,'fls');
+ pe.forEach(([a,b,v,i])=>g+=`<circle class="pe" cx="${a}" cy="${b}" r="4.5"><title>Entradas · ${meses[i]}: ${brl(v)}</title></circle>`);
+ ps.forEach(([a,b,v,i])=>g+=`<rect class="ps" x="${a-4}" y="${b-4}" width="8" height="8"><title>Saídas · ${meses[i]}: ${brl(v)}</title></rect>`);
+ $('fgr').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gráfico de entradas e saídas por mês em ${fy}">${g}</svg>`;
+ // tabela: entradas por imóvel e mês
+ const cel=(v,i)=>`<td${i>ate?' class="fu"':''}>${v?fNum(v):''}</td>`;
+ let ant=null;
+ const rows=im.map(o=>{const g1=ant&&ant!==o.m.tipo;ant=o.m.tipo;return `<tr${g1?' class="g1"':''}><th scope="row">${esc(o.m.nome)}</th>${o.v.map(cel).join('')}</tr>`}).join('');
+ $('ftab').innerHTML=`<table class="ft"><caption class="vh">Entradas por imóvel em ${fy}</caption><thead><tr><th scope="col">Imóvel</th>${meses.map(m=>`<th scope="col">${m}</th>`).join('')}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${ent.map(cel).join('')}</tr></tfoot></table>`;
+ if(fy===Y)$('ftab').scrollLeft=$('ftab').scrollWidth;
+};
+$('fprev').onclick=()=>{fy--;renderFin()};$('fnext').onclick=()=>{fy++;renderFin()};
+new ResizeObserver(()=>{if(!$('app').hidden&&$('fgr').clientWidth)renderFin()}).observe($('fgr'));
 
 // ---------- abas ----------
 const ids=['painel','recebimentos','contratos','inquilinos','financeiro'];

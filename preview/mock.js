@@ -37,6 +37,8 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
     else{out=T.filter(r=>f.every(g=>g(r)));ord.slice().reverse().forEach(([k,a])=>out.sort((x,y)=>(x[k]>y[k]?1:x[k]<y[k]?-1:0)*(a?1:-1)));if(lim)out=out.slice(0,lim)}
     out=JSON.parse(JSON.stringify(out));
     res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
+ // saídas de exemplo (só na prévia)
+ [[-2,5,'Conta de água',320],[-2,18,'Manutenção',850],[-1,8,'IPTU',1200],[-1,20,'Conta de luz',410],[0,6,'Pintura',950]].forEach(([k,d,descricao,valor])=>db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,d),descricao,valor}));
  let cb;
  window.supabase={createClient:()=>({from:q,auth:{
   onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',{user:{email:'voce@exemplo.com'}}),0)},
