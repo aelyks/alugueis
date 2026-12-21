@@ -705,7 +705,7 @@ const acoesImovel=i=>i.c?[
  ['Alugar (novo contrato)',()=>formContrato(null,{imovel_id:i.m.id})],
  ['Editar imóvel',()=>formImovel(i.m)]
 ];
-const acoesAviso=(a,li)=>a.k==='uc'?[['Registrar unidade consumidora',()=>formUC(a.i)],['Ver imóvel',()=>verImovel(a.i)]]:a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
+const acoesAviso=(a,li)=>a.k==='fixa'?[['Lançar saídas fixas',()=>{sy=Y;sm=M;renderSai();ir('financeiro');setTimeout(()=>$('fSAI').closest('.fbox').scrollIntoView({behavior:'smooth',block:'start'}),350)}]]:a.k==='uc'?[['Registrar unidade consumidora',()=>formUC(a.i)],['Ver imóvel',()=>verImovel(a.i)]]:a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
  ...(a.k==='fim'?[['Ver contrato',()=>docContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
  ['Ver imóvel',()=>verImovel(a.i)]
 ];
@@ -752,7 +752,11 @@ const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b
 const carregarFin=async()=>{
  const [r,f,m]=await Promise.all([sb.from('lancamentos').select('*').eq('tipo','saida'),sb.from('saidas_fixas').select('*').order('ordem').order('nome'),sb.from('salario_minimo').select('*').order('ano')]);
  saidasMan=r.error?[]:r.data;fixas=f.error?[]:f.data;salMin=m.error?[]:m.data;fixas.ok=!f.error;
- montarFixas();renderFin()};
+ montarFixas();renderFin();avisoFixas()};
+// aviso no painel: saídas fixas do mês ainda não lançadas (prazo: antes do dia 05)
+const avisoFixas=()=>{const fp=fixasPend(Y,M);avisos=avisos.filter(a=>a.k!=='fixa');
+ if(fp.length)avisos.push({k:'fixa',id:'fixa:'+refMes,c:D<5?'var(--warn)':'var(--red)',t:D<5?`Lançar saídas fixas até dia 05`:`Saídas fixas atrasadas`,d:`${fp.length} a lançar em ${mesesL[M]}: ${fp.map(p=>p.f.nome.split(' ')[0]).join(', ')}`});
+ renderAvisos()};
 // Saídas fixas: calculadas todo mês (do início da regra até o mês atual), não ficam gravadas como lançamento.
 // base 'salario_minimo' = % do salário mínimo do ano; base 'entradas' = % do total de entradas do mês.
 const smDe=ano=>{const x=salMin.filter(s=>s.ano<=ano).pop()||salMin[0];return x?+x.valor:0};
