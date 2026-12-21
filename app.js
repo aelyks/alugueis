@@ -19,19 +19,20 @@ if(!cfg.supabaseUrl||!cfg.supabaseKey||!window.supabase){
 const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
 
 // ---------- estado ----------
-let contratosTodos=[];
+let contratosTodos=[];let loc=null;
 let imoveis=[],inquilinos=[],contratos=[],pagamentos=[],imv=[],avisos=[];
 const rot={pago:'Pago',pend:'A vencer',atr:'Atrasado',vago:'Vago',fora:'Sem parcela'};
 const cor={pago:'var(--ok)',pend:'var(--warn)',atr:'var(--red)',fora:'var(--mut)'};
 const refMes=iso(new Date(Y,M,1));
 
 const carregar=async()=>{
- const [a,b,c,d]=await Promise.all([
+ const [a,b,c,d,lr]=await Promise.all([
   sb.from('imoveis').select('*').order('tipo').order('ordem').order('nome'),
   sb.from('inquilinos').select('*').order('nome'),
   sb.from('contratos').select('*').order('inicio',{ascending:false}),
-  sb.from('pagamentos').select('*').eq('referencia',refMes)
- ]);
+  sb.from('pagamentos').select('*').eq('referencia',refMes),
+  sb.from('locador').select('*').eq('id',1).maybeSingle()
+ ]);loc=lr&&!lr.error?lr.data:null;
  const e=a.error||b.error||c.error||d.error;
  if(e){$('units').innerHTML=`<p class="err">Não foi possível carregar os dados: ${esc(e.message)}</p>`;fit();return}
  imoveis=a.data;inquilinos=b.data;contratosTodos=c.data;contratos=c.data.filter(x=>x.ativo&&!x.assinatura_pendente);pagamentos=d.data.filter(p=>!p.avulso);
@@ -54,6 +55,7 @@ const montar=()=>{
  avisos=[
   ...ocup.filter(i=>i.st==='atr').map(i=>({k:'atr',i,c:'var(--red)',t:`Aluguel atrasado · ${i.n}`,d:`${i.inq}, venceu dia ${i.dv}`})),
   ...ocup.filter(i=>i.st==='pend'&&i.dv-D<=5).map(i=>({k:'venc',i,c:'var(--warn)',t:i.dv===D?`Vence hoje · ${i.n}`:`Vence em ${i.dv-D} dias · ${i.n}`,d:`${i.inq}, dia ${i.dv}`})),
+  ...ocup.filter(i=>i.c.uc_pendente).map(i=>({k:'uc',i,c:'var(--warn)',t:`Registrar unidade consumidora · ${i.n}`,d:`Novo inquilino: ${i.inq}`})),
   ...ocup.filter(i=>i.diasFim<=35).map(i=>({k:'fim',i,c:i.diasFim<0?'var(--red)':'var(--warn)',t:i.diasFim<0?`Contrato vencido · ${i.n}`:`Contrato termina · ${i.n}`,d:`${i.inq}, em ${fmtD(i.c.fim)}`}))
  ].map(a=>({...a,id:a.k+':'+a.i.m.id}));
  renderPainel();renderAvisos();cal();renderCad();renderContratos();carregarRec();carregarHist();fit();notificar();
@@ -83,6 +85,7 @@ const refCurta=r=>{const d=pd(r);return mesesL[d.getMonth()].slice(0,3)+'/'+Stri
 const descreve=(t,d,novo,del)=>{d=d||{};const v=del?'Excluiu':novo?({inquilinos:'Cadastrou',pagamentos:'Registrou'}[t]||'Criou'):'Editou';
  if(t==='inquilinos')return `${v} inquilino · ${d.nome||''}`;
  if(t==='imoveis')return `${v} imóvel · ${d.nome||''}`;
+ if(t==='locador')return 'Editou os dados do locador';
  if(t==='contratos')return `${v} contrato · ${rotuloCon(d)}`;
  if(t==='pagamentos'){const c=contratosTodos.find(x=>x.id===d.contrato_id);return `${v} pagamento${d.avulso?' avulso':''} · ${rotuloCon(c)} · ${d.avulso?esc(d.descricao||''):refCurta(d.referencia)} · ${brl(d.valor)}`}
  return `${v} registro`};
@@ -228,10 +231,24 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('fcan').click
 
 const formImovel=(m)=>janela({titulo:'Editar imóvel',fixo:true,tabela:'imoveis',id:m?.id,v:m||{},campos:[
  [{k:'nome',l:'Nome (ex.: Apto A, Loja 1)',req:1},{k:'tipo',l:'Tipo',opts:[['apartamento','Apartamento'],['loja','Loja']],def:'apartamento'}],
- {k:'endereco',l:'Endereço completo do imóvel'},[{k:'cep',l:'CEP'},{k:'ordem',l:'Ordem no painel',t:'number',def:0}],
+ {k:'endereco',l:'Endereço completo do imóvel',attr:' placeholder="Ex.: Tv. WE 87, Cj Cidade Nova VI, nº 1271, Loja B, Bairro Coqueiro"'},[{k:'cep',l:'CEP'},{k:'ordem',l:'Ordem no painel',t:'number',def:0}],
  [{k:'cidade',l:'Cidade',def:'Ananindeua'},{k:'uf',l:'UF',def:'PA'}],
- {k:'locador_nome',l:'Locador (proprietário) — nome completo'},[{k:'locador_cpf',l:'CPF do locador'},{k:'locador_nacionalidade',l:'Nacionalidade',def:'brasileiro'}],
- [{k:'locador_endereco',l:'Endereço do locador'},{k:'locador_cep',l:'CEP do locador'}]]});
+ {k:'descricao',l:'Descrição para o contrato',attr:' placeholder="Ex.: um ponto comercial urbano com área de cerca de 60m², com banheiro"'},
+ {k:'unidade_consumidora',l:'Unidade consumidora (energia)'}]});
+// dados do locador (proprietário), um cadastro só para todos os contratos e recibos
+const formLocador=()=>{janela({titulo:'Dados do locador',fixo:true,tabela:'locador',id:loc?1:undefined,v:loc||{nacionalidade:'brasileiro',curatela:'false',curador_nacionalidade:'brasileiro'},campos:[
+ {k:'nome',l:'Proprietário (nome completo)',req:1},[{k:'nacionalidade',l:'Nacionalidade',def:'brasileiro'},{k:'estado_civil',l:'Estado civil'}],
+ [{k:'rg',l:'RG'},{k:'cpf',l:'CPF',attr:' data-m="cpf"'}],{k:'endereco',l:'Endereço (com cidade e UF)'},
+ {k:'curatela',l:'O proprietário é representado por curador?',opts:[['false','Não'],['true','Sim, por curador legal']]},
+ {k:'curador_nome',l:'Curador (nome completo)'},[{k:'curador_nacionalidade',l:'Nacionalidade do curador',def:'brasileiro'},{k:'curador_estado_civil',l:'Estado civil do curador'}],
+ [{k:'curador_rg',l:'RG do curador'},{k:'curador_cpf',l:'CPF do curador',attr:' data-m="cpf"'}],
+ {k:'curatela_termo',l:'Documento da curatela',def:'Termo de Curatela Provisória'},[{k:'curatela_vara',l:'Vara que expediu'},{k:'curatela_processo',l:'Nº do processo'}],
+ {k:'pix',l:'Conta para pagamento (opcional, aparece no contrato)'}],
+ antes:d=>{d.id=1;d.curatela=d.curatela==='true'}});
+ const cur=$('f_curatela'),ks=['curador_nome','curador_nacionalidade','curador_estado_civil','curador_rg','curador_cpf','curatela_termo','curatela_vara','curatela_processo'];
+ cur.value=String(!!(loc&&loc.curatela));
+ const aj=()=>ks.forEach(k=>{const l=$('f_'+k).closest('label');l.hidden=cur.value!=='true';const r=l.parentElement;if(r.classList.contains('row2'))r.hidden=[...r.children].every(x=>x.hidden)});cur.onchange=aj;aj()};
+$('uloc').onclick=()=>{umAbre(false);formLocador()};
 // botão alternável PF/PJ (substitui o select, que continua guardando o valor)
 const seletorPessoa=(sel,ao)=>{const s=document.createElement('div');s.className='seg';s.setAttribute('role','radiogroup');s.setAttribute('aria-label','Tipo de pessoa');
  s.innerHTML='<span class="sk" aria-hidden="true"></span><button type="button" role="radio" data-v="PF">Pessoa física<small>CPF</small></button><button type="button" role="radio" data-v="PJ">Pessoa jurídica<small>CNPJ</small></button>';
@@ -280,6 +297,13 @@ const formContrato=(c,pre={},aoSalvar)=>{
  $('f_prazo').onchange=calc;$('f_inicio').addEventListener('change',calc);$('f_inicio').addEventListener('input',calc);calc();
 };
 
+// ---------- locador ----------
+const LOC=m=>loc&&loc.nome?loc:{nome:m?.locador_nome,cpf:m?.locador_cpf,nacionalidade:m?.locador_nacionalidade,endereco:[m?.locador_endereco,m?.locador_cep&&'CEP '+m.locador_cep].filter(Boolean).join(', ')};
+const locQualif=L=>{const up=v=>v&&v.toUpperCase();
+ let t=`<b>${F(up(L.nome),'nome do locador')}</b>, ${esc(L.nacionalidade||'brasileiro')}${L.estado_civil?', '+esc(L.estado_civil):''}, portador da Cédula de Identidade RG nº <b>${F(L.rg,'RG do locador')}</b>, inscrito no CPF sob o nº <b>${F(L.cpf,'CPF do locador')}</b>, residente e domiciliado na <b>${F(L.endereco,'endereço do locador')}</b>`;
+ if(L.curatela)t+=`, neste ato representado por seu curador legal, <b>${F(up(L.curador_nome),'nome do curador')}</b>, ${esc(L.curador_nacionalidade||'brasileiro')}${L.curador_estado_civil?', '+esc(L.curador_estado_civil):''}, portador da Cédula de Identidade RG nº <b>${F(L.curador_rg,'RG do curador')}</b>, inscrito no CPF sob o nº <b>${F(L.curador_cpf,'CPF do curador')}</b>, conforme ${esc(L.curatela_termo||'Termo de Curatela')} expedido pelo <b>${F(L.curatela_vara,'vara')}</b>, nos autos do processo nº <b>${F(L.curatela_processo,'nº do processo')}</b>`;
+ return t};
+const locAss=L=>L.curatela?`<b>${F(L.curador_nome,'curador')}</b><br><span style="font-weight:400">na qualidade de curador de <b>${esc(L.nome||'')}</b></span>`:`<b>${F(L.nome,'locador')}</b>`;
 // ---------- valores por extenso ----------
 const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
 const DZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
@@ -466,7 +490,7 @@ const recibo=(c,p,vias=2,apos)=>{
  const linhas=[[ 'Dinheiro',p.valor_dinheiro],['Pix',p.valor_pix]].filter(x=>+x[1]>0);
  const via=n=>`<div class="rc${vias===1?" un":""}" contenteditable="true">
   <div class="t"><h3>RECIBO DE ALUGUEL</h3><div class="tot">Total recebido<b>${brl(p.valor)}</b></div></div>
-  <div class="g3"><div>${p.avulso?'REFERENTE A':'MÊS DE REFERÊNCIA'}:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b>${venc?'<br>'+venc:''}${parc?'<br>'+parc:''}</div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}</div></div>
+  <div class="g3"><div>${p.avulso?'REFERENTE A':'MÊS DE REFERÊNCIA'}:<br><b>${esc(mesRef[0].toUpperCase()+mesRef.slice(1))}</b>${venc?'<br>'+venc:''}${parc?'<br>'+parc:''}</div><div><span class="lab">LOCATÁRIO(A):</span><br>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</div><div><span class="lab">LOCADOR(A):</span><br>${F(LOC(m).nome&&LOC(m).nome.toUpperCase(),'nome do locador')}${LOC(m).curatela&&LOC(m).curador_nome?`<br><span class="sm">Rep. por seu curador ${esc(LOC(m).curador_nome.toUpperCase())}</span>`:''}</div></div>
   <div class="ln"><span class="lab">ENDEREÇO DO IMÓVEL LOCADO:</span><br>${F(end,'endereço do imóvel')}</div>
   <div class="ln">Recebi(emos) de <b>${F(q.nome&&q.nome.toUpperCase(),'locatário')}</b> a quantia de <b>${esc(extensoReais(p.valor))}</b> ${p.avulso?`referente a <b>${esc(mesRef)}</b>, relativo ao imóvel mencionado acima`:`como pagamento do aluguel do imóvel mencionado acima, referente ao mês de <b>${esc(mesRef)}</b>`}${p.observacao?'. '+esc(p.observacao):''}</div>
   <div class="small">PAGAMENTOS RECEBIDOS</div>
@@ -494,7 +518,17 @@ const escolheArquivoSo=(pasta,id,ok)=>{const i=document.createElement('input');i
  i.click()};
 const abreArquivo=async cam=>{const r=await sb.storage.from('documentos').createSignedUrl(cam,300);
  if(r.error||!r.data?.signedUrl)return toast('Não foi possível abrir o arquivo.');window.open(r.data.signedUrl,'_blank','noopener')};
-const enviarContrato=c=>escolheArquivo('contratos',c.id,'contrato_assinado','contratos',{assinatura_pendente:false},async()=>{registrar(`Enviou contrato assinado · ${rotuloCon(c)}`);toast('Contrato assinado salvo. Agora está ativo.');await carregar()});
+const enviarContrato=c=>escolheArquivo('contratos',c.id,'contrato_assinado','contratos',c.assinatura_pendente?{assinatura_pendente:false,uc_pendente:true}:{assinatura_pendente:false},async()=>{registrar(`Enviou contrato assinado · ${rotuloCon(c)}`);toast(c.assinatura_pendente?'Contrato ativo. Registre a nova unidade consumidora (aviso ao lado).':'Contrato assinado salvo.');await carregar()});
+// nova unidade consumidora (energia) quando entra inquilino novo
+const formUC=i=>{const f=$('mform');f.className='';
+ f.innerHTML=`<h2>Unidade consumidora · ${esc(i.n)}</h2><p class="mut sm">Novo inquilino: ${esc(i.inq||'')}. Informe o número da unidade consumidora de energia depois da troca de titularidade.</p>
+  <label><span>Unidade consumidora</span><input id="uc_n" value="${esc(i.m.unidade_consumidora||'')}" inputmode="numeric" required></label>
+  <p class="err" id="ferr" role="alert"></p><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
+ $('modal').hidden=false;$('uc_n').focus();const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
+ f.onsubmit=async e=>{e.preventDefault();const v=$('uc_n').value.trim();if(!v){$('ferr').textContent='Informe a unidade consumidora.';return}
+  $('fok').disabled=true;const a=await sb.from('imoveis').update({unidade_consumidora:v}).eq('id',i.m.id);const b=a.error?a:await sb.from('contratos').update({uc_pendente:false}).eq('id',i.c.id);$('fok').disabled=false;
+  if(b.error){$('ferr').textContent='Não foi possível salvar: '+b.error.message;return}
+  fecha();toast('Unidade consumidora registrada');registrar(`Registrou unidade consumidora · ${i.n}`);await carregar()}};
 const enviarAssinado=p=>{const i=document.createElement('input');i.type='file';
  i.onchange=async()=>{const a=i.files[0];if(!a)return;if(a.size>10*1024*1024)return toast('Arquivo muito grande (máximo 10 MB).');
   const ext=(a.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf',cam=`${p.id}/${Date.now()}.${ext}`;
@@ -560,7 +594,7 @@ const docAditivo=(c,i)=>{const a=c.aditivos[i],m=imoveis.find(x=>x.id===c.imovel
  <h3>${nome(a.n)} TERMO ADITIVO AO CONTRATO DE LOCAÇÃO</h3>
  <p>Pelo presente instrumento, as partes abaixo qualificadas resolvem aditar o contrato de locação do imóvel <b>${esc(m.nome||'')}</b>, situado à ${F([m.endereco,m.cidade&&m.uf?m.cidade+'-'+m.uf:m.cidade].filter(Boolean).join(', '),'endereço do imóvel')}, celebrado com início em ${fmtD(c.inicio)}, nos termos a seguir:</p>
  <h4>DAS PARTES</h4>
- <ol><li><b>LOCADOR:</b> ${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}, inscrito no CPF sob o nº ${F(m.locador_cpf,'CPF do locador')}.</li>
+ <ol type="a"><li><b>LOCADOR:</b> ${locQualif(LOC(m))};</li>
  <li><b>LOCATÁRIO:</b> ${F(q.nome&&q.nome.toUpperCase(),'locatário')}, ${pj?'inscrita':'inscrito'} no ${pj?'CNPJ':'CPF'} sob o nº ${F(q.cpf_cnpj,pj?'CNPJ':'CPF')}${pj&&q.representante_nome?`, neste ato representada por ${esc(q.representante_nome.toUpperCase())}, CPF nº ${F(q.representante_cpf,'CPF do representante')}`:''}.</li></ol>
  <h4>CLÁUSULA PRIMEIRA - DO PRAZO</h4>
  <p>Fica prorrogado o prazo da locação, que terminaria em ${fmtD(a.fim_anterior)}, passando a vigorar até <b>${fmtD(a.fim)}</b>.</p>
@@ -570,7 +604,7 @@ const docAditivo=(c,i)=>{const a=c.aditivos[i],m=imoveis.find(x=>x.id===c.imovel
  <p>Permanecem inalteradas e em pleno vigor todas as demais cláusulas e condições do contrato original, do qual este termo passa a fazer parte integrante.</p>
  <p style="margin-top:18px">Por estarem de acordo, as partes assinam o presente termo aditivo em 2 vias de igual teor.</p>
  <div class="assn"><p>${esc(m.cidade||'')}, ${esc(dataExt(pd(a.data)))}</p>
- <div>${F(m.locador_nome,'locador')}<br><span style="font-weight:400">LOCADOR</span></div>
+ <div>${locAss(LOC(m))}<br><span style="font-weight:400">LOCADOR</span></div>
  <div>${F(q.nome,'locatário')}<br><span style="font-weight:400">LOCATÁRIO</span></div></div>
  </div>`)};
 const docsContrato=c=>{const f=$('mform');f.className='';f.onsubmit=e=>e.preventDefault();
@@ -596,54 +630,58 @@ const docContrato=c=>{if(!c.assinatura_pendente){if((c.aditivos||[]).length)retu
  const com=m.tipo==='loja',fin=com?'comerciais':'residenciais',dest=com?'comercial':'residencial';
  const n=parcelas(c);
  const endI=[m.endereco,m.cep?'CEP '+m.cep:'',[m.cidade,m.uf].filter(Boolean).join(', ')].filter(Boolean).join(' - ');
- const nac=(v,d)=>esc(v||d);
+ const nac=(v,d)=>esc(v||d),L=LOC(m),pj=q.tipo_pessoa==='PJ'||(!q.tipo_pessoa&&q.cpf_cnpj&&q.cpf_cnpj.replace(/\D/g,'').length>11);
+ const imovelTxt=`<b>${F([m.endereco,[m.cidade,m.uf].filter(Boolean).join(', '),m.cep?'CEP '+m.cep:''].filter(Boolean).join(' - ').toUpperCase(),'endereço do imóvel')}</b>${m.descricao?', sendo '+esc(m.descricao):''}.${m.unidade_consumidora?` Cuja Unidade Consumidora é <b>${esc(m.unidade_consumidora)}</b>.`:''}`;
  abrirDoc(`<div class="ct" contenteditable="true">
  <h3>CONTRATO DE LOCAÇÃO DE IMÓVEL PARA FINS ${fin.toUpperCase()} POR PRAZO DETERMINADO</h3>
  <p>Pelo presente instrumento, as partes contratantes abaixo designadas, têm entre si justo e contratado:</p>
  <h4>CLÁUSULA I - DAS PARTES CONTRATANTES:</h4>
- <ol><li><b>LOCADOR:</b> ${F(m.locador_nome&&m.locador_nome.toUpperCase(),'nome do locador')}, ${nac(m.locador_nacionalidade,'brasileiro')}, inscrito sob o CPF nº ${F(m.locador_cpf,'CPF do locador')}, residente e domiciliado à ${F(m.locador_endereco,'endereço do locador')}. CEP ${F(m.locador_cep,'CEP')}.</li>
- <li><b>LOCATÁRIO:</b> ${(q.tipo_pessoa==='PJ'||(!q.tipo_pessoa&&q.cpf_cnpj&&q.cpf_cnpj.replace(/\D/g,'').length>11))
-  ?`${F(q.nome&&q.nome.toUpperCase(),'razão social do locatário')}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${F(q.cpf_cnpj,'CNPJ do locatário')}, com sede à ${F(endInq(q),'endereço do locatário')}. CEP ${F(q.cep,'CEP')}, neste ato representada por ${F(q.representante_nome&&q.representante_nome.toUpperCase(),'representante legal')}, inscrito no CPF sob o nº ${F(q.representante_cpf,'CPF do representante')}.`
-  :`${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}, ${nac(q.nacionalidade,'brasileiro')}, portador do RG nº ${F(q.rg,'RG do locatário')}, inscrito no CPF sob o nº ${F(q.cpf_cnpj,'CPF do locatário')}, residente e domiciliado à ${F(endInq(q),'endereço do locatário')}. CEP ${F(q.cep,'CEP')}.`}</li></ol>
+ <ol type="a"><li><b>LOCADOR:</b> ${locQualif(L)};</li>
+ <li><b>LOCATÁRIO:</b> ${pj
+  ?`<b>${F(q.nome&&q.nome.toUpperCase(),'razão social do locatário')}</b>, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº <b>${F(q.cpf_cnpj,'CNPJ do locatário')}</b>, com sede na <b>${F(endInq(q)&&endInq(q).toUpperCase(),'endereço do locatário')}${q.cep?', CEP: '+esc(q.cep):''}</b>, neste ato representada por <b>${F(q.representante_nome&&q.representante_nome.toUpperCase(),'representante legal')}</b>, inscrito no CPF sob o nº <b>${F(q.representante_cpf,'CPF do representante')}</b>.`
+  :`<b>${F(q.nome&&q.nome.toUpperCase(),'nome do locatário')}</b>, ${nac(q.nacionalidade,'brasileiro')}, inscrito sob o RG nº <b>${F(q.rg,'RG do locatário')}</b>, e inscrito sob o CPF nº <b>${F(q.cpf_cnpj,'CPF do locatário')}</b>, residente e domiciliado na <b>${F(endInq(q)&&endInq(q).toUpperCase(),'endereço do locatário')}${q.cep?', CEP: '+esc(q.cep):''}</b>.`}</li></ol>
  <h4>CLÁUSULA II - DO IMÓVEL:</h4>
- <ol><li>O imóvel objeto da presente locação situa-se na ${F(endI,'endereço do imóvel')}.</li></ol>
+ <ol type="a"><li>O imóvel objeto da presente locação situa-se na ${imovelTxt}</li></ol>
  <h4>CLÁUSULA III - DA DESTINAÇÃO DO IMÓVEL:</h4>
- <ol><li>O imóvel terá a destinação ${dest}, e deverá ser utilizado exclusivamente para esse fim.</li></ol>
+ <ol type="a"><li>O imóvel terá a <b>destinação ${dest}</b>, e deverá ser utilizado exclusivamente para esse fim.</li>
+ ${L.curatela?`<li><b>O LOCADOR</b> declara que o imóvel objeto deste instrumento pertence a ${esc(L.nome||'')}, o qual se encontra sob curatela, sendo legalmente representado pelo Curador acima qualificado.</li>`:''}</ol>
  <h4>CLÁUSULA IV - DA PROIBIÇÃO À SUBLOCAÇÃO, À CESSÃO DE LOCAÇÃO E AO EMPRÉSTIMO DO IMÓVEL A TERCEIROS:</h4>
- <ol><li>Os direitos de uso regulados neste contrato deverão ser exercidos exclusivamente pelo locatário, sendo vedada a sua transferência para terceiros, seja através da cessão de locação, sublocação ou do empréstimo.</li></ol>
+ <ol type="a"><li>Os direitos de uso regulados neste contrato deverão ser exercidos exclusivamente pelo locatário, sendo vedada a sua transferência para terceiros, seja através da cessão de locação, sublocação ou do empréstimo.</li></ol>
  <h4>CLÁUSULA V - DO PRAZO, PRORROGAÇÃO E RENOVAÇÃO DE CONTRATO:</h4>
- <ol><li>O presente contrato tem o prazo de ${n} (${esc(inteiro(n))}) meses, com início em ${fmtD(c.inicio)} e término em ${fmtD(c.fim)};</li>
+ <ol type="a"><li>O presente contrato tem o prazo de ${n} (${esc(inteiro(n))}) meses, com início em ${fmtD(c.inicio)} e término em ${fmtD(c.fim)};</li>
  <li>Findo o presente contrato, o locatário se obriga a restituir o imóvel completamente desocupado, no estado em que o recebeu, independentemente de notificação ou interpelação judicial, ressalvada a hipótese de prorrogação da locação;</li>
  <li>Estabelecem as partes contratantes que, para reforma ou renovação deste contrato, as partes interessadas se notificarão mutuamente, com antecedência nunca inferior a trinta dias.</li></ol>
  <h4>CLÁUSULA VI - DO VALOR MENSAL E FORMA DE PAGAMENTO DA LOCAÇÃO:</h4>
- <ol><li>O aluguel é livremente ajustado entre as partes em <b>${brl(c.valor)}</b> (${esc(extensoReais(c.valor))}) mensais;</li>
- <li>O locatário se compromete a pagar, <b>de forma adiantada</b>, o valor do aluguel <b>até o dia ${c.dia_vencimento} (${esc(inteiro(c.dia_vencimento))}) de cada mês</b>, referente ao uso do imóvel no mês corrente;</li>
- <li>O pagamento será realizado em espécie ou por meio de pagamento eletrônico (PIX), diretamente ao <b>LOCADOR</b> ou a terceiros devidamente autorizados por este;</li>
+ <ol type="a"><li>O aluguel é livremente ajustado entre as partes em <b>${brl(c.valor)}</b> (${esc(extensoReais(c.valor))}) mensais;</li>
+ <li>O <b>LOCATÁRIO</b> pagará o aluguel mensal <b>antecipadamente</b>, devendo o pagamento ser realizado até o dia <b>${String(c.dia_vencimento).padStart(2,'0')}</b> (${esc(inteiro(c.dia_vencimento))}) do <b>mês vigente</b>.</li>
+ <li>${L.curatela||com?`O valor mensal será quitado mediante depósito ou transferência bancária para a conta vinculada/exclusiva do proprietário${L.pix?', '+esc(L.pix):''}, a ser informada ao <b>LOCATÁRIO</b>.`:`O pagamento será realizado em espécie ou por meio de pagamento eletrônico (PIX), diretamente ao <b>LOCADOR</b> ou a terceiros devidamente autorizados por este;`}</li>
  <li>A falta de pagamento, nas épocas supra determinadas, dos aluguéis e encargos, por si só constituirá o <b>LOCATÁRIO</b> em mora, independente de qualquer notificação, interpelação ou aviso extrajudicial;</li>
  <li>Estando o <b>LOCATÁRIO</b> em situação de mora em relação ao aluguel mensal, recairá sobre o valor do aluguel a ser pago o acréscimo de multa de 10% do valor do aluguel mensal.</li></ol>
  <h4>CLÁUSULA VII - DAS DESPESAS E TRIBUTOS:</h4>
- <ol><li>Correm a cargo do <b>LOCATÁRIO</b> as despesas de energia elétrica referentes ao imóvel alugado;</li>
+ <ol type="a"><li>Correm a cargo do <b>LOCATÁRIO</b> as despesas de energia elétrica referentes ao imóvel alugado.${com?' O <b>LOCATÁRIO</b> deve requisitar a troca de titularidade da energia elétrica do imóvel;':''}</li>
  <li>O <b>LOCATÁRIO</b> será responsável por quaisquer multas às quais tenha dado causa, por desobediência às normas de civilidade e vizinhança vigentes na comarca do imóvel.</li></ol>
  <h4>CLÁUSULA VIII - DOS DEVERES DO LOCADOR:</h4>
- <ol><li>Entregar ao <b>LOCATÁRIO</b> o imóvel alugado em estado de servir ao uso a que se destina;</li>
+ <ol type="a"><li>Entregar ao <b>LOCATÁRIO</b> o imóvel alugado em estado de servir ao uso a que se destina;</li>
  <li>Manter, durante a locação, a forma e o destino do imóvel;</li>
  <li>Responder pelos vícios ou defeitos anteriores à locação;</li>
  <li>Fornecer ao <b>LOCATÁRIO</b> recibo discriminado das importâncias pagas.</li></ol>
  <h4>CLÁUSULA IX - DOS DEVERES DO LOCATÁRIO:</h4>
- <ol><li>Não modificar a forma interna ou externa do imóvel sem o consentimento prévio do <b>LOCADOR</b>;</li>
+ <ol type="a"><li>Não modificar a forma interna ou externa do imóvel sem o consentimento prévio do <b>LOCADOR</b>;</li>
  <li>Levar imediatamente ao conhecimento do <b>LOCADOR</b> o surgimento de qualquer dano ou defeito cuja reparação a este incumba, bem como as eventuais turbações de terceiros;</li>
  <li>Permitir a vistoria do imóvel pelo <b>LOCADOR</b> ou por seu mandatário quando este entender conveniente, mediante combinação prévia de dia e hora;</li>
  <li>Realizar a imediata reparação dos danos verificados no imóvel, ou nas suas instalações, provocados por si, seus dependentes, familiares, visitantes ou prepostos;</li>
  <li>O <b>LOCATÁRIO</b>, salvo as obras que importem na segurança do imóvel, obriga-se por todas as outras, devendo trazer o imóvel locado em boas condições de higiene e limpeza, com os aparelhos sanitários e de iluminação, pinturas, torneiras, pias, banheiros, ralos e demais acessórios em perfeito estado de conservação e funcionamento, para assim restituí-los quando findo ou rescindido este contrato, sem direito a indenização por quaisquer benfeitorias, ainda que necessárias, as quais ficarão desde logo incorporadas ao imóvel.</li></ol>
  <h4>CLÁUSULA X - DISPOSIÇÕES GERAIS</h4>
- <ol><li>Para todas as questões resultantes deste contrato, será competente o foro da situação do imóvel, seja qual for o domicílio dos contratantes;</li>
- <li>Fica estipulada a multa equivalente a 1 (um) mês de aluguel mensal na qual incorrerá a parte que infringir qualquer cláusula deste contrato; com a faculdade, para a parte inocente, de poder considerar simultaneamente rescindida a locação, independentemente de qualquer formalidade;</li>
- <li>Em caso de rescisão antecipada por parte do <b>LOCATÁRIO</b> este deverá pagar ao <b>LOCADOR</b> multa correspondente a 1 (um) mês de aluguel mensal;</li>
+ <ol type="a"><li>Para todas as questões resultantes deste contrato, será competente o foro da situação do imóvel, seja qual for o domicílio dos contratantes;</li>
+ <li>Fica estipulado a multa equivalente a 1 (um) mês de aluguel mensal na qual incorrerá a parte que infringir qualquer cláusula deste contrato; com a faculdade, para a parte inocente, de poder considerar simultaneamente rescindida a locação, independentemente de qualquer formalidade;</li>
+ ${com?`<li>Quaisquer estragos ocasionados ao imóvel e suas instalações, bem como despesas a que o proprietário for obrigado por eventuais modificações feitas no imóvel, pelo <b>LOCATÁRIO</b>, não ficam compreendidas na multa da cláusula anterior (X. b.), mas serão pagas à parte;</li>
+ <li>Em caso de rescisão antecipada por iniciativa do <b>LOCATÁRIO</b>, este deverá pagar ao <b>LOCADOR</b> multa equivalente a <b>3 (três) meses</b> de aluguel mensal, a qual será reduzida proporcionalmente ao tempo do contrato já cumprido, nos termos do Artigo 4º da Lei nº 8.245/91.</li>`
+  :`<li>Em caso de rescisão antecipada por parte do <b>LOCATÁRIO</b> este deverá pagar ao <b>LOCADOR</b> multa correspondente a 1 (um) mês de aluguel mensal;</li>`}
  <li>O <b>LOCADOR</b> apenas poderá denunciar o contrato nas hipóteses expressamente previstas em lei, sob pena de aplicação das penalidades contratuais e legais cabíveis.</li></ol>
  <p style="margin-top:18px">Por estarem de justo acordo, as partes assinam o presente contrato, em 2 vias de idêntico teor:</p>
- <div class="assn"><p>${esc(m.cidade||'')}, ${esc(dataExt(pd(c.inicio)))}</p>
- <div>${F(m.locador_nome&&m.locador_nome,'locador')}<br><span style="font-weight:400">LOCADOR</span></div>
- <div>${F(q.nome,'locatário')}<br><span style="font-weight:400">LOCATÁRIO</span></div></div>
+ <div class="assn"><p>${esc(m.cidade||'')}, ${esc(dataExt(hoje))}.</p>
+ <div>${locAss(L)}<br><span style="font-weight:400">LOCADOR</span></div>
+ <div><b>${F(q.nome,'locatário')}</b><br><span style="font-weight:400">LOCATÁRIO</span></div></div>
  </div>`);
 };
 
@@ -664,7 +702,7 @@ const acoesImovel=i=>i.c?[
  ['Alugar (novo contrato)',()=>formContrato(null,{imovel_id:i.m.id})],
  ['Editar imóvel',()=>formImovel(i.m)]
 ];
-const acoesAviso=(a,li)=>a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
+const acoesAviso=(a,li)=>a.k==='uc'?[['Registrar unidade consumidora',()=>formUC(a.i)],['Ver imóvel',()=>verImovel(a.i)]]:a.k==='comp'?[['Enviar comprovante',()=>enviarAssinado(a.p)],['Ver recibo',()=>recibo(a.con,a.p,+a.p.recibo_vias||2)],['Ir para Recebimentos',()=>ir('recebimentos')]]:[
  ...(a.k==='fim'?[['Ver contrato',()=>docContrato(a.i.c)]]:[['Registrar pagamento',()=>pagar(a.i.c)]]),
  ['Ver imóvel',()=>verImovel(a.i)]
 ];
