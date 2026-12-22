@@ -604,3 +604,12 @@ button.frc{cursor:pointer}
 .fsl tr[hidden]{display:none}
 .bdel{color:var(--mut);padding:0 10px}.bdel .ti{width:18px;height:18px}
 @media(hover:hover){.bdel:hover{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surf))}}
+/* confirmação */
+.cfm{position:fixed;inset:0;z-index:60;background:rgb(15 23 42/.45);display:grid;place-items:center;padding:16px;animation:cfi .15s ease-out}
+.cfb{background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2);width:min(420px,100%);padding:20px}
+.cfb h2{font-size:18px;margin:0 0 8px}.cfb p{font-size:14.5px;color:var(--mut);margin:0 0 18px}.cfb p b{color:var(--ink)}
+.cff{display:flex;justify-content:flex-end;gap:8px}
+button.dngp{background:var(--red);border-color:var(--red);color:#fff}
+@media(hover:hover){button.dngp:hover{background:color-mix(in srgb,var(--red) 85%,#000)}}
+@keyframes cfi{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cfm{animation:none}}
