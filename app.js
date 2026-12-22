@@ -335,7 +335,7 @@ $('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').leng
 // ---------- recebimentos ----------
 let ry=Y,rm=M,pagsMes=[],pagsTodos=[],pagTodos=false;
 const refDe=(y,m)=>iso(new Date(y,m,1));
-const INICIO_COBRANCA='2026-12-01';
+const INICIO_COBRANCA='2026-11-01';
 // Recebimentos em três grupos: atrasados, a pagar e pagos (mês atual)
 const carregarRec=async()=>{
  const r=await sb.from('pagamentos').select('*');
@@ -356,7 +356,7 @@ const parcelas=c=>Math.max(1,Math.round((pd(c.fim)-pd(c.inicio))/864e5/30.44));
 const parcelaDe=(c,y,m)=>difMeses(pd(c.inicio),new Date(y,m,1))+1;
 const pagDoMes=(cid,ref)=>pagsTodos.find(x=>x.contrato_id===cid&&x.referencia===ref&&!x.avulso);
 const renderRec=()=>{
- // cobranças contam a partir de dezembro/2026, quando a plataforma começou a ser usada (meses anteriores não entram)
+ // cobranças contam a partir de novembro/2026 (dados lançados desde então) (meses anteriores não entram)
  const base=pd(INICIO_COBRANCA);
  const atr=[],pend=[];let pag=[];
  for(const c of contratos){
