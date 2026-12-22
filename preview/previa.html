@@ -615,6 +615,8 @@ button.frc{cursor:pointer}
 @media(max-width:600px){.fsl .fcat{display:none}.fsl thead th:nth-child(2){display:none}.fsl tfoot td:nth-child(2){display:none}}
 .fmais{margin-top:6px;border:0;background:none;box-shadow:none;color:var(--pri);font-weight:600;padding:0 4px;min-height:36px}
 .fsl tr[hidden]{display:none}
+.bdel{color:var(--mut);padding:0 10px}.bdel .ti{width:18px;height:18px}
+@media(hover:hover){.bdel:hover{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surf))}}
 
 </style>
 <script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.modo=t}catch(e){}</script>
@@ -1131,7 +1133,7 @@ const renderRec=()=>{
  const emp=pag.filter(e=>!e.p.recibo_assinado);pag=pag.filter(e=>e.p.recibo_assinado);emp.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
  atr.sort((a,b)=>a.venc-b.venc);pend.sort((a,b)=>a.venc-b.venc);pag.sort((a,b)=>a.p.pago_em<b.p.pago_em?1:-1);
  const IG={casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',loja:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
-  din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>',up:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="m9 14 2 2 4-4"/>',pes:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',mais:'<path d="M12 5v14M5 12h14"/>'};
+  din:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',ok:'<path d="M20 6 9 17l-5-5"/>',up:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="m9 14 2 2 4-4"/>',pes:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',mais:'<path d="M12 5v14M5 12h14"/>',lixo:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>'};
  const ig=k=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IG[k]}</svg>`;
  const li=({c,y,m,p,venc,ate:fimG,soma})=>{const im=imoveis.find(x=>x.id===c.imovel_id),q=inquilinos.find(x=>x.id===c.inquilino_id);
   const loja=im?.tipo==='loja',cod=(im?.nome||'').replace(/^(apto|apartamento|loja)\s*/i,'');
@@ -1147,7 +1149,7 @@ const renderRec=()=>{
   else{if(k>=1&&k<=n)ch.push(`<span class="ch rf" title="Parcela do contrato">${k} de ${n}</span>`);
    if(y!==Y||m!==M)ch.push(`<span class="ch rf" title="Mês de referência">${mesesL[m].slice(0,3)}/${String(y).slice(2)}</span>`)}
   return `<div class="it"><div><b>${esc(im?.nome)}</b><div class="chs">${ch.join('')}</div></div>
-  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}"${p?` data-p="${p.id}"`:''}>${p?'':cobranca(c,q,im,y,m,venc)}${p?(p.recibo_assinado?`<button type="button" data-rc class="pri">Ver recibo</button>`:`<button type="button" data-rc title="Ver recibo"><span class="lg">Ver recibo</span><span class="mo">${ig('doc')}</span></button><button type="button" data-up class="pri" title="Enviar comprovante"><span class="lg">Enviar comprovante</span><span class="mo">${ig('up')}Enviar</span></button>`):`<button type="button" data-pg class="pri"><span class="lg">Registrar pagamento</span><span class="mo">Registrar</span></button>`}</div></div>`};
+  <div class="acts" data-c="${c.id}" data-y="${y}" data-m="${m}"${p?` data-p="${p.id}"`:''}>${p?'':cobranca(c,q,im,y,m,venc)}${p?`<button type="button" data-del class="bdel" title="Remover recebimento" aria-label="Remover recebimento">${ig('lixo')}</button>`:''}${p?(p.recibo_assinado?`<button type="button" data-rc class="pri">Ver recibo</button>`:`<button type="button" data-rc title="Ver recibo"><span class="lg">Ver recibo</span><span class="mo">${ig('doc')}</span></button><button type="button" data-up class="pri" title="Enviar comprovante"><span class="lg">Enviar comprovante</span><span class="mo">${ig('up')}Enviar</span></button>`):`<button type="button" data-pg class="pri"><span class="lg">Registrar pagamento</span><span class="mo">Registrar</span></button>`}</div></div>`};
  const vazio=t=>`<p class="mut" style="padding:12px 0">${t}</p>`;
  $('nRA').textContent=atr.length;$('nRP').textContent=pend.length;const lim=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-30),rec=pag.filter(e=>pd(e.p.pago_em)>=lim),ant=pag.length-rec.length;
  $('nRG').textContent=rec.length;$('nRE').textContent=emp.length;
@@ -1169,8 +1171,16 @@ $('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[d
  if(b.hasAttribute('data-pg'))return pagar(c,y,m);
  const p=pagsTodos.find(x=>x.id===a.dataset.p);if(!p)return;
  if(b.hasAttribute('data-up'))return enviarAssinado(p);
+ if(b.hasAttribute('data-del'))return removerPag(c,p);
  p.recibo_assinado?verAssinado(p):recibo(c,p,+p.recibo_vias||2)});
 
+// remove o recebimento (se foram várias mensalidades pagas juntas, remove o grupo todo)
+const removerPag=async(c,p)=>{const g=p.grupo?pagsTodos.filter(x=>x.grupo===p.grupo):[p];
+ const tot=g.reduce((t,x)=>t+(+x.valor||0),0),txt=g.length>1?`as ${g.length} mensalidades pagas juntas (${brl(tot)})`:`o recebimento de ${brl(tot)} pago em ${fmtD(p.pago_em)}`;
+ if(!confirm(`Remover ${txt} de ${rotuloCon(c)}? Isso não pode ser desfeito.`))return;
+ const r=p.grupo?await sb.from('pagamentos').delete().eq('grupo',p.grupo):await sb.from('pagamentos').delete().eq('id',p.id);
+ if(r.error){toast('Não foi possível remover: '+r.error.message);return}
+ toast('Recebimento removido');registrar(`Removeu recebimento · ${rotuloCon(c)} · ${g.length>1?g.length+' mensalidades':p.avulso?(p.descricao||'avulso'):refCurta(p.referencia)} · ${brl(tot)}`);await carregar()};
 const pagar=(c,y=Y,m=M)=>{
  const ref=refDe(y,m);
  const existente=pagDoMes(c.id,ref);
