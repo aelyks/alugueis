@@ -39,6 +39,8 @@ window.CONFIG={supabaseUrl:'prévia',supabaseKey:'prévia'};
     res({data:one?(out[0]||null):out,error:null})}catch(e){rej?rej(e):res({data:null,error:{message:String(e)}})}}};return o};
  // saídas de exemplo (só na prévia)
  [[-2,5,'Conta de água',320,'Taxas'],[-2,18,'Manutenção',850,'Manutenção'],[-1,8,'IPTU',1200,'Taxas'],[-1,20,'Conta de luz',410,'Taxas'],[-1,12,'Supermercado',640,'Alimentação'],[-1,15,'Farmácia',180,'Remédios'],[-1,22,'Uber',95,'Transporte'],[0,6,'Pintura',950,'Manutenção'],[0,10,'Mercado',420,'Alimentação'],[0,1,'Mercado',80,'Alimentação'],[0,3,'Uber',12,'Transporte'],[0,4,'Uber',9,'Transporte'],[0,5,'Farmácia',56,'Remédios'],[0,8,'Cartão - Assinatura',40,'Cartão'],[0,8,'Energia - Prédio',47,'Energia'],[0,9,'Uber',7,'Transporte'],[0,11,'Mercado',300,'Alimentação'],[0,12,'Cartão - Loja',120,'Cartão'],[0,14,'Uber',11,'Transporte'],[0,15,'Padaria',25,'Alimentação'],[0,16,'Uber',8,'Transporte'],[0,18,'Mercado',190,'Alimentação']].forEach(([k,d,descricao,valor,categoria])=>db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,d),descricao,valor,categoria}));
+ [[-1,7,'Academia',199.9],[-1,19,'Curso',150],[0,10,'Academia',199.9]].forEach(([k,d,descricao,valor])=>db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,d),descricao,valor,categoria:null,pessoa_id:'fx3'}));
+ [].forEach(([k,d,descricao,valor,categoria])=>db.lancamentos.push({id:id(),tipo:'saida',data:dm(0,k,d),descricao,valor,categoria}));
  // histórico de exemplo: pagamentos e saídas desde jan/2025 até 3 meses atrás (só na prévia)
  {let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
   for(let k=-(M+12);k<=-3;k++){
