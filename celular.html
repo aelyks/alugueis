@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aluguéis · modo celular</title>
+<style>
+html,body{margin:0;height:100%;background:#1e293b;font:14px Inter,system-ui,sans-serif;color:#e2e8f0}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;box-sizing:border-box}
+.bar{display:flex;align-items:center;gap:12px}
+button{font:500 14px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #475569;background:#334155;color:#fff;cursor:pointer}
+iframe{width:400px;max-width:100%;flex:1;border:10px solid #0f172a;border-radius:28px;background:#fff;box-shadow:0 20px 50px -10px #000}
+</style>
+</head>
+<body>
+<div class="bar"><span>Modo celular</span><button type="button" id="pc">Voltar ao modo computador</button></div>
+<iframe id="f" title="Aluguéis no modo celular"></iframe>
+<script>
+document.getElementById('f').src='./'+location.hash;
+document.getElementById('pc').onclick=()=>{try{localStorage.removeItem('visu')}catch(e){}location.href='./'};
+</script>
+</body>
+</html>

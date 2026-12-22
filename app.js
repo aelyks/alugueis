@@ -1043,6 +1043,15 @@ notifUI();
 const temaUI=()=>{const d=escuro();$('utemat').textContent=d?'Modo claro':'Modo escuro';
  $('utemai').setAttribute('d',d?'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z':'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z')};
 $('utema').onclick=()=>{const n=escuro()?'light':'dark';document.documentElement.dataset.modo=n;try{localStorage.setItem('tema',n)}catch(e){}temaUI()};
+// modo de visualização computador/celular (fica salvo neste aparelho)
+const noQuadro=!window.PREVIA&&window.top!==window,celReal=screen.width<900;
+const vendoCel=()=>noQuadro||(celReal&&localStorage.getItem('visu')!=='pc');
+const ICO_PC='M3 4h18v12H3zM8 20h8M12 16v4',ICO_CEL='M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2';
+const visuUI=()=>{const c=vendoCel();$('uvisut').textContent=c?'Ver como computador':'Ver como celular';$('uvisui').setAttribute('d',c?ICO_PC:ICO_CEL)};
+$('uvisu').onclick=()=>{const c=vendoCel();if(window.PREVIA){toast(c?'No site, isto mostra o layout de computador neste celular.':'No site, isto abre o sistema numa moldura de celular.');return}
+ try{if(c){if(noQuadro){localStorage.removeItem('visu');top.location.href='./'+location.hash}else{localStorage.setItem('visu','pc');location.reload()}}
+  else{if(celReal){localStorage.removeItem('visu');location.reload()}else{localStorage.setItem('visu','cel');location.replace('celular.html'+location.hash)}}}catch(e){}};
+visuUI();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',temaUI);new MutationObserver(temaUI).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-modo']});temaUI();
 $('usenha').onclick=()=>{umAbre(false);const f=$('mform');
  f.innerHTML=`<h2>Trocar senha</h2><label>Nova senha<input id="s1" type="password" autocomplete="new-password" minlength="6" required></label><label>Repita a nova senha<input id="s2" type="password" autocomplete="new-password" required></label><p class="err" id="ferr" role="alert"></p><div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
