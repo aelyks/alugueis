@@ -9,6 +9,12 @@ const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const fmtD=s=>{const d=pd(s);return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
 const diaNoMes=(dia,y,m)=>Math.min(dia,new Date(y,m+1,0).getDate());
+// janela de confirmação do próprio site (no lugar do confirm do navegador)
+const confirmar=(msg,{ok='Excluir',titulo='Confirmar exclusão',perigo=true}={})=>new Promise(res=>{
+ const d=document.createElement('div');d.className='cfm';d.innerHTML=`<div class="cfb" role="alertdialog" aria-modal="true" aria-labelledby="cft" aria-describedby="cfm"><h2 id="cft">${titulo}</h2><p id="cfm">${msg}</p><div class="cff"><button type="button" data-n>Cancelar</button><button type="button" data-s class="${perigo?'dngp':'pri'}">${ok}</button></div></div>`;
+ const fim=v=>{d.remove();document.removeEventListener('keydown',k,true);res(v)},k=e=>{if(e.key==='Escape'){e.stopPropagation();fim(false)}};
+ d.onclick=e=>{if(e.target===d||e.target.closest('[data-n]'))fim(false);else if(e.target.closest('[data-s]'))fim(true)};
+ document.addEventListener('keydown',k,true);document.body.append(d);d.querySelector('[data-n]').focus()});
 const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
 
 const cfg=window.CONFIG||{};
@@ -225,7 +231,7 @@ const janela=({titulo,campos,v={},tabela,id,depois,antes,fixo})=>{
   if(r.error){$('ferr').textContent='Não foi possível salvar: '+r.error.message;return}
   fechaJ();toast('Salvo');registrar(descreve(tabela,r.data,!id));await carregar();depois&&depois(r.data)};
  if(id&&!fixo)$('fdel').onclick=async()=>{
-  if(!confirm('Excluir este registro? Isso não pode ser desfeito.'))return;
+  if(!await confirmar('Excluir este registro? Isso não pode ser desfeito.'))return;
   const r=await sb.from(tabela).delete().eq('id',id);
   if(r.error){$('ferr').textContent=/foreign key|violates/i.test(r.error.message)?'Não dá para excluir: há contratos ligados a este registro. Encerre ou exclua o contrato primeiro.':'Erro: '+r.error.message;return}
   fechaJ();toast('Excluído');registrar(descreve(tabela,v,false,true));carregar()};
@@ -330,7 +336,7 @@ const F=(v,rot)=>v?esc(v):`<span class="falta">[${esc(rot)}]</span>`;
 const abrirDoc=html=>{$('dpage').innerHTML=html;$('doc').hidden=false;$('doc').scrollTop=0};
 let docDepois=null;
 $('dclose').onclick=()=>{$('doc').hidden=true;$('dpage').innerHTML='';const f=docDepois;docDepois=null;f&&f()};
-$('dprint').onclick=()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!confirm(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`))return;window.print()};
+$('dprint').onclick=async()=>{const f=document.querySelectorAll('#dpage .falta').length;if(f&&!await confirmar(`Há ${f} campo(s) em amarelo sem preencher. Imprimir mesmo assim?`,{ok:'Imprimir',titulo:'Campos sem preencher',perigo:false}))return;window.print()};
 
 // ---------- recebimentos ----------
 let ry=Y,rm=M,pagsMes=[],pagsTodos=[],pagTodos=false;
@@ -420,7 +426,7 @@ $('recebimentos').addEventListener('click',e=>{const b=e.target.closest('.acts[d
 // remove o recebimento (se foram várias mensalidades pagas juntas, remove o grupo todo)
 const removerPag=async(c,p)=>{const g=p.grupo?pagsTodos.filter(x=>x.grupo===p.grupo):[p];
  const tot=g.reduce((t,x)=>t+(+x.valor||0),0),txt=g.length>1?`as ${g.length} mensalidades pagas juntas (${brl(tot)})`:`o recebimento de ${brl(tot)} pago em ${fmtD(p.pago_em)}`;
- if(!confirm(`Remover ${txt} de ${rotuloCon(c)}? Isso não pode ser desfeito.`))return;
+ if(!await confirmar(`Remover ${esc(txt)} de <b>${esc(rotuloCon(c))}</b>?<br>Isso não pode ser desfeito.`,{ok:'Remover',titulo:'Remover recebimento'}))return;
  const r=p.grupo?await sb.from('pagamentos').delete().eq('grupo',p.grupo):await sb.from('pagamentos').delete().eq('id',p.id);
  if(r.error){toast('Não foi possível remover: '+r.error.message);return}
  toast('Recebimento removido');registrar(`Removeu recebimento · ${rotuloCon(c)} · ${g.length>1?g.length+' mensalidades':p.avulso?(p.descricao||'avulso'):refCurta(p.referencia)} · ${brl(tot)}`);await carregar()};
@@ -633,7 +639,7 @@ const docsContrato=c=>{const f=$('mform');f.className='';f.onsubmit=e=>e.prevent
    registrar(`Enviou aditivo assinado · ${rotuloCon(c)}`);toast('Aditivo assinado salvo.');await carregar()})}};
 const renovar=c=>formContrato(null,{imovel_id:c.imovel_id,inquilino_id:c.inquilino_id,valor:valorMes(c),dia_vencimento:c.dia_vencimento,inicio:c.fim,prazo:String(parcelas(c)===6?6:12)},
  async()=>{await sb.from('contratos').update({ativo:false}).eq('id',c.id);registrar(`Renovou contrato · ${rotuloCon(c)} (o anterior foi encerrado)`);await carregar()});
-const encerrar=async c=>{if(!confirm(`Encerrar o contrato de ${rotuloCon(c)}? Ele vai para Encerrados.`))return;
+const encerrar=async c=>{if(!await confirmar(`Encerrar o contrato de <b>${esc(rotuloCon(c))}</b>? Ele vai para Encerrados.`,{ok:'Encerrar',titulo:'Encerrar contrato'}))return;
  const r=await sb.from('contratos').update({ativo:false}).eq('id',c.id);if(r.error)return toast('Não foi possível encerrar: '+r.error.message);
  registrar(`Encerrou contrato · ${rotuloCon(c)}`);toast('Contrato encerrado.');await carregar()};
 const docContrato=c=>{if(!c.assinatura_pendente){if((c.aditivos||[]).length)return docsContrato(c);if(c.contrato_assinado)return abreArquivo(c.contrato_assinado);ir('contratos');return toast('Este contrato ainda não tem o arquivo assinado. Envie em Contratos.')}
