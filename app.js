@@ -971,6 +971,11 @@ const show=()=>{const cur=atual(),ix=ids.indexOf(cur);
  t.scrollIntoView({block:'nearest',inline:'nearest'})};
 addEventListener('hashchange',()=>{fechar();show();scrollTo({top:0})});
 const ro=new ResizeObserver(()=>{if(!$('app').hidden)show()});ro.observe(document.querySelector('.tabs'));
+// a altura da área acompanha o conteúdo da aba atual (dados chegam depois e mudam o tamanho)
+const roV=new ResizeObserver(()=>{if(!$('app').hidden)fit()});ids.forEach(k=>roV.observe($(k)));
+// o destaque da aba é remedido quando a fonte termina de carregar ou um rótulo muda de largura
+document.querySelectorAll('.tabs a').forEach(a=>ro.observe(a));
+document.fonts?.ready.then(()=>{if(!$('app').hidden)show()});
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();const cur=ids.indexOf(atual());const n=ids[(cur+(/Right|Down/.test(e.key)?1:ids.length-1))%ids.length];location.hash=n;$('t-'+n).focus()});
 
 // ---------- login ----------
