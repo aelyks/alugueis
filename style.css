@@ -602,3 +602,5 @@ button.frc{cursor:pointer}
 @media(max-width:600px){.fsl .fcat{display:none}.fsl thead th:nth-child(2){display:none}.fsl tfoot td:nth-child(2){display:none}}
 .fmais{margin-top:6px;border:0;background:none;box-shadow:none;color:var(--pri);font-weight:600;padding:0 4px;min-height:36px}
 .fsl tr[hidden]{display:none}
+.bdel{color:var(--mut);padding:0 10px}.bdel .ti{width:18px;height:18px}
+@media(hover:hover){.bdel:hover{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surf))}}
