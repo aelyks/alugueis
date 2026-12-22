@@ -551,7 +551,7 @@ button.frc{cursor:pointer}
 .fsl small{color:var(--mut);font-weight:400}
 .fn{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-right:8px;border-radius:6px;background:var(--card);color:var(--mut);font-size:11px;font-weight:600}
 .fvz{text-align:center!important;color:var(--mut);padding:18px!important}
-.fadd{margin-top:10px}
+.fadd{margin-bottom:10px}
 .fpz{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px}
 .fpz svg{width:180px;height:180px}
 .fpz path,.fpz circle{stroke:var(--surf);stroke-width:1.5}
@@ -600,3 +600,5 @@ button.frc{cursor:pointer}
 .fsl td.fcat{text-align:left;color:var(--mut);white-space:nowrap}
 .fsl td.fcat .fdot{margin-right:6px}
 @media(max-width:600px){.fsl .fcat{display:none}.fsl thead th:nth-child(2){display:none}.fsl tfoot td:nth-child(2){display:none}}
+.fmais{margin-top:6px;border:0;background:none;box-shadow:none;color:var(--pri);font-weight:600;padding:0 4px;min-height:36px}
+.fsl tr[hidden]{display:none}
