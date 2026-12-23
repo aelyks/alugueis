@@ -1212,8 +1212,8 @@ const pagar=(c,y=Y,m=M)=>{
 };
 // + Pagamento: mensalidades (do mês ou adiantadas, uma ou várias) ou outro pagamento avulso (caução, acerto...)
 const parcelasAbertas=c=>{const n=parcelas(c),ini=pd(c.inicio),r=[];
- for(let k=1;k<=n;k++){const d=new Date(ini.getFullYear(),ini.getMonth()+k-1,1),y=d.getFullYear(),m=d.getMonth();if(refDe(y,m)>=INICIO_COBRANCA&&!pagDoMes(c.id,refDe(y,m)))r.push({k,n,y,m,v:valorMes(c,y,m),venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}return r};
-const pagarAvulso=()=>{const cs=contratos,enc=contratosTodos.filter(c=>!c.ativo&&!c.assinatura_pendente&&c.fim>=INICIO_COBRANCA).sort((a,b)=>a.fim<b.fim?1:-1);if(!cs.length&&!enc.length)return toast('Não há contratos.');
+ for(let k=1;k<=n;k++){const d=new Date(ini.getFullYear(),ini.getMonth()+k-1,1),y=d.getFullYear(),m=d.getMonth();if((!c.ativo||refDe(y,m)>=INICIO_COBRANCA)&&!pagDoMes(c.id,refDe(y,m)))r.push({k,n,y,m,v:valorMes(c,y,m),venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}return r};
+const pagarAvulso=()=>{const cs=contratos,enc=contratosTodos.filter(c=>!c.ativo&&!c.assinatura_pendente).sort((a,b)=>a.fim<b.fim?1:-1);if(!cs.length&&!enc.length)return toast('Não há contratos.');
  const f=$('mform');f.className='';let tipo='mes',abertas=[];
  f.innerHTML=`<h2>Adicionar pagamento</h2>
   <div class="seg" role="radiogroup" aria-label="Tipo de pagamento" data-v="mes"><span class="sk" aria-hidden="true"></span><button type="button" role="radio" data-t="mes" aria-checked="true">Mensalidade<small>do mês ou adiantada</small></button><button type="button" role="radio" data-t="out" aria-checked="false">Outro<small>caução, acerto, conta...</small></button></div>
@@ -1230,8 +1230,8 @@ const pagarAvulso=()=>{const cs=contratos,enc=contratosTodos.filter(c=>!c.ativo&
  const con=()=>[...cs,...enc].find(c=>c.id===$('ap_c').value);
  const marcadas=()=>[...f.querySelectorAll('#ap_lista input:checked')].map(i=>abertas[+i.value]);
  const soma=()=>{if(tipo!=='mes')return;const t=marcadas().reduce((a,x)=>a+x.v,0);$('ap_pix').value=Math.round(t*100)/100;$('ap_din').value=0};
- const lista=()=>{abertas=parcelasAbertas(con());
-  $('ap_lista').innerHTML=abertas.length?abertas.map((x,i)=>`<label class="pc"><input type="checkbox" value="${i}"${i===0?' checked':''}><span><span><b>${x.k} de ${x.n}</b> · ${mesesL[x.m]}/${x.y}</span><small class="mut">vence ${fmtD(iso(x.venc))}${x.venc>hoje?' · adiantada':''}</small></span><span>${brl(x.v)}</span></label>`).join('')
+ const lista=()=>{abertas=parcelasAbertas(con());const pre=con()?.ativo===false?abertas.length-1:0; // encerrado: marca a última em aberto
+  $('ap_lista').innerHTML=abertas.length?abertas.map((x,i)=>`<label class="pc"><input type="checkbox" value="${i}"${i===pre?' checked':''}><span><span><b>${x.k} de ${x.n}</b> · ${mesesL[x.m]}/${x.y}</span><small class="mut">vence ${fmtD(iso(x.venc))}${x.venc>hoje?' · adiantada':''}</small></span><span>${brl(x.v)}</span></label>`).join('')
    :'<p class="mut sm">Todas as mensalidades deste contrato já foram pagas.</p>';
   f.querySelectorAll('#ap_lista input').forEach(i=>i.onchange=soma);soma()};
  const setTipo=t=>{tipo=t;const sg=f.querySelector('.seg');sg.dataset.v=t;sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===t));
