@@ -365,7 +365,9 @@ const renderRec=()=>{
  // cobranças contam a partir de novembro/2026 (dados lançados desde então) (meses anteriores não entram)
  const base=pd(INICIO_COBRANCA);
  const atr=[],pend=[];let pag=[];
- for(const c of contratos){
+ // ativos + encerrados que já chegaram ao fim (mensalidades em aberto continuam cobradas)
+ const encF=contratosTodos.filter(c=>!c.ativo&&!c.assinatura_pendente&&pd(c.fim)<hoje&&c.fim>=INICIO_COBRANCA);
+ for(const c of [...contratos,...encF]){
   const ini=pd(c.inicio),fimC=pd(c.fim);
   let d=new Date(Math.max(new Date(ini.getFullYear(),ini.getMonth(),1),new Date(base.getFullYear(),base.getMonth(),1)));
   for(;d<=new Date(Y,M,1);d=new Date(d.getFullYear(),d.getMonth()+1,1)){
@@ -444,11 +446,11 @@ const pagar=(c,y=Y,m=M)=>{
 // + Pagamento: mensalidades (do mês ou adiantadas, uma ou várias) ou outro pagamento avulso (caução, acerto...)
 const parcelasAbertas=c=>{const n=parcelas(c),ini=pd(c.inicio),r=[];
  for(let k=1;k<=n;k++){const d=new Date(ini.getFullYear(),ini.getMonth()+k-1,1),y=d.getFullYear(),m=d.getMonth();if(refDe(y,m)>=INICIO_COBRANCA&&!pagDoMes(c.id,refDe(y,m)))r.push({k,n,y,m,v:valorMes(c,y,m),venc:new Date(y,m,diaNoMes(c.dia_vencimento,y,m))})}return r};
-const pagarAvulso=()=>{const cs=contratos;if(!cs.length)return toast('Não há contratos ativos.');
+const pagarAvulso=()=>{const cs=contratos,enc=contratosTodos.filter(c=>!c.ativo&&!c.assinatura_pendente&&c.fim>=INICIO_COBRANCA).sort((a,b)=>a.fim<b.fim?1:-1);if(!cs.length&&!enc.length)return toast('Não há contratos.');
  const f=$('mform');f.className='';let tipo='mes',abertas=[];
  f.innerHTML=`<h2>Adicionar pagamento</h2>
   <div class="seg" role="radiogroup" aria-label="Tipo de pagamento" data-v="mes"><span class="sk" aria-hidden="true"></span><button type="button" role="radio" data-t="mes" aria-checked="true">Mensalidade<small>do mês ou adiantada</small></button><button type="button" role="radio" data-t="out" aria-checked="false">Outro<small>caução, acerto, conta...</small></button></div>
-  <label><span>Contrato</span><select id="ap_c">${cs.map(c=>`<option value="${c.id}">${esc(rotuloCon(c))}</option>`).join('')}</select></label>
+  <label><span>Contrato</span><select id="ap_c"><optgroup label="Ativos">${cs.map(c=>`<option value="${c.id}">${esc(rotuloCon(c))}</option>`).join('')}</optgroup>${enc.length?`<optgroup label="Encerrados">${enc.map(c=>`<option value="${c.id}">${esc(rotuloCon(c))} · até ${fmtD(c.fim)}</option>`).join('')}</optgroup>`:''}</select></label>
   <div id="ap_mes"><span class="lbl">Mensalidades pagas</span><div class="pcs" id="ap_lista"></div></div>
   <label id="ap_outw" hidden><span>Referente a</span><input id="ap_desc" placeholder="Ex.: caução, acerto de dias, conta de água"></label>
   <label><span>Data do pagamento</span><input id="ap_data" type="date" value="${iso(hoje)}" required></label>
@@ -458,7 +460,7 @@ const pagarAvulso=()=>{const cs=contratos;if(!cs.length)return toast('Não há c
   <p class="err" id="ferr" role="alert"></p>
   <div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok">Salvar</button></div>`;
  $('modal').hidden=false;const fecha=()=>{$('modal').hidden=true;f.onsubmit=null};$('fcan').onclick=fecha;
- const con=()=>cs.find(c=>c.id===$('ap_c').value);
+ const con=()=>[...cs,...enc].find(c=>c.id===$('ap_c').value);
  const marcadas=()=>[...f.querySelectorAll('#ap_lista input:checked')].map(i=>abertas[+i.value]);
  const soma=()=>{if(tipo!=='mes')return;const t=marcadas().reduce((a,x)=>a+x.v,0);$('ap_pix').value=Math.round(t*100)/100;$('ap_din').value=0};
  const lista=()=>{abertas=parcelasAbertas(con());
