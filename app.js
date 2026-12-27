@@ -770,10 +770,15 @@ const catCor={'Alimentação':'#f59e0b','Remédios':'#ec4899','Transporte':'#0ea
 const fxCor=['#14b8a6','#84cc16','#06b6d4','#eab308','#8b5cf6'];
 const nomeFx=id=>fixas.find(f=>f.id===id)?.nome||'Pessoa';
 const catDe=l=>l.pessoa_id?nomeFx(l.pessoa_id):l.fixa_id?'Fixas':l.categoria&&l.categoria!=='Fixas'?l.categoria:'Outros';
+// entradas = pagamentos registrados + entradas lançadas à mão/importadas (tabela lancamentos, tipo 'entrada', com imóvel)
+let entMan=[];
+const E=()=>{const cIm=Object.fromEntries(contratosTodos.map(c=>[c.id,c.imovel_id]));
+ return [...pagsTodos.map(p=>({data:p.pago_em,valor:+p.valor||0,imovel_id:cIm[p.contrato_id]})),...entMan.map(l=>({data:l.data,valor:+l.valor||0,imovel_id:l.imovel_id}))]};
 let fy=Y,saidas=[],saidasMan=[],fixas=[],salMin=[],ry2=Y,rm2=M,sy=Y,sm=M,by=Y;
 const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b','#ec4899','#06b6d4','#eab308'];
 const carregarFin=async()=>{
- const [r,f,m,ct]=await Promise.all([sb.from('lancamentos').select('*').eq('tipo','saida'),sb.from('saidas_fixas').select('*').order('ordem').order('nome'),sb.from('salario_minimo').select('*').order('ano'),sb.from('categorias').select('*').order('ordem').order('nome')]);
+ const [r,f,m,ct,en]=await Promise.all([sb.from('lancamentos').select('*').eq('tipo','saida'),sb.from('saidas_fixas').select('*').order('ordem').order('nome'),sb.from('salario_minimo').select('*').order('ano'),sb.from('categorias').select('*').order('ordem').order('nome'),sb.from('lancamentos').select('*').eq('tipo','entrada')]);
+ entMan=en.error?[]:en.data;
  if(!ct.error&&ct.data.length){CATS=ct.data.map(c=>c.nome).filter(c=>c!=='Fixas');ct.data.forEach(c=>{if(c.cor)catCor[c.nome]=c.cor})}
  saidasMan=r.error?[]:r.data;fixas=f.error?[]:f.data;salMin=m.error?[]:m.data;fixas.ok=!f.error;
  montarFixas();renderFin();avisoFixas()};
@@ -788,7 +793,7 @@ const regraTxt=f=>`${String(+f.percentual).replace('.',',')}% ${f.base==='salari
 const montarFixas=()=>{saidas=saidasMan};
 // fixas ainda não lançadas de um mês já encerrado (lança-se de 01 a 05 do mês seguinte, com data dentro do mês de referência)
 const fixasPend=(y,m)=>{if(y*12+m>=Y*12+M)return[];const k=`${y}-${String(m+1).padStart(2,'0')}`,ini=new Date(y,m,1),fimM=new Date(y,m+1,0);
- const ent=pagsTodos.filter(p=>p.pago_em.startsWith(k)).reduce((t,p)=>t+(+p.valor||0),0);
+ const ent=E().filter(p=>p.data.startsWith(k)).reduce((t,p)=>t+(+p.valor||0),0);
  return fixas.filter(f=>f.ativo!==false&&pd(f.inicio)<=fimM&&(!f.fim||pd(f.fim)>=ini)&&!saidasMan.some(l=>l.fixa_id===f.id&&l.data.startsWith(k)))
   .map(f=>{const base=f.base==='salario_minimo'?smDe(y):ent,regra=Math.round(base*(+f.percentual||0))/100;
    const desc=saidasMan.filter(l=>l.pessoa_id===f.id&&l.data.startsWith(k)).reduce((t,l)=>t+(+l.valor||0),0);
@@ -797,20 +802,20 @@ const fNum=v=>Math.round(+v||0).toLocaleString('pt-BR');
 const fDados=(fy)=>{
  const im=imoveis.map(m=>({m,v:Array(12).fill(0)})),porId=Object.fromEntries(im.map(x=>[x.m.id,x]));
  const cIm=Object.fromEntries(contratosTodos.map(c=>[c.id,c.imovel_id]));
- pagsTodos.forEach(p=>{const d=pd(p.pago_em);if(d.getFullYear()!==fy)return;const x=porId[cIm[p.contrato_id]];if(x)x.v[d.getMonth()]+=+p.valor||0});
+ E().forEach(p=>{const d=pd(p.data);if(d.getFullYear()!==fy)return;const x=porId[p.imovel_id];if(x)x.v[d.getMonth()]+=+p.valor||0});
  const ent=Array(12).fill(0).map((_,i)=>im.reduce((s,x)=>s+x.v[i],0)),sai=Array(12).fill(0);
  saidas.forEach(l=>{const d=pd(l.data);if(d.getFullYear()===fy)sai[d.getMonth()]+=+l.valor||0});
  const ate=fy<Y?11:fy>Y?-1:M; // meses já passados (com ponto no gráfico)
  return {im,ent,sai,ate}};
 const renderRes=()=>{
  const ms=(d)=>{const x=pd(d);return x.getFullYear()===ry2&&x.getMonth()===rm2};
- const pg=pagsTodos.filter(p=>ms(p.pago_em)),sd=saidas.filter(l=>ms(l.data));
+ const pg=E().filter(p=>ms(p.data)),sd=saidas.filter(l=>ms(l.data));
  const e=pg.reduce((t,p)=>t+(+p.valor||0),0),s=sd.reduce((t,l)=>t+(+l.valor||0),0),b=e-s;
- const ini=[...pagsTodos.map(p=>p.pago_em),...saidas.map(l=>l.data),iso(hoje)].sort()[0],i0=pd(ini);
+ const ini=[...E().map(p=>p.data),...saidas.map(l=>l.data),iso(hoje)].sort()[0],i0=pd(ini);
  $('rmes').textContent=`${mesesL[rm2]} ${ry2}`;
  $('rprev').disabled=ry2*12+rm2<=i0.getFullYear()*12+i0.getMonth();$('rnext').disabled=ry2*12+rm2>=Y*12+M;
  const n=(k,s,p)=>`${k} ${k===1?s:p}`;
- $('fres').innerHTML=`<button type="button" class="frc" data-ir="e" style="--c:var(--ok)" title="Ver detalhamento de entradas"><span>Entradas</span><b>${brl(e)}</b><small>${n(pg.length,'pagamento','pagamentos')}</small></button>
+ $('fres').innerHTML=`<button type="button" class="frc" data-ir="e" style="--c:var(--ok)" title="Ver detalhamento de entradas"><span>Entradas</span><b>${brl(e)}</b><small>${n(pg.length,'entrada','entradas')}</small></button>
  <button type="button" class="frc" data-ir="s" style="--c:var(--red)" title="Ver detalhamento de saídas"><span>Saídas</span><b>${brl(s)}</b><small>${n(sd.length,'lançamento','lançamentos')}</small></button>
  <button type="button" class="frc" data-ir="b" title="Ver saldo" style="--c:${b<0?'var(--red)':'var(--pri)'}"><span>Saldo</span><b class="${b<0?'neg':''}">${brl(b)}</b><small>entradas − saídas</small></button>`};
 // gráfico de barras (entradas por imóvel) e linhas (entradas e saídas), na seção Saldo, pelo ano do Saldo
@@ -838,7 +843,7 @@ const renderFin=()=>{
  if(!$('ftab'))return;
  renderRes();renderSai();renderSal();
  $('fano').textContent=fy;
- const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
+ const anos=[...E().map(p=>+p.data.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
  $('fprev').disabled=fy<=Math.min(...anos);$('fnext').disabled=fy>=Y;
  const {im,ent,ate}=fDados(fy);
  const ma=fy===Y?M:-1; // mês atual realçado
@@ -875,7 +880,7 @@ const renderSai=()=>{
   (g[kk]=g[kk]||{n:pid?(fixas[fx]?.nome||l.descricao||'').trim():kk,v:0,cor:pid?fxCor[(fx<0?0:fx)%fxCor.length]:corCat(kk)}).v+=+l.valor||0});
  const fat=Object.values(g).sort((a,b)=>b.v-a.v);
  // base = entradas do mês; a fatia "Restante" é o que sobra delas depois das saídas
- const ent=pagsTodos.filter(p=>{const d=pd(p.pago_em);return d.getFullYear()===sy&&d.getMonth()===sm}).reduce((t,p)=>t+(+p.valor||0),0);
+ const ent=E().filter(p=>{const d=pd(p.data);return d.getFullYear()===sy&&d.getMonth()===sm}).reduce((t,p)=>t+(+p.valor||0),0);
  if(ent>tot)fat.push({n:'Restante das entradas',v:ent-tot,cor:'var(--ok)',r:1});
  const base=Math.max(ent,tot);
  if(!base){$('spie').innerHTML='';$('spie').hidden=true;limitaSai();return}
@@ -901,6 +906,45 @@ const limitaSai=()=>{const rows=[...$('slist').querySelectorAll('tr[data-l]')],b
  const esc_=rows.length-n;b.hidden=!esc_;b.textContent=`Ver mais (${esc_})`};
 $('smais').onclick=()=>{sAll=true;limitaSai()};
 new ResizeObserver(()=>{if(!$('app').hidden&&!sAll)limitaSai()}).observe($('fsd'));
+// ---------- importar lançamentos (arquivo CSV escolhido no aparelho; nada fica no código) ----------
+// colunas: data,tipo,descricao,valor,categoria,imovel,pessoa,fixa,obs  (tipo = entrada|saida; imovel/pessoa/fixa pelo nome)
+const lerCSV=txt=>{const L=[];let row=[],c='',q=false;txt=txt.replace(/^\uFEFF/,'');
+ for(let i=0;i<txt.length;i++){const ch=txt[i];
+  if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'){row.push(c);L.push(row);row=[];c=''}else if(ch!=='\r')c+=ch}
+ if(c||row.length){row.push(c);L.push(row)}
+ const hd=L.shift().map(x=>x.trim());return L.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(hd.map((k,i)=>[k,(r[i]||'').trim()])))};
+const fxPorNome=n=>{n=(n||'').toLowerCase().trim();return n?fixas.find(f=>f.nome.toLowerCase()===n)||fixas.find(f=>f.nome.toLowerCase().startsWith(n)):null};
+$('nImp').onclick=()=>{const f=$('mform');f.className='larg';
+ f.innerHTML=`<h2>Importar lançamentos</h2><p class="mut sm">Escolha o arquivo CSV. Antes de salvar você vê tudo, e o que já existe no sistema (mesmo tipo e valor, até 5 dias de diferença) vem desmarcado.</p>
+ <label><span>Arquivo</span><input type="file" id="imp_f" accept=".csv,text/csv"></label><div id="imp_v"></div><p class="err" id="ferr" role="alert"></p>
+ <div class="ft"><button type="button" id="fcan">Cancelar</button><button type="submit" class="pri" id="fok" disabled>Lançar</button></div>`;
+ $('modal').hidden=false;const fecha=()=>{$('modal').hidden=true;f.onsubmit=null;f.className=''};$('fcan').onclick=fecha;let L=[];
+ const cont=()=>{const n=f.querySelectorAll('#imp_v input:checked').length;$('fok').disabled=!n;$('fok').textContent=n?`Lançar ${n}`:'Lançar'};
+ $('imp_f').onchange=async()=>{const fl=$('imp_f').files[0];if(!fl)return;$('ferr').textContent='';
+  let rows;try{rows=lerCSV(await fl.text())}catch(e){$('ferr').textContent='Não consegui ler o arquivo.';return}
+  const exS=saidasMan.map(l=>({d:pd(l.data),v:+l.valor})),exE=E().map(p=>({d:pd(p.data),v:p.valor,im:p.imovel_id}));
+  L=rows.map(r=>{const tipo=r.tipo==='entrada'?'entrada':'saida',v=Math.round(parseFloat(String(r.valor).replace(',','.'))*100)/100,d=r.data;
+   const nI=x=>(x||'').toLowerCase().replace(/apartamento|apto\.?/,'apto').replace(/\s+/g,' ').trim(),im=r.imovel?imoveis.find(m=>nI(m.nome)===nI(r.imovel)):null,fx=fxPorNome(r.fixa),ps=fxPorNome(r.pessoa);
+   const cat=tipo==='entrada'||fx||ps?null:(CATS.includes(r.categoria)?r.categoria:'Outros');
+   let erro='';if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!(v>0))erro='data ou valor inválido';else if(tipo==='entrada'&&!im)erro=`imóvel "${r.imovel}" não encontrado`;else if(r.fixa&&!fx)erro=`saída fixa "${r.fixa}" não encontrada`;else if(r.pessoa&&!ps)erro=`pessoa "${r.pessoa}" não encontrada`;
+   const dd=d&&pd(d),perto=x=>Math.abs(x.d-dd)<=5*864e5&&Math.abs(x.v-v)<.005;
+   const dup=!erro&&(tipo==='saida'?exS.some(perto):exE.some(x=>perto(x)||(x.im===im?.id&&x.v===v&&x.d.getMonth()===dd.getMonth()&&x.d.getFullYear()===dd.getFullYear())));
+   const desc=(r.descricao||(fx?.nome)||'')+(r.obs?` (${r.obs})`:'');
+   return {erro,dup,dado:{data:d,tipo,descricao:desc,valor:v,imovel_id:im?.id||null,categoria:fx?'Fixas':cat,fixa_id:fx?.id||null,pessoa_id:ps?.id||null},rot:tipo==='entrada'?im?.nome:fx?`Fixa · ${fx.nome}`:ps?ps.nome:cat}});
+  const ok=L.filter(x=>!x.erro),nd=ok.filter(x=>x.dup).length,ne=L.length-ok.length;
+  const tot=t=>brl(ok.filter(x=>!x.dup&&x.dado.tipo===t).reduce((a,x)=>a+x.dado.valor,0));
+  $('imp_v').innerHTML=`<p class="sm"><b>${L.length}</b> linhas · entradas novas ${tot('entrada')} · saídas novas ${tot('saida')}${nd?` · <b>${nd}</b> já existem (desmarcadas)`:''}${ne?` · <span class="neg">${ne} com erro</span>`:''}</p>
+  <label class="sm imp_all"><input type="checkbox" id="imp_all"> marcar/desmarcar todas</label>
+  <div class="imp_t"><table><thead><tr><th></th><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Categoria / imóvel</th><th scope="col">Valor</th></tr></thead><tbody>${L.map((x,i)=>`<tr class="${x.erro?'imp_e':x.dup?'imp_d':''}"><td><input type="checkbox" value="${i}"${x.erro?' disabled':x.dup?'':' checked'} aria-label="Importar linha ${i+1}"></td><td>${x.dado.data?fmtD(x.dado.data):'—'}</td><th scope="row">${esc(x.dado.descricao)}${x.erro?`<small> · ${esc(x.erro)}</small>`:x.dup?'<small> · já existe</small>':''}</th><td class="fcat">${esc(x.rot||'')}</td><td class="${x.dado.tipo==='entrada'?'pos':'neg'}">${x.dado.tipo==='entrada'?'+':'−'} ${brl(x.dado.valor)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('imp_all').onchange=e=>{f.querySelectorAll('#imp_v tbody input:not(:disabled)').forEach(c=>c.checked=e.target.checked);cont()};
+  $('imp_v').onchange=e=>{if(e.target.id!=='imp_all')cont()};cont()};
+ f.onsubmit=async e=>{e.preventDefault();const sel=[...f.querySelectorAll('#imp_v tbody input:checked')].map(c=>L[+c.value].dado);if(!sel.length)return;
+  $('fok').disabled=true;$('fok').textContent='Lançando...';
+  for(let i=0;i<sel.length;i+=100){const r=await sb.from('lancamentos').insert(sel.slice(i,i+100));if(r.error){$('ferr').textContent=`Parou depois de ${i} lançamentos: ${r.error.message}`;$('fok').disabled=false;await carregarFin();return}}
+  const ne=sel.filter(x=>x.tipo==='entrada').length;
+  registrar(`Importou ${sel.length} lançamentos (${ne} entradas, ${sel.length-ne} saídas) · ${fmtD(sel.map(x=>x.data).sort()[0])} a ${fmtD(sel.map(x=>x.data).sort().at(-1))}`);
+  fecha();toast(`${sel.length} lançamentos importados`);await carregarFin()}};
 const formSaida=(l,pre)=>{
  janela({titulo:l?'Editar saída':pre?'Lançar saída fixa':'Nova saída',tabela:'lancamentos',id:l?.id,v:l?{...l,categoria:l.pessoa_id?'p:'+l.pessoa_id:l.categoria}:{data:sy===Y&&sm===M?iso(hoje):iso(new Date(sy,sm+1,0)),...pre},
   antes:d=>{d.tipo='saida';if(pre?.fixa_id)d.fixa_id=pre.fixa_id;if(l?.fixa_id||pre?.fixa_id)d.categoria='Fixas';
@@ -940,11 +984,11 @@ $('sprev').onclick=()=>{if(--sm<0){sm=11;sy--}renderSai()};$('snext').onclick=()
 // saldo acumulado mês a mês (tudo que entrou menos tudo que saiu até o fim de cada mês)
 const renderSal=()=>{
  $('bano').textContent=by;renderBar();
- const anos=[...pagsTodos.map(p=>+p.pago_em.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
+ const anos=[...E().map(p=>+p.data.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
  $('bprev').disabled=by<=Math.min(...anos);$('bnext').disabled=by>=Y;
  const k=d=>{const x=pd(d);return x.getFullYear()*12+x.getMonth()};
  const mov=Array(12).fill(0);let ant=0;
- pagsTodos.forEach(p=>{const i=k(p.pago_em)-by*12;if(i<0)ant+=+p.valor||0;else if(i<12)mov[i]+=+p.valor||0});
+ E().forEach(p=>{const i=k(p.data)-by*12;if(i<0)ant+=+p.valor||0;else if(i<12)mov[i]+=+p.valor||0});
  saidas.forEach(l=>{const i=k(l.data)-by*12;if(i<0)ant-=+l.valor||0;else if(i<12)mov[i]-=+l.valor||0});
  const ate=by<Y?11:by>Y?-1:M;let acc=ant;const sal=mov.map(v=>acc+=v);
  const W=Math.max(280,$('bgr').clientWidth||600),H=W<500?200:240,pl=W<500?38:48,pr=8,pt=14,pb=26,cw=(W-pl-pr)/12;
