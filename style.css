@@ -613,3 +613,24 @@ button.dngp{background:var(--red);border-color:var(--red);color:#fff}
 @media(hover:hover){button.dngp:hover{background:color-mix(in srgb,var(--red) 85%,#000)}}
 @keyframes cfi{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.cfm{animation:none}}
+/* importar */
+#financeiro .bar #nImp{margin-left:auto}
+.imp_t{max-height:50vh;overflow:auto;margin-top:6px}
+.imp_t td.pos{color:var(--ok)}.imp_t td.neg,.imp_v .neg,#imp_v .neg{color:var(--red)}
+.imp_t tr.imp_d>*{opacity:.55}.imp_t tr.imp_e>*{color:var(--red)}
+.imp_t td:first-child{width:28px}
+.imp_all{display:flex;gap:6px;align-items:center;margin-top:6px}
+#mform.larg{width:min(860px,100%)}
+#mform .imp_all{display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:flex-start;margin:8px 0 0}
+#mform .imp_all input,#mform .imp_t input{width:18px;height:18px;margin:0;flex:none}
+#mform .imp_t table{width:100%;margin:0}
+#mform .imp_t th,#mform .imp_t td{text-align:left;white-space:normal}
+#mform .imp_t td:last-child{text-align:right;white-space:nowrap}
+#mform .imp_t td:first-child{padding-left:12px}
+#mform .imp_t thead th{position:sticky;top:0;background:var(--card)}
+#mform .imp_t{border:1px solid var(--line,#e5e7eb);border-radius:10px}
+#mform .imp_t table{border-collapse:collapse;font-size:.88rem}
+#mform .imp_t th,#mform .imp_t td{padding:8px 10px;border-bottom:1px solid var(--line,#e5e7eb);font-weight:400}
+#mform .imp_t tbody th{font-weight:500}
+#mform .imp_t thead th{font-size:.78rem;color:var(--mut,#64748b);font-weight:600}
+#mform .imp_t th:first-child,#mform .imp_t td:first-child{width:34px}
