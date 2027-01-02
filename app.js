@@ -341,7 +341,7 @@ $('dprint').onclick=async()=>{const f=document.querySelectorAll('#dpage .falta')
 // ---------- recebimentos ----------
 let ry=Y,rm=M,pagsMes=[],pagsTodos=[],pagTodos=false;
 const refDe=(y,m)=>iso(new Date(y,m,1));
-const INICIO_COBRANCA='2026-11-01';
+const INICIO_COBRANCA='2027-01-01';
 // Recebimentos em três grupos: atrasados, a pagar e pagos (mês atual)
 const carregarRec=async()=>{
  const r=await sb.from('pagamentos').select('*');
@@ -771,14 +771,14 @@ const fxCor=['#14b8a6','#84cc16','#06b6d4','#eab308','#8b5cf6'];
 const nomeFx=id=>fixas.find(f=>f.id===id)?.nome||'Pessoa';
 const catDe=l=>l.pessoa_id?nomeFx(l.pessoa_id):l.fixa_id?'Fixas':l.categoria&&l.categoria!=='Fixas'?l.categoria:'Outros';
 // entradas = pagamentos registrados + entradas lançadas à mão/importadas (tabela lancamentos, tipo 'entrada', com imóvel)
-let entMan=[];
+let entMan=[],saldoIni=null; // saldoIni: saldo da conta no fim do dia 'data' (vem do banco, tabela saldo_inicial)
 const E=()=>{const cIm=Object.fromEntries(contratosTodos.map(c=>[c.id,c.imovel_id]));
  return [...pagsTodos.map(p=>({data:p.pago_em,valor:+p.valor||0,imovel_id:cIm[p.contrato_id]})),...entMan.map(l=>({data:l.data,valor:+l.valor||0,imovel_id:l.imovel_id}))]};
 let fy=Y,saidas=[],saidasMan=[],fixas=[],salMin=[],ry2=Y,rm2=M,sy=Y,sm=M,by=Y;
 const fCor=['#6366f1','#0ea5e9','#14b8a6','#f59e0b','#a855f7','#84cc16','#64748b','#ec4899','#06b6d4','#eab308'];
 const carregarFin=async()=>{
- const [r,f,m,ct,en]=await Promise.all([sb.from('lancamentos').select('*').eq('tipo','saida'),sb.from('saidas_fixas').select('*').order('ordem').order('nome'),sb.from('salario_minimo').select('*').order('ano'),sb.from('categorias').select('*').order('ordem').order('nome'),sb.from('lancamentos').select('*').eq('tipo','entrada')]);
- entMan=en.error?[]:en.data;
+ const [r,f,m,ct,en,sI]=await Promise.all([sb.from('lancamentos').select('*').eq('tipo','saida'),sb.from('saidas_fixas').select('*').order('ordem').order('nome'),sb.from('salario_minimo').select('*').order('ano'),sb.from('categorias').select('*').order('ordem').order('nome'),sb.from('lancamentos').select('*').eq('tipo','entrada'),sb.from('saldo_inicial').select('*').order('data',{ascending:false}).limit(1)]);
+ entMan=en.error?[]:en.data;saldoIni=sI.error||!sI.data?.length?null:{data:sI.data[0].data,valor:+sI.data[0].valor||0};
  if(!ct.error&&ct.data.length){CATS=ct.data.map(c=>c.nome).filter(c=>c!=='Fixas');ct.data.forEach(c=>{if(c.cor)catCor[c.nome]=c.cor})}
  saidasMan=r.error?[]:r.data;fixas=f.error?[]:f.data;salMin=m.error?[]:m.data;fixas.ok=!f.error;
  montarFixas();renderFin();avisoFixas()};
@@ -984,15 +984,16 @@ $('sprev').onclick=()=>{if(--sm<0){sm=11;sy--}renderSai()};$('snext').onclick=()
 // saldo acumulado mês a mês (tudo que entrou menos tudo que saiu até o fim de cada mês)
 const renderSal=()=>{
  $('bano').textContent=by;renderBar();
- const anos=[...E().map(p=>+p.data.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),Y];
+ const anos=[...E().map(p=>+p.data.slice(0,4)),...saidas.map(l=>+l.data.slice(0,4)),...(saldoIni?[+saldoIni.data.slice(0,4)]:[]),Y];
  $('bprev').disabled=by<=Math.min(...anos);$('bnext').disabled=by>=Y;
  const k=d=>{const x=pd(d);return x.getFullYear()*12+x.getMonth()};
- const mov=Array(12).fill(0);let ant=0;
- E().forEach(p=>{const i=k(p.data)-by*12;if(i<0)ant+=+p.valor||0;else if(i<12)mov[i]+=+p.valor||0});
- saidas.forEach(l=>{const i=k(l.data)-by*12;if(i<0)ant-=+l.valor||0;else if(i<12)mov[i]-=+l.valor||0});
+ const mov=Array(12).fill(0);let ant=0;const S=saldoIni&&by>=+saldoIni.data.slice(0,4)?saldoIni:null,conta=d=>!S||d>S.data;
+ if(S){const i=k(S.data)-by*12;if(i<0)ant+=S.valor;else if(i<12)mov[i]+=S.valor}
+ E().forEach(p=>{if(!conta(p.data))return;const i=k(p.data)-by*12;if(i<0)ant+=+p.valor||0;else if(i<12)mov[i]+=+p.valor||0});
+ saidas.forEach(l=>{if(!conta(l.data))return;const i=k(l.data)-by*12;if(i<0)ant-=+l.valor||0;else if(i<12)mov[i]-=+l.valor||0});
  const ate=by<Y?11:by>Y?-1:M;let acc=ant;const sal=mov.map(v=>acc+=v);
  const W=Math.max(280,$('bgr').clientWidth||600),H=W<500?200:240,pl=W<500?38:48,pr=8,pt=14,pb=26,cw=(W-pl-pr)/12;
- let i0=ant?0:mov.findIndex(v=>v);if(i0<0||i0>ate)i0=ate+1; // começa no 1º mês com movimento
+ let i0=ant?0:S&&k(S.data)-by*12>=0&&k(S.data)-by*12<12?k(S.data)-by*12:mov.findIndex(v=>v);if(i0<0||i0>ate)i0=ate+1; // começa no 1º mês com movimento
  const vs=sal.slice(0,ate+1),vv=vs.slice(i0),lo=Math.min(0,...vv),hi=Math.max(0,...vv);
  let st=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000,500000].find(s=>(hi-lo)/s<=5)||1e6;
  const y0=Math.floor(lo/st)*st,y1=Math.max(y0+st,Math.ceil(hi/st)*st);
@@ -1012,7 +1013,8 @@ const renderSal=()=>{
   g+=`<path class="fsa" d="${d} L${P[P.length-1][0]},${zb} L${P[0][0]},${zb} Z"/><path class="fsln" d="${d}"/>`;
   P.forEach(([a,b],j)=>{const i=i0+j;g+=`<circle class="fsp${vs[i]<0?' neg':''}" cx="${a}" cy="${b}" r="4.5"><title>Saldo em ${meses[i]}: ${brl(vs[i])} (no mês: ${brl(mov[i])})</title></circle>`})}
  $('bgr').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Saldo acumulado mês a mês em ${by}">${g}</svg>`;
- $('binf').innerHTML=ate<0?'':`Saldo acumulado: tudo que entrou menos tudo que saiu até o fim de cada mês. ${by} começou com ${brl(ant)}${ate>=0?` e está em <b>${brl(vs[ate])}</b>`:''}.`;
+ const sA=S&&+S.data.slice(0,4)===by;
+ $('binf').innerHTML=ate<0?'':`Saldo acumulado: ${S?`saldo da conta em ${fmtD(S.data)} mais o que entrou e saiu depois`:'tudo que entrou menos tudo que saiu'}, até o fim de cada mês. ${sA?`Começou com ${brl(S.valor)}`:`${by} começou com ${brl(ant)}`}${ate>=0?` e está em <b>${brl(vs[ate])}</b>`:''}.`;
 };
 $('bprev').onclick=()=>{by--;renderSal()};$('bnext').onclick=()=>{by++;renderSal()};
 new ResizeObserver(()=>{if(!$('app').hidden&&$('bgr').clientWidth)renderSal()}).observe($('bgr'));
